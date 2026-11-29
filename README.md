@@ -376,6 +376,10 @@ The Rebuild track treats the LLM as a **schema-driven parameterizer**. The model
 2. **Prompts iterate quickly.** Updating a server prompt takes seconds; shipping a new add-in requires a rebuild and reinstall.
 3. **The server can run headless.** That keeps the door open for batch processing, CI checks, and a future web front end.
 
+### One workflow, thin hosts
+
+`ModelingWorkflow` owns the whole loop: request, validation, preview, COM execution, history, and rollback. The task pane and the modal fallback are thin hosts that inject preview, confirmation, status, and busy callbacks. `IGenerationClient`, `IModelingBackend`, and `IRunHistory` are the seams used by the dependency-free client tests. On the server, `app.py` is only access control, routes, and SSE framing; request parsing and generation/repair live in `services/request_parser.py` and `services/generation.py`.
+
 ### A domain prompt, not a generic one
 
 General models fail at CAD not because they lack intelligence, but because they lack context. They do not know the difference between a front plane and a top plane, or that a cut's Z coordinate must fall inside the base thickness.
@@ -597,7 +601,7 @@ Silent uninstall:
 
 ## Testing
 
-The server suite uses Flask's test client and a mocked LLM client, including revision, document-context, and auto-repair cases. The client has a dependency-free runner that checks the validator, request serialization (revision tree, context), history counting, and modeling sequencing; the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.
+The server suite uses Flask's test client and a mocked LLM client, including revision, document-context, and auto-repair cases. The client has a dependency-free runner that checks the validator, request serialization (revision tree, context), the shared workflow, history counting, and modeling sequencing; the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.
 
 ```bash
 cd server
@@ -847,22 +851,23 @@ Vulcan/
 ├── client/                       # Active C# / WPF client
 │   ├── Vulcan.SolidWorksClient/
 │   │   ├── Core/                 #   SwAddIn — COM registration and lifecycle
-│   │   ├── Models/               #   ModelData — request/response types
-│   │   ├── Services/             #   ApiClient, SwModeler, ModelingEngine, VulcanStatus, validator
-│   │   ├── UI/                   #   MainWindow, task pane, SettingsWindow, PreviewWindow, StatusWindow
+│   │   ├── Models/               #   ModelData, DocumentContext — request/response types
+│   │   ├── Services/             #   ApiClient, ModelingWorkflow, SwModeler partials,
+│   │   │                         #   ModelingEngine, RunHistory, VulcanStatus, validator
+│   │   ├── UI/                   #   MainWindow, task pane, Settings, Preview, History, Status
 │   │   ├── icons/                #   Brand icons and command icon strips
 │   │   ├── ReferenceDLL/         #   SolidWorks interop assemblies
 │   │   ├── Vulcan Setup/         #   Inno Setup installer
 │   │   ├── packaging/            #   install/uninstall scripts
 │   │   └── build_installer.ps1   #   Stages dist and builds the installer
-│   └── tests/Vulcan.Client.Tests/ #   Dependency-free validator test runner (CI)
+│   └── tests/Vulcan.Client.Tests/ #   Dependency-free validator, workflow, request, history runner (CI)
 ├── server/                       # Active Flask server
-│   ├── app.py                    #   Flask entry point
+│   ├── app.py                    #   Flask routes, access control, SSE framing
 │   ├── config.py                 #   Environment configuration
 │   ├── .env.example              #   Provider, auth, and server template
 │   ├── Dockerfile                #   python:3.11-slim + gunicorn image
 │   ├── prompts/                  #   Versioned zh/en/fr prompts
-│   ├── services/                 #   LLM client and feature validator
+│   ├── services/                 #   Generation, request parsing, LLM client, feature validator
 │   ├── tests/                    #   pytest suite
 │   └── utils/                    #   Logging, rate limiting, exceptions
 ├── archive/                      # Historical code kept for reference
@@ -930,6 +935,7 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - Added one-step rollback of the last generation by removing the features the run created, in reverse order. It does not rely on SolidWorks API undo, which faults on grouped feature creation in SolidWorks 2025. **修改本次结果** rolls back and reopens the preview.
 - The prompt contract is now `PROMPT_VERSION = "3.1.0"` with native revision and context addenda.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
+- Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 
 ### 1.3.0
 

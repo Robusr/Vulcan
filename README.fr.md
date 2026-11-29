@@ -376,6 +376,10 @@ La piste Rebuild traite le LLM comme un **paramétreur guidé par un schéma**. 
 2. **Les prompts évoluent vite.** Mettre à jour un prompt serveur prend quelques secondes ; livrer un nouvel add-in exige une compilation et une réinstallation.
 3. **Le serveur peut tourner sans interface.** Cela préserve la possibilité de traitement par lots, de contrôles CI et d’une future interface web.
 
+### Un workflow, des hôtes minces
+
+`ModelingWorkflow` possède la boucle complète : requête, validation, aperçu, exécution COM, historique et retour arrière. Le volet et le panneau modal sont des hôtes minces qui injectent les callbacks d’aperçu, de confirmation, d’état et d’occupation. `IGenerationClient`, `IModelingBackend` et `IRunHistory` sont les coutures utilisées par les tests client sans dépendance. Côté serveur, `app.py` ne garde que le contrôle d’accès, les routes et le tramage SSE ; l’analyse des requêtes et la génération/réparation vivent dans `services/request_parser.py` et `services/generation.py`.
+
 ### Un prompt métier, pas un prompt générique
 
 Les modèles généralistes échouent en CAO non par manque d’intelligence, mais par manque de contexte. Ils ne connaissent pas la différence entre un plan de face et un plan de dessus, ni le fait qu’une coordonnée Z de coupe doit rester dans l’épaisseur de la base.
@@ -597,7 +601,7 @@ Désinstallation silencieuse :
 
 ## Tests
 
-La suite serveur utilise le client de test Flask et un client LLM simulé, y compris les cas de révision, de contexte de document et d’auto-réparation. Le client dispose d’un lanceur sans dépendance qui vérifie le validateur, la sérialisation des requêtes (arbre de révision, contexte), le comptage de l’historique et le séquencement de modélisation ; les workflows GitHub Actions couvrent la compilation et les deux suites de tests, tandis que l’installateur est construit localement avec `build_installer.ps1`.
+La suite serveur utilise le client de test Flask et un client LLM simulé, y compris les cas de révision, de contexte de document et d’auto-réparation. Le client dispose d’un lanceur sans dépendance qui vérifie le validateur, la sérialisation des requêtes (arbre de révision, contexte), le workflow partagé, le comptage de l’historique et le séquencement de modélisation ; les workflows GitHub Actions couvrent la compilation et les deux suites de tests, tandis que l’installateur est construit localement avec `build_installer.ps1`.
 
 ```bash
 cd server
@@ -847,22 +851,23 @@ Vulcan/
 ├── client/                       # Client C# / WPF actif
 │   ├── Vulcan.SolidWorksClient/
 │   │   ├── Core/                 #   SwAddIn — enregistrement COM et cycle de vie
-│   │   ├── Models/               #   ModelData — types de requête et réponse
-│   │   ├── Services/             #   ApiClient, SwModeler, ModelingEngine, VulcanStatus, validateur
-│   │   ├── UI/                   #   MainWindow, volet, SettingsWindow, PreviewWindow, StatusWindow
+│   │   ├── Models/               #   ModelData, DocumentContext — types de requête et réponse
+│   │   ├── Services/             #   ApiClient, ModelingWorkflow, classes partielles SwModeler,
+│   │   │                         #   ModelingEngine, historique, VulcanStatus, validateur
+│   │   ├── UI/                   #   MainWindow, volet, Settings, Preview, History, Status
 │   │   ├── icons/                #   Icônes de marque et bandes d’icônes de commandes
 │   │   ├── ReferenceDLL/         #   Assemblys d’interopérabilité SolidWorks
 │   │   ├── Vulcan Setup/         #   Installateur Inno Setup
 │   │   ├── packaging/            #   scripts install/uninstall
 │   │   └── build_installer.ps1   #   Prépare dist et construit l’installateur
-│   └── tests/Vulcan.Client.Tests/ #   Lanceur de tests de validation sans dépendance (CI)
+│   └── tests/Vulcan.Client.Tests/ #   Lanceur de tests validation, workflow, requêtes et historique (CI)
 ├── server/                       # Serveur Flask actif
-│   ├── app.py                    #   Point d’entrée Flask
+│   ├── app.py                    #   Routes Flask, contrôle d’accès et tramage SSE
 │   ├── config.py                 #   Configuration par environnement
 │   ├── .env.example              #   Modèle fournisseur, authentification et serveur
 │   ├── Dockerfile                #   Image python:3.11-slim + gunicorn
 │   ├── prompts/                  #   Prompts système zh/en/fr versionnés
-│   ├── services/                 #   Client LLM et validateur de fonctions
+│   ├── services/                 #   Orchestration de génération, analyse des requêtes, client LLM et validateur
 │   ├── tests/                    #   Suite pytest
 │   └── utils/                    #   Journalisation, limitation de débit et exceptions
 ├── archive/                      # Code historique conservé pour référence
@@ -930,6 +935,7 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - Retour arrière en une étape de la dernière génération en supprimant dans l’ordre inverse les fonctions créées. Il ne dépend pas de l’API undo de SolidWorks, qui déclenche une erreur `RPC_E_SERVERFAULT` sur la création groupée de fonctions dans SolidWorks 2025. **修改本次结果** effectue le retour arrière puis rouvre l’aperçu.
 - Le contrat du prompt passe à `PROMPT_VERSION = "3.1.0"` avec des ajouts natifs pour la révision et le contexte.
 - Le volet et le panneau modal peuvent annuler une requête en cours ; la génération et la révision indiquent si le serveur a réparé sa sortie.
+- Client refactorisé autour d’un `ModelingWorkflow` partagé et modeleur de 3 300 lignes découpé en classes partielles ciblées ; côté serveur, l’analyse des requêtes et la génération sont sorties de `app.py`.
 
 ### 1.3.0
 

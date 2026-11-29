@@ -13,7 +13,7 @@ using Vulcan.SolidWorksClient.Models;
 
 namespace Vulcan.SolidWorksClient.Services
 {
-    public class ApiClient
+    public class ApiClient : IGenerationClient
     {
         private const string DefaultBaseUrl = "http://127.0.0.1:5000";
         private readonly HttpClient _httpClient;

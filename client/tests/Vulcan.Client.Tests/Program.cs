@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Vulcan.SolidWorksClient.Models;
 using Vulcan.SolidWorksClient.Services;
@@ -247,6 +250,82 @@ namespace Vulcan.Client.Tests
                 Expect(request["context"] != null, "context kept");
                 Expect(((JArray)request["context"]["features"]).Count < 100, "features trimmed");
             });
+            Run("workflow generates, previews, executes, and records", () =>
+            {
+                var harness = new WorkflowHarness { PreviewResult = Plate() };
+                harness.Client.NextTree = Plate();
+
+                harness.Workflow.GenerateAsync("a plate").GetAwaiter().GetResult();
+
+                Expect(harness.Client.Calls == 1, "one generation call");
+                Expect(harness.Client.Context != null, "context captured");
+                Expect(harness.Backend.ExecuteCount == 1, "executed");
+                Expect(harness.History.Entries.Count == 1, "history recorded");
+                Expect(harness.History.Entries[0].executed, "history success");
+                Expect(harness.BusyStates.Count >= 2, "busy toggled");
+                Expect(harness.BusyStates.First(), "busy started");
+                Expect(!harness.BusyStates.Last(), "busy ended");
+                Expect(harness.CanRollback == true, "run actions enabled");
+            });
+            Run("workflow preview cancel does not execute", () =>
+            {
+                var harness = new WorkflowHarness { PreviewResult = null };
+                harness.Client.NextTree = Plate();
+
+                harness.Workflow.GenerateAsync("a plate").GetAwaiter().GetResult();
+
+                Expect(harness.Backend.ExecuteCount == 0, "not executed");
+                Expect(harness.History.Entries.Count == 0, "not recorded");
+                Expect(harness.CanRollback == false, "run actions disabled");
+            });
+            Run("workflow rejects an invalid tree", () =>
+            {
+                var harness = new WorkflowHarness { PreviewResult = Plate() };
+                harness.Client.NextTree = new ModelData();
+
+                harness.Workflow.GenerateAsync("bad").GetAwaiter().GetResult();
+
+                Expect(harness.Backend.ExecuteCount == 0, "not executed");
+                Expect(harness.History.Entries.Count == 0, "not recorded");
+                Expect(harness.Statuses.Last().StartsWith("Error:"), "error status");
+            });
+            Run("workflow reports an API failure", () =>
+            {
+                var harness = new WorkflowHarness();
+                harness.Client.Error = new Exception("provider down");
+
+                harness.Workflow.GenerateAsync("down").GetAwaiter().GetResult();
+
+                Expect(harness.Backend.ExecuteCount == 0, "not executed");
+                Expect(!harness.BusyStates.Last(), "busy ended");
+                Expect(harness.Statuses.Last().StartsWith("Error:"), "error status");
+            });
+            Run("workflow rollback marks history", () =>
+            {
+                var harness = new WorkflowHarness();
+                harness.Backend.CanRollback = true;
+                harness.ConfirmResult = true;
+
+                harness.Workflow.Rollback();
+
+                Expect(harness.Backend.RollbackCount == 1, "rolled back");
+                Expect(harness.History.MarkCount == 1, "history marked");
+                Expect(harness.CanRollback == false, "run actions disabled after rollback");
+            });
+            Run("workflow modifies the last run", () =>
+            {
+                var harness = new WorkflowHarness { PreviewResult = Plate() };
+                harness.Client.NextTree = Plate();
+                harness.Workflow.GenerateAsync("a plate").GetAwaiter().GetResult();
+
+                harness.PreviewResult = Plate();
+                harness.Workflow.ModifyLastRun();
+
+                Expect(harness.Backend.RollbackCount == 1, "rolled back first");
+                Expect(harness.Backend.ExecuteCount == 2, "executed the revised tree");
+                Expect(harness.History.MarkCount == 1, "history marked");
+                Expect(harness.PromptSet == "a plate", "prompt restored");
+            });
 
             Console.WriteLine(
                 _failures == 0
@@ -327,6 +406,152 @@ namespace Vulcan.Client.Tests
             {
                 EndRunCount++;
                 LastEndRunSuccess = success;
+            }
+        }
+
+        private sealed class WorkflowHarness
+        {
+            public readonly FakeModelingBackend Backend = new FakeModelingBackend();
+            public readonly FakeGenerationClient Client = new FakeGenerationClient();
+            public readonly FakeHistory History = new FakeHistory();
+            public readonly List<string> Statuses = new List<string>();
+            public readonly List<bool> BusyStates = new List<bool>();
+
+            public ModelData PreviewResult;
+            public bool ConfirmResult = true;
+            public bool? CanRollback;
+            public string PromptSet;
+            public readonly ModelingWorkflow Workflow;
+
+            public WorkflowHarness()
+            {
+                Workflow = new ModelingWorkflow(
+                    Backend,
+                    () => Client,
+                    (tree, prompt) => PreviewResult,
+                    (message, title) => ConfirmResult,
+                    (message, status) => Statuses.Add(status + ":" + message),
+                    busy => BusyStates.Add(busy),
+                    can => CanRollback = can,
+                    prompt => PromptSet = prompt,
+                    History);
+            }
+        }
+
+        private sealed class FakeGenerationClient : IGenerationClient
+        {
+            public int LastRepairAttempts { get; set; }
+            public int Calls;
+            public ModelData NextTree;
+            public Exception Error;
+            public DocumentContext Context;
+
+            public Task<ModelData> GenerateModelStreamAsync(
+                string userPrompt,
+                IProgress<string> progress,
+                CancellationToken cancellationToken,
+                ModelData currentTree = null,
+                DocumentContext context = null)
+            {
+                Calls++;
+                Context = context;
+                if (Error != null)
+                {
+                    throw Error;
+                }
+                if (progress != null)
+                {
+                    progress.Report("progress");
+                }
+                return Task.FromResult(NextTree);
+            }
+        }
+
+        private sealed class FakeModelingBackend : IModelingBackend
+        {
+            public int ExecuteCount;
+            public ModelData Executed;
+            public int RollbackCount;
+            public bool CanRollback;
+            public bool RollbackResult = true;
+
+            public void ExecuteModeling(ModelData modelData, string userRequest = "")
+            {
+                ExecuteCount++;
+                Executed = modelData;
+                CanRollback = true;
+            }
+
+            public DocumentContext CaptureDocumentContext()
+            {
+                return new DocumentContext { document_type = "part", units = "mm" };
+            }
+
+            public bool HasRollbackRun()
+            {
+                return CanRollback;
+            }
+
+            public bool CanRollbackLastRun(out string reason)
+            {
+                reason = null;
+                return CanRollback;
+            }
+
+            public bool TryRollbackLastRun(out int undone, out string message)
+            {
+                RollbackCount++;
+                undone = 1;
+                message = "rolled back";
+                if (RollbackResult)
+                {
+                    CanRollback = false;
+                }
+                return RollbackResult;
+            }
+        }
+
+        private sealed class FakeHistory : IRunHistory
+        {
+            public readonly List<RunHistoryEntry> Entries = new List<RunHistoryEntry>();
+            public int MarkCount;
+
+            public RunHistoryEntry Record(
+                string prompt,
+                ModelData tree,
+                bool executed,
+                string error = null)
+            {
+                var entry = new RunHistoryEntry
+                {
+                    prompt = prompt,
+                    tree = tree,
+                    executed = executed,
+                    error = error,
+                    feature_count = RunHistoryStore.CountFeatures(tree)
+                };
+                Entries.Insert(0, entry);
+                return entry;
+            }
+
+            public void MarkLastRolledBack()
+            {
+                MarkCount++;
+            }
+
+            public List<RunHistoryEntry> Load()
+            {
+                return Entries;
+            }
+
+            public int CountFeatures(ModelData tree)
+            {
+                return RunHistoryStore.CountFeatures(tree);
+            }
+
+            public void Clear()
+            {
+                Entries.Clear();
             }
         }
 

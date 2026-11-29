@@ -376,6 +376,10 @@ Rebuild 版本把大模型当作**由模式驱动的参数填充器**。模型�
 2. **提示词可以快速迭代。** 更新服务端提示词只需几秒；发布新插件则需要重新构建和安装。
 3. **服务端可以无头运行。** 这为批处理、CI 检查和未来的 Web 前端保留了空间。
 
+### 一套工作流，多个薄宿主
+
+`ModelingWorkflow` 负责完整闭环：请求、校验、预览、COM 执行、历史与回滚。任务窗格和模态回退只是薄宿主，注入预览、确认、状态与忙碌回调。`IGenerationClient`、`IModelingBackend` 和 `IRunHistory` 是客户端无依赖测试使用的接缝。服务端 `app.py` 只保留鉴权、路由与 SSE 封装；请求解析与生成/修复分别位于 `services/request_parser.py` 和 `services/generation.py`。
+
 ### 领域提示词，而不是通用提示词
 
 通用模型在 CAD 任务上表现不佳，不是因为不够聪明，而是因为缺少上下文。它们不知道前视基准面和上视基准面的区别，也不知道切除特征的 Z 坐标必须落在基体厚度内。
@@ -597,7 +601,7 @@ Vulcan-Setup-1.3.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 ## 测试
 
-服务端测试使用 Flask 测试客户端和模拟的大模型客户端，覆盖多轮修改、文档上下文与自动修正。客户端带有无额外依赖的测试程序，检查校验器、请求序列化（修改特征树、上下文）、历史计数与建模顺序；GitHub Actions 工作流覆盖构建与两套测试，安装包通过 `build_installer.ps1` 在本地构建。
+服务端测试使用 Flask 测试客户端和模拟的大模型客户端，覆盖多轮修改、文档上下文与自动修正。客户端带有无额外依赖的测试程序，检查校验器、请求序列化（修改特征树、上下文）、共享工作流、历史计数与建模顺序；GitHub Actions 工作流覆盖构建与两套测试，安装包通过 `build_installer.ps1` 在本地构建。
 
 ```bash
 cd server
@@ -847,22 +851,23 @@ Vulcan/
 ├── client/                       # 当前 C# / WPF 客户端
 │   ├── Vulcan.SolidWorksClient/
 │   │   ├── Core/                 #   SwAddIn——COM 注册与生命周期
-│   │   ├── Models/               #   ModelData——请求/响应类型
-│   │   ├── Services/             #   ApiClient、SwModeler、ModelingEngine、VulcanStatus、校验器
-│   │   ├── UI/                   #   MainWindow、任务窗格、SettingsWindow、PreviewWindow、StatusWindow
+│   │   ├── Models/               #   ModelData、DocumentContext——请求/响应类型
+│   │   ├── Services/             #   ApiClient、ModelingWorkflow、SwModeler 分部类、
+│   │   │                         #   ModelingEngine、运行历史、VulcanStatus、校验器
+│   │   ├── UI/                   #   MainWindow、任务窗格、Settings、Preview、History、Status
 │   │   ├── icons/                #   品牌图标与命令图标条
 │   │   ├── ReferenceDLL/         #   SolidWorks 互操作程序集
 │   │   ├── Vulcan Setup/         #   Inno Setup 安装包
 │   │   ├── packaging/            #   install/uninstall 脚本
 │   │   └── build_installer.ps1   #   暂存 dist 并构建安装包
-│   └── tests/Vulcan.Client.Tests/ #   无额外依赖的校验器测试程序（CI）
+│   └── tests/Vulcan.Client.Tests/ #   无额外依赖的校验器、工作流、请求与历史测试程序（CI）
 ├── server/                       # 当前 Flask 服务端
-│   ├── app.py                    #   Flask 入口
+│   ├── app.py                    #   Flask 路由、鉴权与 SSE 封装
 │   ├── config.py                 #   环境配置
 │   ├── .env.example              #   提供商、鉴权与服务端配置模板
 │   ├── Dockerfile                #   python:3.11-slim + gunicorn 镜像
 │   ├── prompts/                  #   版本化的中/英/法系统提示词
-│   ├── services/                 #   大模型客户端与特征校验器
+│   ├── services/                 #   生成编排、请求解析、大模型客户端与特征校验器
 │   ├── tests/                    #   pytest 测试
 │   └── utils/                    #   日志、限流、语言识别与自定义异常
 ├── archive/                      # 历史代码归档
@@ -930,6 +935,7 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 新增一键回滚最近一次生成：按创建顺序反向删除本次生成的特征。回滚不依赖 SolidWorks API undo；在 SolidWorks 2025 上，对分组创建的特征调用 API undo 会触发 `RPC_E_SERVERFAULT`。**修改本次结果**会先回滚再重新打开预览。
 - 提示词契约升级为 `PROMPT_VERSION = "3.1.0"`，包含原生修改模式与文档上下文补充提示。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
+- 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 
 ### 1.3.0
 

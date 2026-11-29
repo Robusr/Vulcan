@@ -100,10 +100,18 @@
     <Compile Include="Services\ApiRequestBuilder.cs" />
     <Compile Include="Services\FeatureTreeValidator.cs" />
     <Compile Include="Services\Logger.cs" />
+    <Compile Include="Services\ModelingContracts.cs" />
     <Compile Include="Services\ModelingEngine.cs" />
+    <Compile Include="Services\ModelingWorkflow.cs" />
+    <Compile Include="Services\RunHistoryService.cs" />
     <Compile Include="Services\RunHistoryStore.cs" />
     <Compile Include="Services\SettingsStore.cs" />
     <Compile Include="Services\SwModeler.cs" />
+    <Compile Include="Services\SwModeler.ContextRollback.cs" />
+    <Compile Include="Services\SwModeler.Features.cs" />
+    <Compile Include="Services\SwModeler.RelationalFeatures.cs" />
+    <Compile Include="Services\SwModeler.Sketches.cs" />
+    <Compile Include="Services\SwModeler.Utilities.cs" />
     <Compile Include="Services\VulcanStatus.cs" />
     <Compile Include="UI\HistoryWindow.xaml.cs">
       <DependentUpon>HistoryWindow.xaml</DependentUpon>

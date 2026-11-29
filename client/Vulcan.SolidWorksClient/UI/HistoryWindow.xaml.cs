@@ -15,6 +15,8 @@ namespace Vulcan.SolidWorksClient.UI
     /// </summary>
     public partial class HistoryWindow : Window
     {
+        private readonly IRunHistory _history = RunHistoryService.Default;
+
         public RunHistoryEntry SelectedEntry { get; private set; }
         public bool UsePromptOnly { get; private set; }
 
@@ -28,7 +30,7 @@ namespace Vulcan.SolidWorksClient.UI
         private void Reload()
         {
             var items = new List<HistoryListItem>();
-            foreach (RunHistoryEntry entry in RunHistoryStore.Load())
+            foreach (RunHistoryEntry entry in _history.Load())
             {
                 items.Add(new HistoryListItem(entry));
             }
@@ -129,7 +131,7 @@ namespace Vulcan.SolidWorksClient.UI
                 return;
             }
 
-            RunHistoryStore.Clear();
+            _history.Clear();
             Reload();
         }
     }
