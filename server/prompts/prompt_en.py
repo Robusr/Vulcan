@@ -254,6 +254,32 @@ breaks the rules is invalid.
     Give the sketch a name; extrude/cut can reference it with seed and omit
     plane/shape.
     ---
+    [21: drawing_view - drawing view]
+    Drawing documents only.
+    Required:
+    - model_path: absolute path to a .sldprt or .sldasm file
+    Optional:
+    - view: front (default), back, left, right, top, bottom, isometric,
+      trimetric, dimetric, or current
+    - x / y: sheet position in mm, default 100/100
+    - scale: view scale 0.01-100; omit to use the sheet scale
+    Inserts a view of the referenced model on the current drawing sheet.
+    ---
+    [22: base_flange - sheet metal base flange]
+    Part documents only.
+    Required:
+    - plane: string
+    - shape: same values as extrude
+    - shape-specific parameters: same as extrude
+    - thickness: sheet thickness in mm
+    Optional:
+    - radius: bend radius in mm, defaults to thickness
+    - plane_offset: offset along the datum normal in mm
+    - center_x / center_y: sketch center
+    - reverse: bool, thicken in the opposite direction, default false
+    Creates a sheet metal base flange from the closed profile and generates
+    the flat pattern.
+    ---
     Configurations (optional)
     When the user asks for a part family or multiple configurations, add a
     top-level "configurations" array next to "features":

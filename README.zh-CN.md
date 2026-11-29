@@ -116,6 +116,8 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | 参考几何 | 沿基准面法向创建偏移面，并在其上拉伸或切除。 |
 | 自由草图与标准孔 | 绘制线段/圆弧/圆/折线轮廓并用 `seed` 拉伸或切除；通过 `thread` 支持 ISO 273 间隙孔与常用米制底孔。 |
 | 配置与零件族 | 从一棵特征树生成尺寸驱动的 SolidWorks 配置，按 `Feature.parameter` 覆盖尺寸，并随运行一起回滚。 |
+| 工程图视图 | 在当前工程图中插入已保存零件/装配体的前视、上视、右视或等轴测视图。 |
+| 钣金基体法兰 | 用闭合轮廓、厚度和折弯半径创建钣金基体法兰，并由 SolidWorks 生成钣金与平板型式特征。 |
 | 运行验证与快照 | 每次运行后记录实体数、包围盒、体积和 BMP 快照；缺少实体、包围盒为空或体积变化与特征类型矛盾时会给出提示。 |
 | 孔位控制 | 显式 `center_x`、`center_y`、`through_all`，以及会读取原始中文、英文或法文提示词的四角孔启发式。 |
 | 提供商自由 | OpenAI、Anthropic、DeepSeek、通义千问、七牛云、vLLM、Ollama 或任意兼容端点。 |
@@ -284,6 +286,8 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `sketch` | 绘制自由草图，供后续拉伸/切除引用。 | `plane`、`segments`；可选 `plane_offset`、`closed` |
 | `note` | 添加工程图注释，仅工程图。 | `text`；可选 `x`、`y`、`height` |
 | `insert_component` | 插入零件或子装配，仅装配体。 | `path`（`.sldprt` 或 `.sldasm`）；可选 `x`、`y`、`z`、`fixed` |
+| `drawing_view` | 在工程图插入模型视图，仅工程图。 | `model_path`（`.sldprt` 或 `.sldasm`）；可选 `view`、`x`、`y`、`scale` |
+| `base_flange` | 创建钣金基体法兰，仅零件。 | `plane`、`shape`、形状尺寸、`thickness`；可选 `radius`、`plane_offset`、`center_x`、`center_y`、`reverse` |
 | `edit_dimension` | 修改已存在的驱动尺寸。 | `dimension`（上下文中的精确 `full_name`）、`value`（毫米）；可选 `target` |
 
 ### 配置（configurations）
@@ -327,6 +331,9 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `configurations` | array | 否 | `features` 的顶层同级字段；尺寸驱动配置 |
 | `configurations[].name` | string | 是 | 唯一配置名，最多 128 个字符 |
 | `configurations[].overrides` | object | 是 | `Feature.parameter` 到毫米值，不能为空 |
+| `params.model_path` | string | 仅 `drawing_view` | `.sldprt` 或 `.sldasm` 的完整路径 |
+| `params.view` | string | 否 | 视图方向：`front`（默认）、`back`、`left`、`right`、`top`、`bottom`、`isometric`、`trimetric`、`dimetric`、`current` |
+| `params.scale` | number | 否 | 工程图视图比例 0.01–100；省略时使用图纸比例 |
 | `params.plane` | string | 草图特征必填 | 请求的基准面；支持前视、上视、右视 |
 | `params.shape` | string | 草图特征必填 | `circle`、`rectangle`、`polygon`、`ellipse` 或 `slot` |
 | `params.depth` | number | `blind` / `mid_plane` 必填；`through_all` / `through_next` 可省略 | 深度，毫米 |
@@ -343,7 +350,9 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `params.edges` | string | 否 | 圆角/倒角边筛选：`all`（默认）、`axis_x`、`axis_y`、`axis_z` 或 `circular` |
 | `params.center_x` | number | 多孔切除、旋转轮廓 | 草图中心在第一个草图轴上的坐标，毫米 |
 | `params.center_y` | number | 多孔切除、旋转轮廓 | 草图中心在第二个草图轴上的坐标，毫米 |
-| `params.radius` | number | 仅圆角 | 圆角半径，毫米；作用于选中的边 |
+| `params.thickness` | number | 仅 `base_flange` | 钣金厚度，毫米；抽壳使用自己的 `thickness` |
+| `params.radius` | number | 仅圆角 | 圆角半径或钣金折弯半径，毫米 |
+| `params.reverse` | boolean | 否 | 钣金基体法兰反向加厚 |
 | `params.distance` | number | 仅倒角 | 等距倒角距离，毫米；作用于选中的边 |
 | `params.angle` | number | 否 | 旋转角度，度；默认 360 |
 | `params.axis` | string | 否 | 旋转轴，`x` 或 `y`；默认 `y` |
@@ -374,6 +383,8 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 - **`sketch`：** 用 `segments`（`line`、`arc`、`circle` 或 `polyline`）绘制自由轮廓。给草图设置 `name`；`extrude`/`cut` 用 `seed` 引用它并省略 `plane`/`shape`。`closed` 会自动补上闭合线段。
 - **`thread` / `hole_style` / `fit`：** 标准米制孔。间隙孔按 ISO 273（`fit` 选择 close/normal/loose）；`tapped` 使用常用粗牙底孔直径。暂不生成装饰螺纹，只切出正确的孔几何。
 - **`configurations`：** 尺寸驱动零件族。每项命名一个 SolidWorks 配置，并按 `"特征名.参数"` 覆盖轮廓尺寸；仅支持 `extrude` 矩形 `length`/`width`、`extrude` 圆 `diameter`、`cut`/`hole` 圆 `diameter`。配置在基础树之后创建，回滚会删除。
+- **`drawing_view`：** 在当前工程图插入已保存模型的视图。`model_path` 必须是存在的 `.sldprt` 或 `.sldasm`；`view` 选择标准方向。客户端会打开模型读取其本地化标准视图名，因此兼容中文、英文和法文 SolidWorks。工程图视图暂不参与模型特征回滚。
+- **`base_flange`：** 用与拉伸相同的闭合轮廓创建钣金基体法兰。`thickness` 必填；`radius` 默认等于厚度。SolidWorks 同时生成钣金与平板型式特征。边线法兰与焊件尚未实现。
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`：** 作用于当前实体。`seed` 可引用同一响应中前面特征的 `name`，客户端会映射到 SolidWorks 实际生成的特征名。
 - **`sweep`：** 使用 `diameter` 指定的圆形轮廓，路径画在 `path_plane` 上；`path_shape` 为 `line` 或 `arc`，`path_length` 单位为毫米。
 - **`loft`：** 两个截面分别位于 `plane` 与相距 `height` 毫米的偏移面上；`profile1`、`profile2` 使用与草图特征相同的形状字段。
@@ -456,7 +467,7 @@ SolidWorks 互操作接口对版本很敏感。建模器直接调用原生特征
 
 ## 提示词工程
 
-提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.5.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
+提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.7.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
 
 1. **输出纪律。** 只输出 JSON——没有 Markdown、没有解释、没有代码围栏。
 2. **坐标规则。** 逐基准面的轴映射，并给出 200 × 100 × 20 基体与四个孔的完整示例。
@@ -677,7 +688,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选、偏移基准面、尺寸编辑、自由草图、标准孔、尺寸驱动配置、运行时验证与快照、一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
+可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选、偏移基准面、尺寸编辑、自由草图、标准孔、尺寸驱动配置、工程图视图、钣金基体法兰、运行时验证与快照、一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -960,7 +971,7 @@ Vulcan/
 | SolidWorks | 已在 SolidWorks 2025 上构建并测试（`FeatureExtrusion3`、`FeatureCut4`、`FeatureRevolve`、`FeatureFillet3`、`InsertFeatureChamfer`）。旧版本可能需要调整参数或使用 UI 兜底，不在已测试矩阵内。 |
 | 客户端平台 | 仅 Windows，x64，.NET Framework 4.8。 |
 | 服务端平台 | Python 3.10–3.11；本地、Docker 或无头运行。 |
-| 特征类型 | 已实现 `extrude`、`cut`、`revolve`、`fillet`、`chamfer`、`linear_pattern`、`circular_pattern`、`mirror`、`shell`、`draft`、`sweep`、`loft`、`rib`、`counterbore`、`countersink`、`hole_array`、`sketch`、`note`、`insert_component`、`edit_dimension`；`configurations` 提供尺寸驱动零件族。 |
+| 特征类型 | 已实现 `extrude`、`cut`、`revolve`、`fillet`、`chamfer`、`linear_pattern`、`circular_pattern`、`mirror`、`shell`、`draft`、`sweep`、`loft`、`rib`、`counterbore`、`countersink`、`hole_array`、`sketch`、`note`、`insert_component`、`drawing_view`、`base_flange`、`edit_dimension`；`configurations` 提供尺寸驱动零件族。 |
 | 基准面 | 建模器支持前视、上视、右视基准面，并能解析中文、英文、法文名称。 |
 | 校验 | 服务端检查响应信封并校验特征参数；信封反序列化和字段默认值位于 C# 客户端。 |
 | 鉴权 | 支持可选的 Bearer Token（`VULCAN_API_TOKEN`）和每 IP 限流。TLS 与用户账户仍应由反向代理负责。 |
@@ -1010,7 +1021,9 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 新增自由草图（`line`、`arc`、`circle`、`polyline`），拉伸/切除可通过 `seed` 引用。
 - 新增标准米制孔：ISO 273 间隙孔（`close`/`normal`/`loose`）与常用底孔直径，通过 `thread`/`hole_style` 选择；暂不生成装饰螺纹。
 - 新增尺寸驱动配置：顶层 `configurations` 按 `Feature.parameter` 覆盖命名特征尺寸；回滚会随运行删除这些配置。
-- 提示词契约升级为 `PROMPT_VERSION = "3.5.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图、标准孔和配置提示。
+- 新增工程图视图：`drawing_view` 插入已保存零件/装配体的标准视图，并从模型读取本地化视图名。
+- 新增钣金基体法兰：`base_flange` 使用闭合轮廓、厚度和折弯半径，并由 SolidWorks 生成钣金与平板型式特征。
+- 提示词契约升级为 `PROMPT_VERSION = "3.7.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图、标准孔、配置、工程图视图和钣金基体法兰提示。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
 - 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 
@@ -1073,6 +1086,9 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - [x] 运行时几何验证与快照。
 - [x] 自由草图与标准米制孔。
 - [x] 尺寸驱动配置与零件族。
+- [x] 工程图视图；装配体插入已存在。
+- [x] 钣金基体法兰。
+- [ ] 装配配合、钣金边线法兰与焊件。
 
 路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
 

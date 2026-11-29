@@ -116,6 +116,8 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | Reference geometry | Offset a datum plane along its normal and sketch on it for bosses and cuts. |
 | Freeform sketches and standard holes | Draw line, arc, circle, and polyline profiles and extrude/cut them by seed; ISO 273 clearance holes and metric tap-drill sizes via `thread`. |
 | Configurations and part families | Create dimension-driven SolidWorks configurations from one feature tree; override `Feature.parameter` values per configuration and roll them back with the run. |
+| Drawing views | Insert a standard front/top/right/isometric view of a saved part or assembly on the current drawing sheet. |
+| Sheet metal base flange | Create a base flange from a closed profile with a specified thickness and bend radius; SolidWorks generates the sheet-metal and flat-pattern features. |
 | Runtime verification and snapshots | After each run, capture body count, bounding box, volume, and a BMP snapshot; warnings flag missing bodies, empty bounds, and volume changes that contradict the feature types. |
 | Hole placement | Explicit `center_x` and `center_y`, `through_all`, and a four-corner heuristic that reads the original Chinese, English, or French prompt. |
 | Provider freedom | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama, or any compatible endpoint. |
@@ -284,6 +286,8 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `sketch` | Draws a freeform sketch for a later extrude/cut. | `plane`, `segments`; optional `plane_offset`, `closed` |
 | `note` | Adds a drawing annotation. Drawing documents only. | `text`; optional `x`, `y`, `height` |
 | `insert_component` | Inserts a part or sub-assembly. Assembly documents only. | `path` (`.sldprt` or `.sldasm`); optional `x`, `y`, `z`, `fixed` |
+| `drawing_view` | Inserts a model view on a drawing sheet. Drawing documents only. | `model_path` (`.sldprt` or `.sldasm`); optional `view`, `x`, `y`, `scale` |
+| `base_flange` | Creates a sheet metal base flange. Part documents only. | `plane`, `shape`, shape dimensions, `thickness`; optional `radius`, `plane_offset`, `center_x`, `center_y`, `reverse` |
 | `edit_dimension` | Changes a driving dimension that already exists. | `dimension` (exact `full_name` from context), `value` (mm); optional `target` |
 
 ### Configurations
@@ -327,6 +331,9 @@ A part-family request can add a top-level `configurations` array next to `featur
 | `configurations` | array | no | Top-level sibling of `features`; dimension-driven configuration specs |
 | `configurations[].name` | string | yes | Unique configuration name, at most 128 characters |
 | `configurations[].overrides` | object | yes | `Feature.parameter` to millimetre value; non-empty |
+| `params.model_path` | string | `drawing_view` only | Full path to a `.sldprt` or `.sldasm` model |
+| `params.view` | string | no | Drawing view orientation: `front` (default), `back`, `left`, `right`, `top`, `bottom`, `isometric`, `trimetric`, `dimetric`, or `current` |
+| `params.scale` | number | no | Drawing-view scale from 0.01 to 100; omit to use the sheet scale |
 | `params.plane` | string | yes for sketch features | Requested datum plane; front, top, and right are supported |
 | `params.shape` | string | yes for sketch features | `circle`, `rectangle`, `polygon`, `ellipse`, or `slot` |
 | `params.depth` | number | yes for `blind` / `mid_plane`; optional for `through_all` / `through_next` | Depth in millimetres |
@@ -343,7 +350,9 @@ A part-family request can add a top-level `configurations` array next to `featur
 | `params.edges` | string | no | Fillet/chamfer edge filter: `all` (default), `axis_x`, `axis_y`, `axis_z`, or `circular` |
 | `params.center_x` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the first sketch axis, in millimetres |
 | `params.center_y` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the second sketch axis, in millimetres |
-| `params.radius` | number | fillet only | Fillet radius in millimetres; applies to the selected edges |
+| `params.thickness` | number | `base_flange` only | Sheet thickness in millimetres; shell uses its own `thickness` |
+| `params.radius` | number | fillet only | Fillet radius or base-flange bend radius in millimetres |
+| `params.reverse` | boolean | no | Thicken the base flange in the opposite direction |
 | `params.distance` | number | chamfer only | Equal-distance chamfer in millimetres; applies to the selected edges |
 | `params.angle` | number | no | Revolve angle in degrees; defaults to 360 |
 | `params.axis` | string | no | Revolve axis, `x` or `y`; defaults to `y` |
@@ -374,6 +383,8 @@ Additional feature parameters:
 - **`sketch`:** draws a freeform profile from `segments` (`line`, `arc`, `circle`, or `polyline`). Give the sketch a `name`; an `extrude` or `cut` references it with `seed` and omits `plane`/`shape`. `closed` adds the closing segment.
 - **`thread` / `hole_style` / `fit`:** standard metric holes. Clearance holes follow ISO 273 (`fit` selects close, normal, or loose); `tapped` uses the common coarse tap-drill diameter. Cosmetic thread annotations are not created yet; only the correct hole geometry is cut.
 - **`configurations`:** dimension-driven part families. Each entry names a SolidWorks configuration and overrides profiles by `"FeatureName.parameter"`; only `extrude` rectangle `length`/`width`, `extrude` circle `diameter`, and `cut`/`hole` circle `diameter` are supported. Configurations are created after the base tree, and rollback removes them.
+- **`drawing_view`:** inserts a view of a saved model on the current drawing. `model_path` must be an existing `.sldprt` or `.sldasm`; `view` selects the standard orientation. The client opens the model to read its localized standard-view names, so it works on Chinese, English, and French SolidWorks installs. Drawing views are not part of model-feature rollback yet.
+- **`base_flange`:** creates a sheet metal base flange from the same closed profiles as extrude. `thickness` is required; `radius` defaults to the thickness. SolidWorks also creates the sheet-metal and flat-pattern features. Edge flanges and weldments are not implemented yet.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`:** operate on the current solid. `seed` may reference the `name` of an earlier feature in the same response; the client maps it to the generated SolidWorks feature name.
 - **`sweep`:** the sweep uses a circular profile of `diameter`. The path is drawn on `path_plane`, with `path_shape` set to `line` or `arc`; `path_length` is in millimetres.
 - **`loft`:** two profiles are sketches on `plane` and on an offset plane `height` millimetres away. `profile1` and `profile2` use the same shape fields as sketch features.
@@ -456,7 +467,7 @@ The fallback is pragmatic, not elegant. Keep SolidWorks focused while a model is
 
 ## Prompt engineering
 
-The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.5.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
+The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.7.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
 
 1. **Output discipline.** JSON only — no markdown, no prose, no code fences.
 2. **Coordinate rules.** Per-plane axis mappings, with a worked example for a 200 × 100 × 20 base and four holes.
@@ -677,7 +688,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, offset planes, dimension editing, freeform sketches, standard holes, dimension-driven configurations, runtime verification with snapshots, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
+An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, offset planes, dimension editing, freeform sketches, standard holes, dimension-driven configurations, drawing views, sheet metal base flanges, runtime verification with snapshots, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -960,7 +971,7 @@ Vulcan/
 | SolidWorks | Built and tested against SolidWorks 2025 (`FeatureExtrusion3`, `FeatureCut4`, `FeatureRevolve`, `FeatureFillet3`, `InsertFeatureChamfer`). Older releases may need parameter updates or the UI fallback; they are not part of the tested matrix. |
 | Client platform | Windows only, x64, .NET Framework 4.8. |
 | Server platform | Python 3.10–3.11; local, Docker, or headless. |
-| Feature types | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `sketch`, `note`, `insert_component`, and `edit_dimension` are implemented; `configurations` adds dimension-driven part families. |
+| Feature types | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `sketch`, `note`, `insert_component`, `drawing_view`, `base_flange`, and `edit_dimension` are implemented; `configurations` adds dimension-driven part families. |
 | Planes | The modeler routes front, top, and right datum planes and resolves Chinese, English, and French plane names. |
 | Validation | The server checks the envelope and validates feature parameters; envelope deserialization and field defaults live in the C# client. |
 | Authentication | Optional bearer token (`VULCAN_API_TOKEN`) and per-IP rate limiting. TLS and user accounts still belong in a reverse proxy. |
@@ -1010,7 +1021,9 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - Added freeform sketches (`line`, `arc`, `circle`, `polyline`) that extrude/cut can reference with `seed`.
 - Added standard metric holes: ISO 273 clearance sizes (`close`/`normal`/`loose`) and common tap-drill diameters via `thread`/`hole_style`; cosmetic thread annotations are not created yet.
 - Added dimension-driven configurations: a top-level `configurations` array overrides named feature dimensions per SolidWorks configuration; rollback removes the configurations with the run.
-- The prompt contract is now `PROMPT_VERSION = "3.5.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, standard-hole, and configuration guidance.
+- Added drawing views: `drawing_view` inserts a standard view of a saved part or assembly and resolves localized view names from the model.
+- Added sheet metal base flanges: `base_flange` uses a closed profile, thickness, and bend radius, and lets SolidWorks generate the sheet-metal and flat-pattern features.
+- The prompt contract is now `PROMPT_VERSION = "3.7.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, standard-hole, configuration, drawing-view, and base-flange guidance.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
 - Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 
@@ -1073,6 +1086,9 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - [x] Runtime geometry verification and snapshots.
 - [x] Freeform sketches and standard metric holes.
 - [x] Dimension-driven configurations and part families.
+- [x] Drawing views; assembly insertion already exists.
+- [x] Sheet metal base flange.
+- [ ] Assembly mates, sheet metal edge flanges, and weldments.
 
 All planned roadmap items are complete. New work is tracked in GitHub issues.
 

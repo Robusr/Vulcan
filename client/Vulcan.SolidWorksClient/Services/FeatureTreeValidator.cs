@@ -17,7 +17,8 @@ namespace Vulcan.SolidWorksClient.Services
             "linear_pattern", "circular_pattern", "mirror", "shell",
             "draft", "sweep", "loft", "rib",
             "counterbore", "countersink", "hole_array",
-            "note", "insert_component", "edit_dimension", "sketch"
+            "note", "insert_component", "edit_dimension", "sketch",
+            "drawing_view", "base_flange"
         };
 
         private static readonly HashSet<string> AllowedShapes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -48,6 +49,12 @@ namespace Vulcan.SolidWorksClient.Services
         private static readonly HashSet<string> AllowedFits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "close", "normal", "loose"
+        };
+
+        private static readonly HashSet<string> AllowedDrawingViews = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "front", "back", "left", "right", "top", "bottom",
+            "isometric", "iso", "trimetric", "dimetric", "current"
         };
 
         private static readonly HashSet<string> AllowedEdgeFilters = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -565,6 +572,12 @@ namespace Vulcan.SolidWorksClient.Services
                 case "insert_component":
                     ValidateInsertComponent(p, prefix, errors);
                     break;
+                case "drawing_view":
+                    ValidateDrawingView(p, prefix, errors);
+                    break;
+                case "base_flange":
+                    ValidateBaseFlange(p, prefix, errors);
+                    break;
                 case "edit_dimension":
                 {
                     string dimension = RequireString(p, "dimension", errors, prefix);
@@ -867,6 +880,46 @@ namespace Vulcan.SolidWorksClient.Services
                 RequireNumber(profile2, "center_x", errors, prefix + "profile2.", double.MinValue, double.MaxValue, false);
                 RequireNumber(profile2, "center_y", errors, prefix + "profile2.", double.MinValue, double.MaxValue, false);
             }
+        }
+
+        private static void ValidateBaseFlange(
+            JObject p, string prefix, List<string> errors)
+        {
+            RequireString(p, "plane", errors, prefix);
+            ValidateShape(p, errors, prefix);
+            RequireNumber(p, "thickness", errors, prefix, 0.01, 100);
+            RequireNumber(p, "radius", errors, prefix, 0.01, 100, false);
+            RequireNumber(p, "plane_offset", errors, prefix, -10000, 10000, false);
+            RequireNumber(p, "center_x", errors, prefix, -100000, 100000, false);
+            RequireNumber(p, "center_y", errors, prefix, -100000, 100000, false);
+            JToken reverse = p["reverse"];
+            if (reverse != null && reverse.Type != JTokenType.Boolean)
+            {
+                errors.Add(prefix + "reverse 必须是布尔值");
+            }
+        }
+
+        private static void ValidateDrawingView(
+            JObject p, string prefix, List<string> errors)
+        {
+            string path = RequireString(p, "model_path", errors, prefix);
+            if (!string.IsNullOrEmpty(path))
+            {
+                if (path.Length > 500)
+                {
+                    errors.Add(prefix + "model_path 过长");
+                }
+                string lower = path.ToLowerInvariant();
+                if (!lower.EndsWith(".sldprt", StringComparison.Ordinal)
+                    && !lower.EndsWith(".sldasm", StringComparison.Ordinal))
+                {
+                    errors.Add(prefix + "model_path 必须以 .sldprt 或 .sldasm 结尾");
+                }
+            }
+            RequireString(p, "view", errors, prefix, AllowedDrawingViews, false);
+            RequireNumber(p, "x", errors, prefix, -100000, 100000, false);
+            RequireNumber(p, "y", errors, prefix, -100000, 100000, false);
+            RequireNumber(p, "scale", errors, prefix, 0.01, 100, false);
         }
 
         private static void ValidateNote(JObject p, string prefix, List<string> errors)

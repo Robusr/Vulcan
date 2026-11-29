@@ -816,3 +816,53 @@ def test_configuration_override_key_needs_feature_and_parameter():
         "configurations": [{"name": "L80", "overrides": {"Base": 80}}],
     }
     assert any("Feature.parameter" in error for error in validate_feature_tree(tree))
+
+
+def test_valid_drawing_view():
+    feature = {
+        "feature_type": "drawing_view",
+        "params": {
+            "model_path": "C:/temp/part.SLDPRT",
+            "view": "front",
+            "x": 100,
+            "y": 100,
+            "scale": 1,
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_drawing_view_requires_a_part_or_assembly():
+    feature = {
+        "feature_type": "drawing_view",
+        "params": {"model_path": "C:/temp/part.step"},
+    }
+    assert any(".sldprt" in error for error in validate_feature(feature))
+
+
+def test_valid_base_flange():
+    feature = {
+        "feature_type": "base_flange",
+        "params": {
+            "plane": "前视基准面",
+            "shape": "rectangle",
+            "length": 100,
+            "width": 60,
+            "thickness": 2,
+            "radius": 1,
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_base_flange_requires_thickness():
+    feature = {
+        "feature_type": "base_flange",
+        "params": {
+            "plane": "前视基准面",
+            "shape": "rectangle",
+            "length": 100,
+            "width": 60,
+        },
+    }
+    assert any("thickness" in error for error in validate_feature(feature))

@@ -86,6 +86,14 @@ namespace SwVerify
                     template, "standard-hole-tapped",
                     StandardHole("M8", "tapped", "normal"), 6.8);
                 failures += RunConfigurations(template);
+                failures += RunBoxScenario(
+                    template,
+                    "base-flange",
+                    BaseFlange(),
+                    "钣金基体法兰 100×60×2",
+                    box => Math.Abs((box[3] - box[0]) - 100.0) < 0.6
+                        && Math.Abs((box[4] - box[1]) - 60.0) < 0.6
+                        && Math.Abs((box[5] - box[2]) - 2.0) < 0.2);
                 failures += RunScenario(template, "slot-cut", SlotCut(), "拉伸板后切一个直槽口");
                 failures += RunScenario(template, "polygon", Polygon(), "六边形拉伸");
                 failures += RunScenario(template, "revolve", Revolve(), "旋转矩形轮廓");
@@ -102,6 +110,7 @@ namespace SwVerify
                 if (drawingTemplate != null)
                 {
                     failures += RunDrawingNote(drawingTemplate);
+                    failures += RunDrawingView(template, drawingTemplate);
                 }
                 string assemblyTemplate = ResolveTemplate("*.asmdot");
                 if (assemblyTemplate != null)
@@ -1066,6 +1075,22 @@ namespace SwVerify
             };
         }
 
+        private static ModelData BaseFlange()
+        {
+            return new ModelData
+            {
+                feature_type = "base_flange",
+                name = "SheetBase",
+                @params = P(
+                    "plane", "前视基准面",
+                    "shape", "rectangle",
+                    "length", 100.0,
+                    "width", 60.0,
+                    "thickness", 2.0,
+                    "radius", 1.0)
+            };
+        }
+
         private static ModelData ConfigurationsModel()
         {
             return new ModelData
@@ -1599,6 +1624,149 @@ namespace SwVerify
                 }
                 try { System.IO.File.Delete(tempPart); } catch { }
             }
+        }
+
+        private static int RunDrawingView(string partTemplate, string drawingTemplate)
+        {
+            Console.WriteLine("=== SCENARIO drawing-view ===");
+            string partPath = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "vulcan_verify_view_part.sldprt");
+            ModelDoc2 part = null;
+            ModelDoc2 drawingDoc = null;
+            try
+            {
+                try { System.IO.File.Delete(partPath); } catch { }
+
+                part = _swApp.NewDocument(partTemplate, 0, 0, 0) as ModelDoc2;
+                if (part == null)
+                {
+                    Console.WriteLine("FAIL drawing-view: part NewDocument returned null");
+                    return 1;
+                }
+                new SwModeler(_swApp).ExecuteModeling(Cylinder(), "drawing view source");
+
+                int errors = 0;
+                int warnings = 0;
+                bool saved = part.SaveAs4(
+                    partPath,
+                    (int)swSaveAsVersion_e.swSaveAsCurrentVersion,
+                    (int)swSaveAsOptions_e.swSaveAsOptions_Silent,
+                    ref errors,
+                    ref warnings);
+                if (!saved || !System.IO.File.Exists(partPath))
+                {
+                    Console.WriteLine(
+                        "FAIL drawing-view: SaveAs4 failed, errors=" + errors
+                        + " warnings=" + warnings);
+                    return 1;
+                }
+                _swApp.QuitDoc(part.GetTitle());
+                part = null;
+
+                drawingDoc = _swApp.NewDocument(drawingTemplate, 0, 0, 0) as ModelDoc2;
+                DrawingDoc drawing = drawingDoc as DrawingDoc;
+                if (drawing == null)
+                {
+                    Console.WriteLine("FAIL drawing-view: NewDocument returned null");
+                    return 1;
+                }
+
+                int before = DrawingViewCount(drawing);
+                new SwModeler(_swApp).ExecuteModeling(
+                    Feature("drawing_view", P(
+                        "model_path", partPath,
+                        "view", "front",
+                        "x", 100.0,
+                        "y", 100.0,
+                        "scale", 1.0)),
+                    "工程图视图");
+
+                var views = DrawingViews(drawing);
+                View modelView = null;
+                foreach (View candidate in views)
+                {
+                    string referenced = null;
+                    try { referenced = candidate.GetReferencedModelName(); } catch { }
+                    if (!string.IsNullOrEmpty(referenced))
+                    {
+                        modelView = candidate;
+                    }
+                }
+                int after = views.Count;
+                Console.WriteLine(
+                    "  drawing views: " + before + " -> " + after
+                    + ", model view=" + (modelView == null ? "<none>" : modelView.GetName2())
+                    + ", scale=" + (modelView == null ? "?" : modelView.ScaleDecimal.ToString("0.###"))
+                    + ", ref=" + (modelView == null ? "?" : modelView.GetReferencedModelName()));
+                if (after <= before || modelView == null)
+                {
+                    Console.WriteLine("FAIL drawing-view: view was not created");
+                    return 1;
+                }
+
+                Console.WriteLine("PASS drawing-view");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL drawing-view: " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (drawingDoc != null)
+                {
+                    try { _swApp.QuitDoc(drawingDoc.GetTitle()); } catch { }
+                }
+                if (part != null)
+                {
+                    try { _swApp.QuitDoc(part.GetTitle()); } catch { }
+                }
+                try
+                {
+                    ModelDoc2 reopened = _swApp.GetOpenDocumentByName(partPath) as ModelDoc2;
+                    if (reopened != null)
+                    {
+                        _swApp.QuitDoc(reopened.GetTitle());
+                    }
+                }
+                catch { }
+                try { System.IO.File.Delete(partPath); } catch { }
+            }
+        }
+
+        private static List<View> DrawingViews(DrawingDoc drawing)
+        {
+            var result = new List<View>();
+            object[] views = drawing.GetViews() as object[];
+            if (views == null)
+            {
+                return result;
+            }
+            foreach (object item in views)
+            {
+                object[] group = item as object[];
+                if (group != null)
+                {
+                    foreach (object entry in group)
+                    {
+                        if (entry is View)
+                        {
+                            result.Add((View)entry);
+                        }
+                    }
+                }
+                else if (item is View)
+                {
+                    result.Add((View)item);
+                }
+            }
+            return result;
+        }
+
+        private static int DrawingViewCount(DrawingDoc drawing)
+        {
+            return DrawingViews(drawing).Count;
         }
 
         private static int SheetAnnotationCount(ModelDoc2 doc)

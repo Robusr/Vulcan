@@ -168,10 +168,21 @@ namespace Vulcan.SolidWorksClient.Services
                 CreateInsertComponentFeature(parameters);
                 return _lastCreatedFeatureName;
             }
+            if (normalizedType == "drawing_view")
+            {
+                CreateDrawingViewFeature(parameters);
+                return _lastCreatedFeatureName;
+            }
             if (!(_activeModel is PartDoc))
             {
                 throw new InvalidOperationException(
                     "当前文档不是零件文档。Vulcan 的该特征只支持零件，请切换到零件后重试。");
+            }
+
+            if (normalizedType == "base_flange")
+            {
+                CreateBaseFlangeFeature(parameters);
+                return _lastCreatedFeatureName;
             }
 
             if (normalizedType == "cut" || normalizedType == "hole")

@@ -24,6 +24,8 @@ ALLOWED_FEATURE_TYPES = {
     "insert_component",
     "edit_dimension",
     "sketch",
+    "drawing_view",
+    "base_flange",
 }
 ALLOWED_SHAPES = {"circle", "rectangle", "polygon", "ellipse", "slot"}
 ALLOWED_SEGMENT_TYPES = {"line", "arc", "circle", "polyline"}
@@ -43,6 +45,19 @@ ALLOWED_THREADS = {
 }
 ALLOWED_HOLE_STYLES = {"clearance", "tapped"}
 ALLOWED_FITS = {"close", "normal", "loose"}
+ALLOWED_DRAWING_VIEWS = {
+    "front",
+    "back",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "isometric",
+    "iso",
+    "trimetric",
+    "dimetric",
+    "current",
+}
 MAX_CONFIGURATIONS = 20
 MAX_CONFIGURATION_OVERRIDES = 50
 
@@ -467,6 +482,36 @@ def _validate_hole_array(params, errors):
     _number(params, "angle", errors, minimum=-360, maximum=360, required=False)
 
 
+def _validate_base_flange(params, errors):
+    _string(params, "plane", errors)
+    _validate_shape(params, errors)
+    _number(params, "thickness", errors, minimum=0.01, maximum=100)
+    _number(params, "radius", errors, minimum=0.01, maximum=100, required=False)
+    _number(params, "plane_offset", errors, minimum=-10000, maximum=10000, required=False)
+    _number(params, "center_x", errors, minimum=-100000, maximum=100000, required=False)
+    _number(params, "center_y", errors, minimum=-100000, maximum=100000, required=False)
+    _bool(params, "reverse", errors)
+
+
+def _validate_drawing_view(params, errors):
+    path = _string(params, "model_path", errors)
+    if path is not None:
+        if len(path) > 500:
+            errors.append("model_path 过长")
+        if not path.lower().endswith((".sldprt", ".sldasm")):
+            errors.append("model_path 必须以 .sldprt 或 .sldasm 结尾")
+    _string(
+        params,
+        "view",
+        errors,
+        allowed=ALLOWED_DRAWING_VIEWS,
+        required=False,
+    )
+    _number(params, "x", errors, required=False)
+    _number(params, "y", errors, required=False)
+    _number(params, "scale", errors, minimum=0.01, maximum=100, required=False)
+
+
 def _validate_note(params, errors):
     text = _string(params, "text", errors)
     if text is not None and len(text) > 500:
@@ -558,6 +603,10 @@ def validate_feature(feature, prefix=""):
         _validate_note(params, errors)
     elif feature_type == "insert_component":
         _validate_insert_component(params, errors)
+    elif feature_type == "drawing_view":
+        _validate_drawing_view(params, errors)
+    elif feature_type == "base_flange":
+        _validate_base_flange(params, errors)
     elif feature_type == "edit_dimension":
         _validate_edit_dimension(params, errors)
     elif feature_type == "sketch":

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Windows.Forms;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
+using SwView = SolidWorks.Interop.sldworks.View;
 using Vulcan.SolidWorksClient.Models;
 
 namespace Vulcan.SolidWorksClient.Services
@@ -929,6 +930,238 @@ namespace Vulcan.SolidWorksClient.Services
                 Logger.Warning("插入零部件：导入接口失败", ex);
             }
             return null;
+        }
+
+        private void CreateBaseFlangeFeature(Dictionary<string, object> parameters)
+        {
+            double thicknessMm = GetDouble(parameters, "thickness", 0.0);
+            if (thicknessMm <= 0)
+            {
+                throw new InvalidOperationException("钣金基体法兰：thickness 必须大于 0");
+            }
+            double radiusMm = GetDouble(parameters, "radius", thicknessMm);
+            if (radiusMm <= 0)
+            {
+                radiusMm = thicknessMm;
+            }
+
+            string targetPlane = GetPlaneName(parameters);
+            string shape = GetString(parameters, "shape", "rectangle")
+                .Trim()
+                .ToLowerInvariant();
+            double centerXM = GetDouble(parameters, "center_x", 0.0) / 1000.0;
+            double centerYM = GetDouble(parameters, "center_y", 0.0) / 1000.0;
+            string sketchName = DrawSketchForFeature(
+                parameters, targetPlane, shape, centerXM, centerYM);
+
+            _activeModel.ClearSelection2(true);
+            bool selected = _activeModel.Extension.SelectByID2(
+                sketchName,
+                "SKETCH",
+                0,
+                0,
+                0,
+                false,
+                0,
+                null,
+                0);
+            if (!selected)
+            {
+                throw new InvalidOperationException(
+                    "钣金基体法兰：无法选择草图 " + sketchName);
+            }
+
+            bool reverse = GetBool(parameters, "reverse", false);
+            Feature flange = _activeModel.FeatureManager.InsertSheetMetalBaseFlange(
+                thicknessMm / 1000.0,
+                reverse,
+                radiusMm / 1000.0,
+                0.0,
+                0.0,
+                false,
+                (int)swEndConditions_e.swEndCondBlind,
+                0,
+                0,
+                null,
+                true,
+                0,
+                0.0,
+                0.0,
+                0.0,
+                true);
+            if (flange == null)
+            {
+                throw new InvalidOperationException(
+                    "钣金基体法兰创建失败：InsertSheetMetalBaseFlange 返回空");
+            }
+
+            _lastCreatedFeatureName = flange.Name;
+            Logger.Info(
+                $"已创建钣金基体法兰：{flange.Name}，厚度={thicknessMm}mm，"
+                + $"折弯半径={radiusMm}mm");
+        }
+
+        private void CreateDrawingViewFeature(Dictionary<string, object> parameters)
+        {
+            DrawingDoc drawing = _activeModel as DrawingDoc;
+            if (drawing == null)
+            {
+                throw new InvalidOperationException(
+                    "工程图视图需要工程图文档，请先切换到工程图。");
+            }
+
+            string modelPath = GetString(parameters, "model_path", null);
+            if (string.IsNullOrWhiteSpace(modelPath))
+            {
+                throw new InvalidOperationException("工程图视图：model_path 不能为空");
+            }
+            modelPath = modelPath.Trim();
+            if (!File.Exists(modelPath))
+            {
+                throw new InvalidOperationException(
+                    "工程图视图：模型文件不存在：" + modelPath);
+            }
+            string extension = Path.GetExtension(modelPath).ToLowerInvariant();
+            if (extension != ".sldprt" && extension != ".sldasm")
+            {
+                throw new InvalidOperationException(
+                    "工程图视图：model_path 必须是 .sldprt 或 .sldasm");
+            }
+
+            string orientation = GetString(parameters, "view", "front")
+                .Trim()
+                .ToLowerInvariant();
+            string viewName = ResolveDrawingViewName(
+                modelPath, extension, orientation);
+            double xMm = GetDouble(parameters, "x", 100.0);
+            double yMm = GetDouble(parameters, "y", 100.0);
+
+            int activationErrors = 0;
+            _swApp.ActivateDoc3(
+                _activeModel.GetTitle(), false, 0, ref activationErrors);
+            if (!(_swApp.ActiveDoc is DrawingDoc))
+            {
+                throw new InvalidOperationException(
+                    "工程图视图：无法重新激活工程图文档");
+            }
+
+            SwView view = drawing.CreateDrawViewFromModelView3(
+                modelPath,
+                viewName,
+                xMm / 1000.0,
+                yMm / 1000.0,
+                0.0) as SwView;
+            if (view == null)
+            {
+                view = drawing.CreateDrawViewFromModelView2(
+                    modelPath,
+                    viewName,
+                    xMm / 1000.0,
+                    yMm / 1000.0,
+                    0.0) as SwView;
+            }
+            if (view == null)
+            {
+                throw new InvalidOperationException(
+                    "工程图视图创建失败：" + viewName + " / " + modelPath);
+            }
+
+            double scale = GetDouble(parameters, "scale", 0.0);
+            if (scale > 0)
+            {
+                try
+                {
+                    view.UseSheetScale = 0;
+                    view.ScaleDecimal = scale;
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warning("设置工程图视图比例失败", ex);
+                }
+            }
+
+            _lastCreatedFeatureName = view.GetName2() ?? view.Name;
+            Logger.Info(
+                $"已创建工程图视图：{_lastCreatedFeatureName}，方向={viewName}，"
+                + $"位置=({xMm},{yMm})mm");
+        }
+
+        private string ResolveDrawingViewName(
+            string modelPath, string extension, string orientation)
+        {
+            ModelDoc2 model = _swApp.GetOpenDocumentByName(modelPath) as ModelDoc2;
+            if (model == null)
+            {
+                int errors = 0;
+                int warnings = 0;
+                int documentType = extension == ".sldasm"
+                    ? (int)swDocumentTypes_e.swDocASSEMBLY
+                    : (int)swDocumentTypes_e.swDocPART;
+                model = _swApp.OpenDoc6(
+                    modelPath,
+                    documentType,
+                    (int)swOpenDocOptions_e.swOpenDocOptions_Silent,
+                    string.Empty,
+                    ref errors,
+                    ref warnings) as ModelDoc2;
+            }
+            if (model == null)
+            {
+                throw new InvalidOperationException(
+                    "工程图视图：无法打开模型：" + modelPath);
+            }
+
+            string[] names = model.GetModelViewNames() as string[];
+            if (names == null || names.Length == 0)
+            {
+                throw new InvalidOperationException(
+                    "工程图视图：模型没有可用的标准视图");
+            }
+
+            int index;
+            switch ((orientation ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "current":
+                    index = 0;
+                    break;
+                case "front":
+                    index = 1;
+                    break;
+                case "back":
+                    index = 2;
+                    break;
+                case "left":
+                    index = 3;
+                    break;
+                case "right":
+                    index = 4;
+                    break;
+                case "top":
+                    index = 5;
+                    break;
+                case "bottom":
+                    index = 6;
+                    break;
+                case "isometric":
+                case "iso":
+                    index = 7;
+                    break;
+                case "trimetric":
+                    index = 8;
+                    break;
+                case "dimetric":
+                    index = 9;
+                    break;
+                default:
+                    index = 1;
+                    break;
+            }
+
+            if (index < names.Length && !string.IsNullOrEmpty(names[index]))
+            {
+                return names[index];
+            }
+            return names[Math.Min(names.Length - 1, Math.Max(0, index))];
         }
 
         private void CreateNoteFeature(Dictionary<string, object> parameters)

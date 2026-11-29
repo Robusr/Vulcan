@@ -269,6 +269,14 @@ namespace Vulcan.Client.Tests
                 Expect(backend.AppliedConfigurations.Count == 1, "configurations applied");
                 Expect(backend.AppliedConfigurations[0][0].name == "L80", "config name");
             });
+            Run("valid base flange", () =>
+                ExpectErrors(Feature("base_flange", P("plane", "前视基准面", "shape", "rectangle", "length", 100.0, "width", 60.0, "thickness", 2.0, "radius", 1.0)), 0));
+            Run("base flange requires thickness", () =>
+                ExpectErrors(Feature("base_flange", P("plane", "前视基准面", "shape", "rectangle", "length", 100.0, "width", 60.0)), 1));
+            Run("valid drawing view", () =>
+                ExpectErrors(Feature("drawing_view", P("model_path", "C:/temp/part.sldprt", "view", "front", "x", 100.0, "y", 100.0, "scale", 1.0)), 0));
+            Run("drawing view requires a part or assembly", () =>
+                ExpectErrors(Feature("drawing_view", P("model_path", "C:/temp/part.step")), 1));
             Run("valid note", () =>
                 ExpectErrors(Feature("note", P("text", "Vulcan", "x", 20.0, "y", 20.0, "height", 5.0)), 0));
             Run("note text length limit", () =>

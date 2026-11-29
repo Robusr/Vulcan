@@ -260,6 +260,31 @@ est invalide.
     Donnez un nom à l'esquisse ; extrude/cut peuvent la référencer via seed et
     omettre plane/shape.
     ---
+    [21 : drawing_view - vue de mise en plan]
+    Documents de mise en plan uniquement.
+    Requis :
+    - model_path : chemin absolu vers un fichier .sldprt ou .sldasm
+    Facultatifs :
+    - view : front (défaut), back, left, right, top, bottom, isometric,
+      trimetric, dimetric ou current
+    - x / y : position sur la feuille en mm, 100/100 par défaut
+    - scale : échelle de la vue 0.01-100 ; omettre pour l’échelle de la feuille
+    Insère une vue du modèle référencé sur la feuille courante.
+    ---
+    [22 : base_flange - fond de tôle]
+    Pièces uniquement.
+    Requis :
+    - plane : chaîne
+    - shape : mêmes valeurs que extrude
+    - paramètres selon la forme : identiques à extrude
+    - thickness : épaisseur de tôle en mm
+    Facultatifs :
+    - radius : rayon de pliage en mm, thickness par défaut
+    - plane_offset : décalage normal au plan de référence en mm
+    - center_x / center_y : centre de l’esquisse
+    - reverse : booléen, épaissit dans le sens opposé, false par défaut
+    Crée un fond de tôle à partir du profil fermé et génère le développé.
+    ---
     Configurations (facultatif)
     Lorsque l’utilisateur demande une famille de pièces ou plusieurs
     configurations, ajoutez un tableau "configurations" au niveau racine, à
