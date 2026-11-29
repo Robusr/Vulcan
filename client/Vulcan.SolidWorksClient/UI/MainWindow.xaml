@@ -178,6 +178,13 @@
                         Content="历史"
                         Style="{StaticResource ChipButton}" />
                     <Button
+                        x:Name="ResultBtn"
+                        AutomationProperties.Name="运行结果"
+                        Click="ResultBtn_Click"
+                        Content="运行结果"
+                        Style="{StaticResource ChipButton}"
+                        Visibility="Collapsed" />
+                    <Button
                         x:Name="ModifyRunBtn"
                         AutomationProperties.Name="修改本次结果"
                         Click="ModifyRunBtn_Click"

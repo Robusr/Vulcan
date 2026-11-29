@@ -22,6 +22,7 @@ namespace Vulcan.SolidWorksClient.Services
         public int feature_count;
         public string model_name;
         public ModelData tree;
+        public RunResult result;
     }
 
     /// <summary>
@@ -55,7 +56,8 @@ namespace Vulcan.SolidWorksClient.Services
             string prompt,
             ModelData tree,
             bool executed,
-            string error = null)
+            string error = null,
+            RunResult result = null)
         {
             var entry = new RunHistoryEntry
             {
@@ -67,7 +69,8 @@ namespace Vulcan.SolidWorksClient.Services
                 error = error,
                 feature_count = CountFeatures(tree),
                 model_name = tree == null ? null : tree.model_name,
-                tree = tree
+                tree = tree,
+                result = result
             };
 
             lock (Sync)

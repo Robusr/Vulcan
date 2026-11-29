@@ -140,6 +140,14 @@
                             Foreground="{StaticResource ErrorBrush}"
                             Style="{StaticResource MutedText}"
                             Visibility="Collapsed" />
+                        <Button
+                            x:Name="ResultButton"
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Left"
+                            Click="ResultButton_Click"
+                            Content="查看运行结果"
+                            IsEnabled="False"
+                            Style="{StaticResource SecondaryButton}" />
                     </StackPanel>
                 </Border>
             </StackPanel>

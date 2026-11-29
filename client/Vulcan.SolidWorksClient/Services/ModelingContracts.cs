@@ -35,6 +35,8 @@ namespace Vulcan.SolidWorksClient.Services
         bool CanRollbackLastRun(out string reason);
 
         bool TryRollbackLastRun(out int undone, out string message);
+
+        RunResult CaptureRunResult();
     }
 
     /// <summary>
@@ -46,7 +48,8 @@ namespace Vulcan.SolidWorksClient.Services
             string prompt,
             ModelData tree,
             bool executed,
-            string error = null);
+            string error = null,
+            RunResult result = null);
 
         void MarkLastRolledBack();
 

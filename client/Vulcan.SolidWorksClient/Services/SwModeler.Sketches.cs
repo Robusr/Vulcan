@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
+using Newtonsoft.Json.Linq;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
 using Vulcan.SolidWorksClient.Models;
@@ -17,10 +18,23 @@ namespace Vulcan.SolidWorksClient.Services
             Logger.Info($"正在查找基准面：{targetPlane}");
             Feature targetPlaneFeature = FindPlaneFeature(targetPlane);
             if (targetPlaneFeature == null) throw new Exception($"未找到基准面：{targetPlane}");
+            return DrawSketchOnPlane(
+                targetPlaneFeature, targetPlane, shape, parameters, centerXM, centerYM);
+        }
 
-            bool isPlaneSelected = targetPlaneFeature.Select2(false, 0);
-            if (!isPlaneSelected) throw new Exception($"基准面 {targetPlane} 选择失败");
-            Logger.Info($"基准面 {targetPlane} 选择成功");
+        private string DrawSketchOnPlane(
+            Feature planeFeature,
+            string label,
+            string shape,
+            Dictionary<string, object> parameters,
+            double centerXM,
+            double centerYM)
+        {
+            if (planeFeature == null) throw new Exception($"未找到基准面：{label}");
+
+            bool isPlaneSelected = planeFeature.Select2(false, 0);
+            if (!isPlaneSelected) throw new Exception($"基准面 {label} 选择失败");
+            Logger.Info($"基准面 {label} 选择成功");
 
             _sketchManager.InsertSketch(true);
             Logger.Info("已进入草图环境");
@@ -51,6 +65,251 @@ namespace Vulcan.SolidWorksClient.Services
             string sketchName = GetLastSketchName();
             Logger.Info($"已退出草图环境，草图名称：{sketchName}");
             return sketchName;
+        }
+
+        private void CreateFreeformSketch(Dictionary<string, object> parameters)
+        {
+            string targetPlane = GetPlaneName(parameters);
+            Feature plane = ResolveOffsetPlane(parameters, targetPlane);
+            if (plane == null)
+            {
+                plane = FindPlaneFeature(targetPlane);
+            }
+            if (plane == null)
+            {
+                throw new InvalidOperationException("自由草图：未找到基准面 " + targetPlane);
+            }
+            if (!plane.Select2(false, 0))
+            {
+                throw new InvalidOperationException("自由草图：基准面选择失败");
+            }
+
+            List<Dictionary<string, object>> segments =
+                GetDictionaryList(parameters, "segments");
+            if (segments == null || segments.Count == 0)
+            {
+                throw new InvalidOperationException("自由草图：segments 不能为空");
+            }
+
+            _sketchManager.InsertSketch(true);
+            bool closed = GetBool(parameters, "closed", false);
+            double[] firstPoint = null;
+            double[] lastPoint = null;
+
+            foreach (Dictionary<string, object> segment in segments)
+            {
+                string segmentType = GetString(segment, "type", "line")
+                    .Trim()
+                    .ToLowerInvariant();
+                switch (segmentType)
+                {
+                    case "line":
+                    {
+                        double[] p1 = PointMm(segment, "x1", "y1");
+                        double[] p2 = PointMm(segment, "x2", "y2");
+                        _sketchManager.CreateLine(p1[0], p1[1], 0, p2[0], p2[1], 0);
+                        if (firstPoint == null)
+                        {
+                            firstPoint = p1;
+                        }
+                        lastPoint = p2;
+                        break;
+                    }
+                    case "circle":
+                    {
+                        double cx = GetDouble(segment, "cx", 0) / 1000.0;
+                        double cy = GetDouble(segment, "cy", 0) / 1000.0;
+                        double radius = GetDouble(segment, "radius", 0) / 1000.0;
+                        if (radius <= 0)
+                        {
+                            throw new InvalidOperationException("自由草图：圆的半径必须大于 0");
+                        }
+                        _sketchManager.CreateCircle(cx, cy, 0, cx + radius, cy, 0);
+                        break;
+                    }
+                    case "arc":
+                    {
+                        double cx = GetDouble(segment, "cx", 0) / 1000.0;
+                        double cy = GetDouble(segment, "cy", 0) / 1000.0;
+                        double radius = GetDouble(segment, "radius", 0) / 1000.0;
+                        double startAngle = GetDouble(segment, "start_angle", 0);
+                        double endAngle = GetDouble(segment, "end_angle", 0);
+                        if (radius <= 0)
+                        {
+                            throw new InvalidOperationException("自由草图：圆弧的半径必须大于 0");
+                        }
+                        double a1 = startAngle * Math.PI / 180.0;
+                        double a2 = endAngle * Math.PI / 180.0;
+                        double[] start = { cx + radius * Math.Cos(a1), cy + radius * Math.Sin(a1) };
+                        double[] end = { cx + radius * Math.Cos(a2), cy + radius * Math.Sin(a2) };
+                        int direction = endAngle >= startAngle ? 1 : -1;
+                        _sketchManager.CreateArc(
+                            cx, cy, 0, start[0], start[1], 0, end[0], end[1], 0,
+                            (short)direction);
+                        if (firstPoint == null)
+                        {
+                            firstPoint = start;
+                        }
+                        lastPoint = end;
+                        break;
+                    }
+                    case "polyline":
+                    {
+                        List<double[]> points = GetPointList(segment, "points");
+                        if (points == null || points.Count < 2)
+                        {
+                            throw new InvalidOperationException(
+                                "自由草图：polyline 需要至少两个点");
+                        }
+                        for (int i = 1; i < points.Count; i++)
+                        {
+                            _sketchManager.CreateLine(
+                                points[i - 1][0], points[i - 1][1], 0,
+                                points[i][0], points[i][1], 0);
+                        }
+                        if (firstPoint == null)
+                        {
+                            firstPoint = points[0];
+                        }
+                        lastPoint = points[points.Count - 1];
+                        break;
+                    }
+                    default:
+                        throw new InvalidOperationException(
+                            "自由草图：不支持的段类型 " + segmentType);
+                }
+            }
+
+            if (closed && firstPoint != null && lastPoint != null
+                && (Math.Abs(firstPoint[0] - lastPoint[0]) > 1e-9
+                    || Math.Abs(firstPoint[1] - lastPoint[1]) > 1e-9))
+            {
+                _sketchManager.CreateLine(
+                    lastPoint[0], lastPoint[1], 0, firstPoint[0], firstPoint[1], 0);
+            }
+
+            _activeModel.ClearSelection2(true);
+            _sketchManager.InsertSketch(true);
+            string sketchName = GetLastSketchName();
+            _lastCreatedFeatureName = sketchName;
+            Logger.Info($"已创建自由草图：{sketchName}，段数={segments.Count}");
+        }
+
+        private static double[] PointMm(
+            Dictionary<string, object> segment, string xKey, string yKey)
+        {
+            return new[]
+            {
+                GetDouble(segment, xKey, 0) / 1000.0,
+                GetDouble(segment, yKey, 0) / 1000.0
+            };
+        }
+
+        private static List<Dictionary<string, object>> GetDictionaryList(
+            Dictionary<string, object> parameters, string key)
+        {
+            if (parameters == null
+                || !parameters.TryGetValue(key, out object value)
+                || value == null)
+            {
+                return null;
+            }
+
+            if (value is List<Dictionary<string, object>> typed)
+            {
+                return typed;
+            }
+
+            var result = new List<Dictionary<string, object>>();
+            JArray array = value as JArray;
+            if (array != null)
+            {
+                foreach (JToken token in array)
+                {
+                    JObject obj = token as JObject;
+                    if (obj != null)
+                    {
+                        result.Add(obj.ToObject<Dictionary<string, object>>());
+                    }
+                }
+                return result;
+            }
+
+            object[] items = value as object[];
+            if (items != null)
+            {
+                foreach (object item in items)
+                {
+                    if (item is Dictionary<string, object> dictionary)
+                    {
+                        result.Add(dictionary);
+                    }
+                    else if (item is JObject jObject)
+                    {
+                        result.Add(jObject.ToObject<Dictionary<string, object>>());
+                    }
+                }
+            }
+            return result;
+        }
+
+        private static List<double[]> GetPointList(
+            Dictionary<string, object> segment, string key)
+        {
+            if (segment == null
+                || !segment.TryGetValue(key, out object value)
+                || value == null)
+            {
+                return null;
+            }
+
+            var result = new List<double[]>();
+            JArray array = value as JArray;
+            if (array != null)
+            {
+                foreach (JToken token in array)
+                {
+                    JArray pair = token as JArray;
+                    if (pair != null && pair.Count >= 2)
+                    {
+                        result.Add(new[]
+                        {
+                            Convert.ToDouble(pair[0]) / 1000.0,
+                            Convert.ToDouble(pair[1]) / 1000.0
+                        });
+                    }
+                }
+                return result;
+            }
+
+            object[] items = value as object[];
+            if (items != null)
+            {
+                foreach (object item in items)
+                {
+                    if (item is double[] doubles && doubles.Length >= 2)
+                    {
+                        result.Add(new[] { doubles[0] / 1000.0, doubles[1] / 1000.0 });
+                    }
+                    else if (item is object[] objects && objects.Length >= 2)
+                    {
+                        result.Add(new[]
+                        {
+                            Convert.ToDouble(objects[0]) / 1000.0,
+                            Convert.ToDouble(objects[1]) / 1000.0
+                        });
+                    }
+                    else if (item is JArray pair && pair.Count >= 2)
+                    {
+                        result.Add(new[]
+                        {
+                            Convert.ToDouble(pair[0]) / 1000.0,
+                            Convert.ToDouble(pair[1]) / 1000.0
+                        });
+                    }
+                }
+            }
+            return result;
         }
 
         private string GetLastSketchName()

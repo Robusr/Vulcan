@@ -104,6 +104,206 @@ namespace Vulcan.SolidWorksClient.Services
         }
 
         /// <summary>
+        /// Captures the post-run geometry, sanity checks, and a snapshot image.
+        /// </summary>
+        public RunResult CaptureRunResult()
+        {
+            var result = new RunResult();
+            var warnings = new List<string>();
+            result.warnings = warnings;
+
+            ModelDoc2 doc = _swApp.ActiveDoc as ModelDoc2;
+            if (doc == null)
+            {
+                result.document_type = "none";
+                warnings.Add("没有活动文档");
+                return result;
+            }
+
+            result.document_type = DocumentTypeName(SafeGetDocumentType(doc));
+            result.feature_count = GetTopLevelFeatureCount(doc);
+            result.created_features = Math.Max(
+                0, result.feature_count - Math.Max(0, _runStartFeatureCount));
+            result.edited_dimensions = _runEdits.Count;
+
+            PartDoc part = doc as PartDoc;
+            if (part != null)
+            {
+                try
+                {
+                    object[] bodies = part.GetBodies2(
+                        (int)swBodyType_e.swSolidBody, false) as object[];
+                    result.body_count = bodies == null ? 0 : bodies.Length;
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warning("运行结果读取实体数量失败", ex);
+                }
+                result.has_solid_body = result.body_count > 0;
+                result.bbox_mm = ReadBboxMm(doc);
+                result.bbox_before_mm = _runStartBboxMm;
+                result.volume_mm3 = ReadVolumeMm3(doc);
+                result.volume_before_mm3 = _runStartVolumeMm3;
+                result.volume_delta_mm3 = result.volume_mm3 - result.volume_before_mm3;
+            }
+
+            if (result.document_type == "part")
+            {
+                if (!result.has_solid_body)
+                {
+                    warnings.Add("生成后没有实体");
+                }
+                if (!HasExtent(result.bbox_mm))
+                {
+                    warnings.Add("包围盒为空");
+                }
+
+                bool hasBoss = false;
+                bool hasCut = false;
+                foreach (ContextFeature feature in _rollbackFeatures)
+                {
+                    string type = feature.type ?? string.Empty;
+                    if (type == "Extrusion" || type == "Revolution"
+                        || type == "Sweep" || type == "Loft" || type == "Rib")
+                    {
+                        hasBoss = true;
+                    }
+                    if (type == "ICE" || type.StartsWith("Cut")
+                        || type == "HoleWzd")
+                    {
+                        hasCut = true;
+                    }
+                }
+                if (hasBoss && result.volume_delta_mm3 <= 0)
+                {
+                    warnings.Add("拉伸后体积未增加");
+                }
+                if (hasCut && !hasBoss && result.volume_delta_mm3 >= 0)
+                {
+                    warnings.Add("切除后体积未减少");
+                }
+            }
+
+            result.snapshot_path = SaveSnapshot(doc);
+            if (string.IsNullOrEmpty(result.snapshot_path))
+            {
+                warnings.Add("快照生成失败");
+            }
+
+            Logger.Info("运行结果：" + result.Summary);
+            return result;
+        }
+
+        private static double ReadVolumeMm3(ModelDoc2 doc)
+        {
+            try
+            {
+                double[] values = doc.GetMassProperties() as double[];
+                if (values != null && values.Length >= 4)
+                {
+                    return Math.Round(values[3] * 1e9, 3);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("读取体积失败", ex);
+            }
+            return 0;
+        }
+
+        private static double[] ReadBboxMm(ModelDoc2 doc)
+        {
+            PartDoc part = doc as PartDoc;
+            if (part == null)
+            {
+                return null;
+            }
+            try
+            {
+                double[] box = part.GetPartBox(true) as double[];
+                if (box == null || box.Length < 6)
+                {
+                    return null;
+                }
+                var mm = new double[6];
+                for (int i = 0; i < 6; i++)
+                {
+                    mm[i] = Math.Round(box[i] * 1000.0, 3);
+                }
+                return mm;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("读取运行结果包围盒失败", ex);
+                return null;
+            }
+        }
+
+        private static bool HasExtent(double[] bbox)
+        {
+            return bbox != null
+                && bbox.Length >= 6
+                && (bbox[3] - bbox[0] > 1e-6
+                    || bbox[4] - bbox[1] > 1e-6
+                    || bbox[5] - bbox[2] > 1e-6);
+        }
+
+        private static string SaveSnapshot(ModelDoc2 doc)
+        {
+            try
+            {
+                string folder = Path.Combine(
+                    System.Environment.GetFolderPath(
+                        System.Environment.SpecialFolder.ApplicationData),
+                    "Vulcan",
+                    "snapshots");
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(
+                    folder,
+                    "run-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".bmp");
+                try
+                {
+                    doc.ViewZoomtofit2();
+                }
+                catch (Exception)
+                {
+                }
+                bool saved = doc.SaveBMP(path, 1024, 768);
+                if (saved && File.Exists(path))
+                {
+                    PruneSnapshots(folder);
+                    return path;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("保存运行快照失败", ex);
+            }
+            return null;
+        }
+
+        private static void PruneSnapshots(string folder)
+        {
+            try
+            {
+                string[] files = Directory.GetFiles(folder, "run-*.bmp");
+                if (files.Length <= 50)
+                {
+                    return;
+                }
+                Array.Sort(files, StringComparer.Ordinal);
+                for (int i = 0; i < files.Length - 50; i++)
+                {
+                    File.Delete(files[i]);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("清理旧运行快照失败", ex);
+            }
+        }
+
+        /// <summary>
         /// True when the last successful or partial run can still be rolled back.
         /// </summary>
         public bool HasRollbackRun()
@@ -158,6 +358,17 @@ namespace Vulcan.SolidWorksClient.Services
                 }
             }
 
+            foreach (DimensionEdit edit in _rollbackEdits)
+            {
+                Dimension dimension = FindDimension(edit.fullName);
+                if (dimension == null
+                    || Math.Abs(dimension.SystemValue - edit.newValue) > 1e-6)
+                {
+                    reason = "本次修改的尺寸已被手动改动，无法安全回滚。";
+                    return false;
+                }
+            }
+
             reason = null;
             return true;
         }
@@ -180,36 +391,49 @@ namespace Vulcan.SolidWorksClient.Services
             ModelDoc2 doc = _swApp.ActiveDoc as ModelDoc2;
             int target = _rollbackStartFeatureCount;
             int before = GetTopLevelFeatureCount(doc);
-            if (before <= target)
+            bool hasCreated = before > target;
+            if (!hasCreated && _rollbackEdits.Count == 0)
             {
                 _hasRollbackRun = false;
                 message = "当前文档没有可回滚的生成内容。";
                 return false;
             }
 
-            for (int i = _rollbackFeatures.Count - 1; i >= 0; i--)
+            int restored = RestoreRollbackEdits(doc);
+            if (restored < _rollbackEdits.Count)
             {
-                DeleteRollbackFeature(doc, _rollbackFeatures[i]);
+                _hasRollbackRun = false;
+                message = "回滚未完全成功：部分尺寸未恢复，请检查模型。";
+                return false;
+            }
+
+            if (hasCreated)
+            {
+                for (int i = _rollbackFeatures.Count - 1; i >= 0; i--)
+                {
+                    DeleteRollbackFeature(doc, _rollbackFeatures[i]);
+                }
+
+                int afterDelete = GetTopLevelFeatureCount(doc);
+                if (afterDelete != target)
+                {
+                    // Deleting a parent can absorb a sketch or leave a dependent
+                    // feature behind; retry the current suffix once.
+                    List<ContextFeature> remaining = GetTopLevelFeatures(doc, int.MaxValue);
+                    int startIndex = Math.Min(target, remaining.Count);
+                    for (int i = remaining.Count - 1; i >= startIndex; i--)
+                    {
+                        DeleteRollbackFeature(doc, remaining[i]);
+                    }
+                }
             }
 
             int after = GetTopLevelFeatureCount(doc);
-            if (after != target)
-            {
-                // Deleting a parent can absorb a sketch or leave a dependent
-                // feature behind; retry the current suffix once.
-                List<ContextFeature> remaining = GetTopLevelFeatures(doc, int.MaxValue);
-                int startIndex = Math.Min(target, remaining.Count);
-                for (int i = remaining.Count - 1; i >= startIndex; i--)
-                {
-                    DeleteRollbackFeature(doc, remaining[i]);
-                }
-                after = GetTopLevelFeatureCount(doc);
-            }
-
             if (after == target)
             {
                 undone = before - after;
                 _hasRollbackRun = false;
+                _rollbackEdits.Clear();
                 try
                 {
                     doc.EditRebuild3();
@@ -218,7 +442,7 @@ namespace Vulcan.SolidWorksClient.Services
                 {
                     Logger.Warning("回滚后重建失败", ex);
                 }
-                message = $"已回滚本次生成的 {undone} 个特征。";
+                message = $"已回滚本次生成：{undone} 个特征，{restored} 处尺寸。";
                 return true;
             }
 
@@ -227,6 +451,49 @@ namespace Vulcan.SolidWorksClient.Services
                 + Math.Max(0, after - target)
                 + " 个本次生成的特征未删除，请检查特征树。";
             return false;
+        }
+
+        private int RestoreRollbackEdits(ModelDoc2 doc)
+        {
+            if (_rollbackEdits.Count == 0)
+            {
+                return 0;
+            }
+
+            int restored = 0;
+            foreach (DimensionEdit edit in _rollbackEdits)
+            {
+                Dimension dimension = FindDimension(edit.fullName);
+                if (dimension == null)
+                {
+                    continue;
+                }
+                try
+                {
+                    dimension.SetSystemValue3(
+                        edit.oldValue,
+                        (int)swSetValueInConfiguration_e.swSetValue_InThisConfiguration,
+                        null);
+                    if (Math.Abs(dimension.SystemValue - edit.oldValue) <= 1e-6)
+                    {
+                        restored++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warning("恢复尺寸失败：" + edit.fullName, ex);
+                }
+            }
+
+            try
+            {
+                doc.EditRebuild3();
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("恢复尺寸后重建失败", ex);
+            }
+            return restored;
         }
 
         private static int DeleteRollbackFeature(ModelDoc2 doc, ContextFeature feature)
@@ -289,6 +556,10 @@ namespace Vulcan.SolidWorksClient.Services
             {
                 return new[] { "COMPONENT" };
             }
+            if (type == "RefPlane")
+            {
+                return new[] { "PLANE", "DATUMPLANE" };
+            }
             return new[] { "BODYFEATURE", "SKETCH", "NOTE", "COMPONENT" };
         }
 
@@ -301,17 +572,21 @@ namespace Vulcan.SolidWorksClient.Services
 
             int endCount = GetTopLevelFeatureCount(_activeModel);
             List<ContextFeature> all = GetTopLevelFeatures(_activeModel, int.MaxValue);
-            if (endCount <= _runStartFeatureCount || all.Count == 0)
+            if (all.Count == 0 || endCount < _runStartFeatureCount)
+            {
+                return;
+            }
+
+            bool hasCreated = endCount > _runStartFeatureCount;
+            if (!hasCreated && _runEdits.Count == 0)
             {
                 return;
             }
 
             int startIndex = Math.Min(_runStartFeatureCount, all.Count);
-            List<ContextFeature> created = all.GetRange(startIndex, all.Count - startIndex);
-            if (created.Count == 0)
-            {
-                return;
-            }
+            List<ContextFeature> created = startIndex < all.Count
+                ? all.GetRange(startIndex, all.Count - startIndex)
+                : new List<ContextFeature>();
 
             var endNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ContextFeature feature in all)
@@ -325,8 +600,10 @@ namespace Vulcan.SolidWorksClient.Services
             _rollbackEndFeatureCount = endCount;
             _rollbackFeatures = created;
             _rollbackEndFeatureNames = endNames;
+            _rollbackEdits = new List<DimensionEdit>(_runEdits);
             _hasRollbackRun = true;
-            Logger.Info($"已记录本次生成：{created.Count} 个新特征，可回滚");
+            Logger.Info(
+                $"已记录本次生成：{created.Count} 个新特征，{_runEdits.Count} 处尺寸修改，可回滚");
         }
 
         private bool IsSameDocument(ModelDoc2 doc)
@@ -377,10 +654,13 @@ namespace Vulcan.SolidWorksClient.Services
 
         private static List<ContextFeature> ReadContextFeatures(ModelDoc2 doc, int limit)
         {
-            return GetTopLevelFeatures(doc, limit);
+            return GetTopLevelFeatures(doc, limit, true);
         }
 
-        private static List<ContextFeature> GetTopLevelFeatures(ModelDoc2 doc, int limit)
+        private static List<ContextFeature> GetTopLevelFeatures(
+            ModelDoc2 doc,
+            int limit,
+            bool includeDimensions = false)
         {
             var result = new List<ContextFeature>();
             if (doc == null)
@@ -415,7 +695,14 @@ namespace Vulcan.SolidWorksClient.Services
                     }
                     if (!string.IsNullOrEmpty(name))
                     {
-                        result.Add(new ContextFeature { name = name, type = type });
+                        result.Add(new ContextFeature
+                        {
+                            name = name,
+                            type = type,
+                            dimensions = includeDimensions
+                                ? ReadFeatureDimensions(feature, 8)
+                                : null
+                        });
                     }
                     try
                     {
@@ -431,6 +718,69 @@ namespace Vulcan.SolidWorksClient.Services
             catch (Exception ex)
             {
                 Logger.Warning("读取特征列表失败", ex);
+            }
+            return result;
+        }
+
+        private static List<ContextDimension> ReadFeatureDimensions(Feature feature, int limit)
+        {
+            var result = new List<ContextDimension>();
+            if (feature == null)
+            {
+                return result;
+            }
+
+            try
+            {
+                object current = feature.GetFirstDisplayDimension();
+                while (current != null && result.Count < limit)
+                {
+                    DisplayDimension display = current as DisplayDimension;
+                    Dimension dimension = display == null
+                        ? null
+                        : display.GetDimension() as Dimension;
+                    if (dimension != null)
+                    {
+                        string fullName = null;
+                        string name = null;
+                        double valueMm = 0;
+                        try
+                        {
+                            fullName = dimension.FullName;
+                        }
+                        catch (Exception)
+                        {
+                        }
+                        try
+                        {
+                            name = dimension.Name;
+                        }
+                        catch (Exception)
+                        {
+                        }
+                        try
+                        {
+                            valueMm = Math.Round(dimension.SystemValue * 1000.0, 3);
+                        }
+                        catch (Exception)
+                        {
+                        }
+                        if (!string.IsNullOrEmpty(fullName))
+                        {
+                            result.Add(new ContextDimension
+                            {
+                                full_name = fullName,
+                                name = name,
+                                value_mm = valueMm
+                            });
+                        }
+                    }
+                    current = feature.GetNextDisplayDimension(current);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("读取特征尺寸失败", ex);
             }
             return result;
         }

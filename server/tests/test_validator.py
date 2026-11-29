@@ -615,3 +615,138 @@ def test_extrude_rejects_through_next():
     feature = plate_feature()
     feature["params"]["end_condition"] = "through_next"
     assert any("extrude" in error for error in validate_feature(feature))
+
+
+def test_valid_edit_dimension():
+    feature = {
+        "feature_type": "edit_dimension",
+        "params": {
+            "dimension": "D1@Sketch1@Part.Part",
+            "value": 12,
+            "target": "Hole",
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_edit_dimension_requires_dimension():
+    feature = {"feature_type": "edit_dimension", "params": {"value": 12}}
+    assert any("dimension" in error for error in validate_feature(feature))
+
+
+def test_edit_dimension_value_must_be_positive():
+    feature = {
+        "feature_type": "edit_dimension",
+        "params": {"dimension": "D1@Sketch1@Part.Part", "value": -1},
+    }
+    assert any("value" in error for error in validate_feature(feature))
+
+
+def test_extrude_plane_offset():
+    feature = plate_feature()
+    feature["params"]["plane_offset"] = 20
+    assert validate_feature(feature) == []
+
+
+def test_plane_offset_range():
+    feature = plate_feature()
+    feature["params"]["plane_offset"] = 20000
+    assert any("plane_offset" in error for error in validate_feature(feature))
+
+
+def test_valid_freeform_sketch():
+    feature = {
+        "feature_type": "sketch",
+        "name": "Profile",
+        "params": {
+            "plane": "前视基准面",
+            "closed": True,
+            "segments": [
+                {
+                    "type": "polyline",
+                    "points": [[-20, -20], [20, -20], [20, 20], [-20, 20]],
+                }
+            ],
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_freeform_sketch_requires_segments():
+    feature = {"feature_type": "sketch", "params": {"plane": "前视基准面"}}
+    assert any("segments" in error for error in validate_feature(feature))
+
+
+def test_freeform_sketch_rejects_unknown_segment():
+    feature = {
+        "feature_type": "sketch",
+        "params": {
+            "plane": "前视基准面",
+            "segments": [{"type": "bezier"}],
+        },
+    }
+    assert any("type" in error for error in validate_feature(feature))
+
+
+def test_extrude_can_reference_a_sketch():
+    feature = {
+        "feature_type": "extrude",
+        "params": {"seed": "Profile", "depth": 20},
+    }
+    assert validate_feature(feature) == []
+
+
+def test_standard_clearance_hole_without_diameter():
+    feature = {
+        "feature_type": "cut",
+        "params": {
+            "plane": "前视基准面",
+            "thread": "M8",
+            "hole_style": "clearance",
+            "fit": "normal",
+            "through_all": True,
+            "center_x": 0,
+            "center_y": 0,
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_standard_tapped_hole_array():
+    feature = {
+        "feature_type": "hole_array",
+        "params": {
+            "plane": "前视基准面",
+            "thread": "M6",
+            "hole_style": "tapped",
+            "count": 3,
+            "spacing": 20,
+            "through_all": True,
+            "center_x": 0,
+            "center_y": 0,
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_thread_rejects_non_circle_shape():
+    feature = {
+        "feature_type": "cut",
+        "params": {
+            "plane": "前视基准面",
+            "shape": "rectangle",
+            "length": 20,
+            "width": 10,
+            "thread": "M8",
+            "through_all": True,
+        },
+    }
+    assert any("circle" in error for error in validate_feature(feature))
+
+
+def test_thread_conflicts_with_sketch_seed():
+    feature = {
+        "feature_type": "cut",
+        "params": {"seed": "Profile", "thread": "M8", "through_all": True},
+    }
+    assert any("seed" in error for error in validate_feature(feature))

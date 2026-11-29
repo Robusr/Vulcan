@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
+using Vulcan.SolidWorksClient.Models;
 using Vulcan.SolidWorksClient.Services;
 
 namespace Vulcan.SolidWorksClient.UI
@@ -51,6 +52,19 @@ namespace Vulcan.SolidWorksClient.UI
                 ErrorText.Visibility = Visibility.Visible;
                 ErrorText.Text = "最近错误：" + VulcanStatus.LastError;
             }
+
+            ResultButton.IsEnabled = VulcanStatus.LastResult != null;
+        }
+
+        private void ResultButton_Click(object sender, RoutedEventArgs e)
+        {
+            RunResult result = VulcanStatus.LastResult;
+            if (result == null)
+            {
+                return;
+            }
+            var window = new RunResultWindow(result) { Owner = this };
+            window.ShowDialog();
         }
 
         private async void TestConnection()

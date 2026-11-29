@@ -31,6 +31,7 @@ namespace Vulcan.SolidWorksClient.UI
             UpdatePlaceholder();
             UpdateCharCount();
             _workflow.RefreshRunActions();
+            UpdateResultButton();
             SetStatus("就绪", WorkflowStatus.Ready);
         }
 
@@ -127,11 +128,33 @@ namespace Vulcan.SolidWorksClient.UI
             }
 
             _workflow.Replay(window.SelectedEntry);
+            UpdateResultButton();
+        }
+
+        private void ResultBtn_Click(object sender, RoutedEventArgs e)
+        {
+            RunResult result = VulcanStatus.LastResult;
+            if (result == null)
+            {
+                SetStatus("还没有运行结果。", WorkflowStatus.Ready);
+                UpdateResultButton();
+                return;
+            }
+            var window = new RunResultWindow(result) { Owner = this };
+            window.ShowDialog();
+        }
+
+        private void UpdateResultButton()
+        {
+            ResultBtn.Visibility = VulcanStatus.LastResult != null
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
 
         private void ModifyRunBtn_Click(object sender, RoutedEventArgs e)
         {
             _workflow.ModifyLastRun();
+            UpdateResultButton();
         }
 
         private void UndoRunBtn_Click(object sender, RoutedEventArgs e)
@@ -148,6 +171,7 @@ namespace Vulcan.SolidWorksClient.UI
             }
 
             await _workflow.GenerateAsync(PromptTextBox.Text);
+            UpdateResultButton();
         }
 
         private void UpdateRunActions(bool canRollback)
@@ -168,8 +192,13 @@ namespace Vulcan.SolidWorksClient.UI
             ExamplePanel.IsEnabled = !busy;
             SettingsBtn.IsEnabled = !busy;
             HistoryBtn.IsEnabled = !busy;
+            ResultBtn.IsEnabled = !busy;
             ModifyRunBtn.IsEnabled = !busy;
             UndoRunBtn.IsEnabled = !busy;
+            if (!busy)
+            {
+                UpdateResultButton();
+            }
         }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)

@@ -293,21 +293,50 @@ namespace Vulcan.SolidWorksClient.Services
             try
             {
                 _backend.ExecuteModeling(tree, prompt);
-                _history.Record(prompt, tree, true);
-                Report("模型生成完成。", WorkflowStatus.Success);
-                VulcanStatus.ReportAction(
-                    "模型生成完成", _history.CountFeatures(tree));
+                RunResult result = CaptureResult();
+                _history.Record(prompt, tree, true, null, result);
+                if (result != null)
+                {
+                    VulcanStatus.ReportRun(result);
+                    Report("模型生成完成：" + result.Summary, WorkflowStatus.Success);
+                    VulcanStatus.ReportAction("模型生成完成", result.feature_count);
+                }
+                else
+                {
+                    Report("模型生成完成。", WorkflowStatus.Success);
+                    VulcanStatus.ReportAction(
+                        "模型生成完成", _history.CountFeatures(tree));
+                }
             }
             catch (Exception ex)
             {
                 Logger.Error("写入特征失败", ex);
-                _history.Record(prompt, tree, false, ex.Message);
+                RunResult result = CaptureResult();
+                _history.Record(prompt, tree, false, ex.Message, result);
+                if (result != null)
+                {
+                    VulcanStatus.ReportRun(result);
+                }
                 Report("生成失败：" + ex.Message, WorkflowStatus.Error);
-                VulcanStatus.ReportAction("生成失败", 0, ex.Message);
+                VulcanStatus.ReportAction(
+                    "生成失败", result == null ? 0 : result.feature_count, ex.Message);
             }
             finally
             {
                 UpdateRunActions();
+            }
+        }
+
+        private RunResult CaptureResult()
+        {
+            try
+            {
+                return _backend.CaptureRunResult();
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning("运行时几何验证失败", ex);
+                return null;
             }
         }
 

@@ -35,8 +35,8 @@ breaks the rules is invalid.
     ---
     [1: extrude - extruded boss or base]
     Required:
-    - plane: string, front, top, or right
-    - shape: circle, rectangle, polygon, ellipse, or slot
+    - plane: string, front, top, or right; omit with seed
+    - shape: circle, rectangle, polygon, ellipse, or slot; omit with seed
     - depth: number, extrusion depth in mm
     Shape-specific parameters:
     - circle/polygon: diameter
@@ -50,11 +50,13 @@ breaks the rules is invalid.
     - draft_angle: number in degrees, default 0
     - end_condition: blind (default) or mid_plane
     - depth2: second-direction depth in mm; blind only, makes a two-sided feature
+    - plane_offset: offset from the datum plane normal in mm, positive or negative
+    - seed: reference a named sketch feature; omit plane and shape
     ---
     [2: cut - extruded cut, holes and slots]
     Required:
-    - plane: string
-    - shape: same values as extrude
+    - plane: string; omit with seed
+    - shape: same values as extrude; omit with seed
     - depth: number, omit for through_all or through_next
     Shape-specific parameters: same as extrude
     Strongly required for multi-hole models:
@@ -66,6 +68,13 @@ breaks the rules is invalid.
     - draft_angle: number in degrees, default 0
     - end_condition: blind (default), mid_plane, through_all, or through_next
     - depth2: second-direction depth in mm; blind only, makes a two-sided feature
+    - plane_offset: offset from the datum plane normal in mm, positive or negative
+    - seed: reference a named sketch feature; omit plane and shape
+    - thread: M3, M4, M5, M6, M8, M10, M12, M16, M20, or M24
+    - hole_style: clearance (default) or tapped; tapped uses the tap drill
+    - fit: close, normal (default), or loose for clearance holes
+    With thread, omit shape and diameter. Clearance follows ISO 273; cosmetic
+    threads are not created yet.
     ---
     [3: revolve - revolved boss]
     Required:
@@ -191,11 +200,14 @@ breaks the rules is invalid.
     [16: hole_array]
     Required:
     - plane: string
-    - diameter: number, hole diameter
+    - diameter: number, hole diameter; omit with thread
     - count: number 2-100
     - spacing: number, spacing in mm
     - hole depth: omit depth when through_all is true, otherwise depth is required
     Optional:
+    - thread: M3, M4, M5, M6, M8, M10, M12, M16, M20, or M24
+    - hole_style: clearance (default) or tapped
+    - fit: close, normal (default), or loose
     - direction: x or y, default x
     - angle: number, rotation of the whole array, -360 to 360, default 0
     - center_x / center_y: center of the first hole
@@ -217,6 +229,30 @@ breaks the rules is invalid.
     - x / y / z: number, insertion position, default 0
     - fixed: bool, default false
     Inserts an existing part or sub-assembly into the current assembly.
+    ---
+    [19: edit_dimension - modify an existing dimension]
+    Changes a driving dimension that already exists in the current document.
+    Required:
+    - dimension: string, exact full_name from features[].dimensions
+    - value: number, new value in mm
+    Optional:
+    - target: string, owning feature name (documentation only)
+    Changes and rebuilds; does not create a feature. Never invent a full_name.
+    ---
+    [20: sketch - freeform sketch]
+    Required:
+    - plane: front, top, or right
+    - segments: non-empty array
+    Optional:
+    - plane_offset: offset along the datum normal in mm
+    - closed: bool, close the contour automatically, default false
+    Segment types (each needs type):
+    - line: x1, y1, x2, y2 in mm
+    - circle: cx, cy, radius in mm
+    - arc: cx, cy, radius, start_angle, end_angle in degrees
+    - polyline: points: [[x, y], ...] in mm
+    Give the sketch a name; extrude/cut can reference it with seed and omit
+    plane/shape.
     ---
 
 4. Response structure

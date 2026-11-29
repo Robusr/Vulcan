@@ -36,6 +36,7 @@ namespace Vulcan.SolidWorksClient.UI
 
             SetStatus("就绪。生成后可在预览窗口继续修改。");
             _workflow.RefreshRunActions();
+            UpdateResultButton();
         }
 
         public void SetPrompt(string prompt)
@@ -114,6 +115,7 @@ namespace Vulcan.SolidWorksClient.UI
             }
 
             _workflow.Replay(window.SelectedEntry);
+            UpdateResultButton();
         }
 
         private void Logs_Click(object sender, RoutedEventArgs e)
@@ -142,9 +144,30 @@ namespace Vulcan.SolidWorksClient.UI
             }
         }
 
+        private void ResultBtn_Click(object sender, RoutedEventArgs e)
+        {
+            RunResult result = VulcanStatus.LastResult;
+            if (result == null)
+            {
+                SetStatus("还没有运行结果。");
+                UpdateResultButton();
+                return;
+            }
+            var window = new RunResultWindow(result) { Owner = Window.GetWindow(this) };
+            window.ShowDialog();
+        }
+
+        private void UpdateResultButton()
+        {
+            ResultBtn.Visibility = VulcanStatus.LastResult != null
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
         private void ModifyRunBtn_Click(object sender, RoutedEventArgs e)
         {
             _workflow.ModifyLastRun();
+            UpdateResultButton();
         }
 
         private void UndoRunBtn_Click(object sender, RoutedEventArgs e)
@@ -161,6 +184,7 @@ namespace Vulcan.SolidWorksClient.UI
             }
 
             await _workflow.GenerateAsync(PromptTextBox.Text);
+            UpdateResultButton();
         }
 
         private void UpdateRunActions(bool canRollback)
@@ -179,8 +203,13 @@ namespace Vulcan.SolidWorksClient.UI
             PromptTextBox.IsEnabled = !busy;
             SettingsBtn.IsEnabled = !busy;
             HistoryBtn.IsEnabled = !busy;
+            ResultBtn.IsEnabled = !busy;
             ModifyRunBtn.IsEnabled = !busy;
             UndoRunBtn.IsEnabled = !busy;
+            if (!busy)
+            {
+                UpdateResultButton();
+            }
         }
 
         public void SetStatus(string message)

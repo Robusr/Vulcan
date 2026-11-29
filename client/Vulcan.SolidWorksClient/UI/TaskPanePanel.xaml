@@ -105,6 +105,13 @@
                     Content="日志"
                     Style="{StaticResource ChipButton}" />
                 <Button
+                    x:Name="ResultBtn"
+                    Margin="0,0,6,6"
+                    Click="ResultBtn_Click"
+                    Content="运行结果"
+                    Style="{StaticResource ChipButton}"
+                    Visibility="Collapsed" />
+                <Button
                     x:Name="ModifyRunBtn"
                     Margin="0,0,6,6"
                     Click="ModifyRunBtn_Click"

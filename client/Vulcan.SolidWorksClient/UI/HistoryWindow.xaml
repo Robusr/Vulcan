@@ -155,6 +155,13 @@
                 Grid.Column="1"
                 Orientation="Horizontal">
                 <Button
+                    x:Name="ViewResultBtn"
+                    Margin="0,0,8,0"
+                    Click="ViewResultBtn_Click"
+                    Content="查看结果"
+                    IsEnabled="False"
+                    Style="{StaticResource SecondaryButton}" />
+                <Button
                     x:Name="CopyBtn"
                     Margin="0,0,8,0"
                     Click="CopyBtn_Click"

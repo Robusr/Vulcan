@@ -23,6 +23,14 @@ namespace Vulcan.SolidWorksClient.Models
     {
         public string name { get; set; }
         public string type { get; set; }
+        public List<ContextDimension> dimensions { get; set; }
+    }
+
+    public class ContextDimension
+    {
+        public string full_name { get; set; }
+        public string name { get; set; }
+        public double value_mm { get; set; }
     }
 
     public class SelectionItem

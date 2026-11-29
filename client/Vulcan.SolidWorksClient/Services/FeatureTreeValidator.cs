@@ -17,7 +17,7 @@ namespace Vulcan.SolidWorksClient.Services
             "linear_pattern", "circular_pattern", "mirror", "shell",
             "draft", "sweep", "loft", "rib",
             "counterbore", "countersink", "hole_array",
-            "note", "insert_component"
+            "note", "insert_component", "edit_dimension", "sketch"
         };
 
         private static readonly HashSet<string> AllowedShapes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -28,6 +28,26 @@ namespace Vulcan.SolidWorksClient.Services
         private static readonly HashSet<string> AllowedEndConditions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "blind", "mid_plane", "through_all", "through_next"
+        };
+
+        private static readonly HashSet<string> AllowedSegmentTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "line", "arc", "circle", "polyline"
+        };
+
+        private static readonly HashSet<string> AllowedThreads = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "m3", "m4", "m5", "m6", "m8", "m10", "m12", "m16", "m20", "m24"
+        };
+
+        private static readonly HashSet<string> AllowedHoleStyles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "clearance", "tapped"
+        };
+
+        private static readonly HashSet<string> AllowedFits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "close", "normal", "loose"
         };
 
         private static readonly HashSet<string> AllowedEdgeFilters = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -438,72 +458,92 @@ namespace Vulcan.SolidWorksClient.Services
                     RequireLarger(p, "countersink_diameter", "hole_diameter", errors, prefix);
                     break;
                 case "hole_array":
+                {
                     ValidateHoleBody(p, prefix, errors);
-                    RequireNumber(p, "diameter", errors, prefix, 0.01);
+                    string thread = RequireString(
+                        p, "thread", errors, prefix, AllowedThreads, false);
+                    if (string.IsNullOrEmpty(thread))
+                    {
+                        RequireNumber(p, "diameter", errors, prefix, 0.01);
+                    }
+                    else
+                    {
+                        RequireString(p, "hole_style", errors, prefix, AllowedHoleStyles, false);
+                        RequireString(p, "fit", errors, prefix, AllowedFits, false);
+                    }
                     RequireInteger(p, "count", errors, prefix, 2, 100);
                     RequireNumber(p, "spacing", errors, prefix, 0.01);
                     RequireString(p, "direction", errors, prefix, AllowedRibDirections, false);
                     RequireNumber(p, "angle", errors, prefix, -360, 360, false);
                     break;
+                }
                 case "note":
                     ValidateNote(p, prefix, errors);
                     break;
                 case "insert_component":
                     ValidateInsertComponent(p, prefix, errors);
                     break;
+                case "edit_dimension":
+                {
+                    string dimension = RequireString(p, "dimension", errors, prefix);
+                    if (!string.IsNullOrEmpty(dimension) && dimension.Length > 260)
+                    {
+                        errors.Add(prefix + "dimension 过长");
+                    }
+                    RequireNumber(p, "value", errors, prefix, 0.01, 1000000);
+                    RequireString(p, "target", errors, prefix, null, false);
+                    break;
+                }
+                case "sketch":
+                    ValidateFreeformSketch(p, prefix, errors);
+                    break;
             }
         }
 
         private static void ValidateSketchFeature(string type, JObject p, string prefix, List<string> errors)
         {
+            string seed = RequireString(p, "seed", errors, prefix, null, false);
+            if (!string.IsNullOrEmpty(seed) && seed.Length > 260)
+            {
+                errors.Add(prefix + "seed 过长");
+            }
+            if (type != "revolve" && !string.IsNullOrEmpty(seed))
+            {
+                if ((type == "cut" || type == "hole") && HasValue(p, "thread"))
+                {
+                    errors.Add(prefix + "seed 与 thread 不能同时使用");
+                }
+                ValidateTermination(type, p, prefix, errors);
+                return;
+            }
+
+            string thread = type == "cut" || type == "hole"
+                ? RequireString(p, "thread", errors, prefix, AllowedThreads, false)
+                : null;
+
             RequireString(p, "plane", errors, prefix);
-            ValidateShape(p, errors, prefix);
+            if (!string.IsNullOrEmpty(thread))
+            {
+                RequireString(p, "hole_style", errors, prefix, AllowedHoleStyles, false);
+                RequireString(p, "fit", errors, prefix, AllowedFits, false);
+                if (HasValue(p, "shape"))
+                {
+                    string shape = RequireString(p, "shape", errors, prefix, AllowedShapes);
+                    if (!string.IsNullOrEmpty(shape)
+                        && shape.ToLowerInvariant() != "circle")
+                    {
+                        errors.Add(prefix + "thread 仅支持 circle 形状");
+                    }
+                }
+            }
+            else
+            {
+                ValidateShape(p, errors, prefix);
+            }
 
             if (type != "revolve")
             {
-                string endCondition = RequireString(
-                    p, "end_condition", errors, prefix, AllowedEndConditions, false);
-                if (!string.IsNullOrEmpty(endCondition))
-                {
-                    endCondition = endCondition.ToLowerInvariant();
-                }
-                RequireBool(p, "through_all", errors, prefix);
-                bool throughAll = GetBool(p, "through_all", false);
-                string effectiveEnd = string.IsNullOrEmpty(endCondition)
-                    ? (throughAll ? "through_all" : "blind")
-                    : endCondition;
-                if (!string.IsNullOrEmpty(endCondition)
-                    && throughAll
-                    && endCondition != "through_all")
-                {
-                    errors.Add(prefix + "end_condition 与 through_all 冲突");
-                }
-                if (type == "extrude"
-                    && (effectiveEnd == "through_all" || effectiveEnd == "through_next"))
-                {
-                    errors.Add(prefix + "extrude 仅支持 blind 或 mid_plane 终止条件");
-                }
-
-                if (effectiveEnd == "blind" || effectiveEnd == "mid_plane")
-                {
-                    RequireNumber(p, "depth", errors, prefix, 0.01);
-                }
-                if (HasValue(p, "depth2"))
-                {
-                    RequireNumber(p, "depth2", errors, prefix, 0.01, double.MaxValue, false);
-                    if (effectiveEnd == "mid_plane")
-                    {
-                        errors.Add(prefix + "end_condition=mid_plane 时不能同时提供 depth2");
-                    }
-                    else if (effectiveEnd != "blind")
-                    {
-                        errors.Add(prefix + "depth2 仅用于 blind 终止条件");
-                    }
-                }
-
-                RequireNumber(p, "center_x", errors, prefix, double.MinValue, double.MaxValue, false);
-                RequireNumber(p, "center_y", errors, prefix, double.MinValue, double.MaxValue, false);
-                RequireNumber(p, "draft_angle", errors, prefix, -89, 89, false);
+                ValidateTermination(type, p, prefix, errors);
                 return;
             }
 
@@ -527,6 +567,134 @@ namespace Vulcan.SolidWorksClient.Services
             {
                 errors.Add(prefix + "revolve 的 center_y 不能为 0，轮廓必须偏离旋转轴");
             }
+        }
+
+        private static void ValidateTermination(
+            string type, JObject p, string prefix, List<string> errors)
+        {
+            string endCondition = RequireString(
+                p, "end_condition", errors, prefix, AllowedEndConditions, false);
+            if (!string.IsNullOrEmpty(endCondition))
+            {
+                endCondition = endCondition.ToLowerInvariant();
+            }
+            RequireBool(p, "through_all", errors, prefix);
+            bool throughAll = GetBool(p, "through_all", false);
+            string effectiveEnd = string.IsNullOrEmpty(endCondition)
+                ? (throughAll ? "through_all" : "blind")
+                : endCondition;
+            if (!string.IsNullOrEmpty(endCondition)
+                && throughAll
+                && endCondition != "through_all")
+            {
+                errors.Add(prefix + "end_condition 与 through_all 冲突");
+            }
+            if (type == "extrude"
+                && (effectiveEnd == "through_all" || effectiveEnd == "through_next"))
+            {
+                errors.Add(prefix + "extrude 仅支持 blind 或 mid_plane 终止条件");
+            }
+
+            if (effectiveEnd == "blind" || effectiveEnd == "mid_plane")
+            {
+                RequireNumber(p, "depth", errors, prefix, 0.01);
+            }
+            if (HasValue(p, "depth2"))
+            {
+                RequireNumber(p, "depth2", errors, prefix, 0.01, double.MaxValue, false);
+                if (effectiveEnd == "mid_plane")
+                {
+                    errors.Add(prefix + "end_condition=mid_plane 时不能同时提供 depth2");
+                }
+                else if (effectiveEnd != "blind")
+                {
+                    errors.Add(prefix + "depth2 仅用于 blind 终止条件");
+                }
+            }
+
+            RequireNumber(p, "center_x", errors, prefix, double.MinValue, double.MaxValue, false);
+            RequireNumber(p, "center_y", errors, prefix, double.MinValue, double.MaxValue, false);
+            RequireNumber(p, "draft_angle", errors, prefix, -89, 89, false);
+            RequireNumber(p, "plane_offset", errors, prefix, -10000, 10000, false);
+        }
+
+        private static void ValidateFreeformSketch(JObject p, string prefix, List<string> errors)
+        {
+            RequireString(p, "plane", errors, prefix);
+            RequireNumber(p, "plane_offset", errors, prefix, -10000, 10000, false);
+            RequireBool(p, "closed", errors, prefix);
+
+            JArray segments = p["segments"] as JArray;
+            if (segments == null || segments.Count == 0)
+            {
+                errors.Add(prefix + "segments 必须是非空数组");
+                return;
+            }
+
+            for (int index = 0; index < segments.Count; index++)
+            {
+                string segmentPrefix = prefix + "segments[" + index + "]: ";
+                JObject segment = segments[index] as JObject;
+                if (segment == null)
+                {
+                    errors.Add(segmentPrefix + "必须是 JSON 对象");
+                    continue;
+                }
+                string segmentType = RequireString(
+                    segment, "type", errors, segmentPrefix, AllowedSegmentTypes);
+                if (string.IsNullOrEmpty(segmentType))
+                {
+                    continue;
+                }
+                switch (segmentType.ToLowerInvariant())
+                {
+                    case "line":
+                        RequireNumber(segment, "x1", errors, segmentPrefix);
+                        RequireNumber(segment, "y1", errors, segmentPrefix);
+                        RequireNumber(segment, "x2", errors, segmentPrefix);
+                        RequireNumber(segment, "y2", errors, segmentPrefix);
+                        break;
+                    case "circle":
+                        RequireNumber(segment, "cx", errors, segmentPrefix);
+                        RequireNumber(segment, "cy", errors, segmentPrefix);
+                        RequireNumber(segment, "radius", errors, segmentPrefix, 0.01);
+                        break;
+                    case "arc":
+                        RequireNumber(segment, "cx", errors, segmentPrefix);
+                        RequireNumber(segment, "cy", errors, segmentPrefix);
+                        RequireNumber(segment, "radius", errors, segmentPrefix, 0.01);
+                        RequireNumber(segment, "start_angle", errors, segmentPrefix, -360, 360);
+                        RequireNumber(segment, "end_angle", errors, segmentPrefix, -360, 360);
+                        break;
+                    case "polyline":
+                        JArray points = segment["points"] as JArray;
+                        if (points == null || points.Count < 2)
+                        {
+                            errors.Add(segmentPrefix + "polyline 需要至少两个点");
+                            break;
+                        }
+                        foreach (JToken point in points)
+                        {
+                            JArray pair = point as JArray;
+                            if (pair == null
+                                || pair.Count < 2
+                                || !IsNumberToken(pair[0])
+                                || !IsNumberToken(pair[1]))
+                            {
+                                errors.Add(
+                                    segmentPrefix + "polyline 的点必须是 [x, y] 数字对");
+                                break;
+                            }
+                        }
+                        break;
+                }
+            }
+        }
+
+        private static bool IsNumberToken(JToken token)
+        {
+            return token != null
+                && (token.Type == JTokenType.Integer || token.Type == JTokenType.Float);
         }
 
         private static void ValidateShape(JObject p, List<string> errors, string prefix)

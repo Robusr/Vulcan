@@ -287,6 +287,188 @@ namespace Vulcan.SolidWorksClient.Services
             return GetBool(parameters, "through_all", false) ? "through_all" : "blind";
         }
 
+        private static Dictionary<string, object> ResolveThreadParameters(
+            Dictionary<string, object> parameters)
+        {
+            string thread = GetString(parameters, "thread", string.Empty).Trim();
+            if (thread.Length == 0)
+            {
+                return parameters;
+            }
+
+            string style = GetString(parameters, "hole_style", "clearance");
+            string fit = GetString(parameters, "fit", "normal");
+            double diameter;
+            string error;
+            if (!StandardHoles.TryResolveDiameter(
+                thread, style, fit, out diameter, out error))
+            {
+                throw new InvalidOperationException(error);
+            }
+
+            var effective = new Dictionary<string, object>(parameters);
+            effective["diameter"] = diameter;
+            effective["shape"] = "circle";
+            Logger.Info(
+                $"标准孔：thread={thread}，hole_style={style}，fit={fit}，diameter={diameter}mm");
+            return effective;
+        }
+
+        private string DrawSketchForFeature(
+            Dictionary<string, object> parameters,
+            string targetPlane,
+            string shape,
+            double centerXM,
+            double centerYM)
+        {
+            Feature offsetPlane = ResolveOffsetPlane(parameters, targetPlane);
+            if (offsetPlane != null)
+            {
+                return DrawSketchOnPlane(
+                    offsetPlane,
+                    targetPlane + " offset",
+                    shape,
+                    parameters,
+                    centerXM,
+                    centerYM);
+            }
+            return DrawSketch(targetPlane, shape, parameters, centerXM, centerYM);
+        }
+
+        private Feature ResolveOffsetPlane(
+            Dictionary<string, object> parameters,
+            string targetPlane)
+        {
+            if (parameters == null || !parameters.ContainsKey("plane_offset"))
+            {
+                return null;
+            }
+            double offsetMm = GetDouble(parameters, "plane_offset", 0);
+            if (Math.Abs(offsetMm) < 1e-9)
+            {
+                return null;
+            }
+            return CreateOffsetPlane(targetPlane, offsetMm);
+        }
+
+        private Feature CreateOffsetPlane(string targetPlane, double offsetMm)
+        {
+            Feature basePlane = FindPlaneFeature(targetPlane);
+            if (basePlane == null)
+            {
+                throw new InvalidOperationException("未找到基准面：" + targetPlane);
+            }
+
+            _activeModel.ClearSelection2(true);
+            if (!basePlane.Select2(false, 0))
+            {
+                throw new InvalidOperationException("偏移基准面的参考面选择失败");
+            }
+
+            double offsetM = Math.Abs(offsetMm) / 1000.0;
+            int constraint = (int)swRefPlaneReferenceConstraints_e
+                .swRefPlaneReferenceConstraint_Distance;
+            if (offsetMm < 0)
+            {
+                constraint |= (int)swRefPlaneReferenceConstraints_e
+                    .swRefPlaneReferenceConstraint_OptionFlip;
+            }
+
+            Feature plane = _activeModel.FeatureManager.InsertRefPlane(
+                constraint, offsetM, 0, 0, 0, 0);
+            _activeModel.ClearSelection2(true);
+            if (plane == null)
+            {
+                throw new InvalidOperationException("偏移基准面创建失败");
+            }
+
+            Logger.Info($"已创建偏移基准面：{plane.Name}，偏移 {offsetMm}mm");
+            return plane;
+        }
+
+        private sealed class DimensionEdit
+        {
+            public string fullName;
+            public double oldValue;
+            public double newValue;
+        }
+
+        private void ApplyDimensionEdit(Dictionary<string, object> parameters)
+        {
+            string fullName = GetString(parameters, "dimension", string.Empty).Trim();
+            if (fullName.Length == 0)
+            {
+                throw new InvalidOperationException("修改尺寸时缺少 dimension");
+            }
+            double valueMm = GetDouble(parameters, "value", double.NaN);
+            if (double.IsNaN(valueMm) || valueMm <= 0)
+            {
+                throw new InvalidOperationException("修改尺寸时 value 必须大于 0");
+            }
+
+            Dimension dimension = FindDimension(fullName);
+            if (dimension == null)
+            {
+                throw new InvalidOperationException("找不到尺寸：" + fullName);
+            }
+
+            double oldValue = dimension.SystemValue;
+            double newValue = valueMm / 1000.0;
+            dimension.SetSystemValue3(
+                newValue,
+                (int)swSetValueInConfiguration_e.swSetValue_InThisConfiguration,
+                null);
+            _activeModel.EditRebuild3();
+
+            double applied = dimension.SystemValue;
+            if (Math.Abs(applied - newValue) > 1e-6)
+            {
+                throw new InvalidOperationException("尺寸设置未生效：" + fullName);
+            }
+
+            _runEdits.Add(new DimensionEdit
+            {
+                fullName = fullName,
+                oldValue = oldValue,
+                newValue = newValue
+            });
+            _lastCreatedFeatureName = null;
+            Logger.Info(
+                $"尺寸修改：{fullName} {oldValue * 1000.0:0.###}mm -> {valueMm:0.###}mm");
+        }
+
+        private Dimension FindDimension(string fullName)
+        {
+            if (_activeModel == null || string.IsNullOrEmpty(fullName))
+            {
+                return null;
+            }
+
+            Feature feature = _activeModel.FirstFeature() as Feature;
+            while (feature != null)
+            {
+                object current = feature.GetFirstDisplayDimension();
+                while (current != null)
+                {
+                    DisplayDimension display = current as DisplayDimension;
+                    Dimension dimension = display == null
+                        ? null
+                        : display.GetDimension() as Dimension;
+                    if (dimension != null
+                        && string.Equals(
+                            dimension.FullName,
+                            fullName,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        return dimension;
+                    }
+                    current = feature.GetNextDisplayDimension(current);
+                }
+                feature = feature.GetNextFeature() as Feature;
+            }
+            return null;
+        }
+
         private int CountSolidBodies()
         {
             PartDoc part = _activeModel as PartDoc;
@@ -378,7 +560,18 @@ namespace Vulcan.SolidWorksClient.Services
             (double centerXM, double centerYM) = GetSketchCoordinate(parameters, false);
             Logger.Info($"拉伸凸台参数：形状={shape}，深度={depthMm}mm，终止条件={endCondition}，双向={twoSided}");
 
-            string sketchName = DrawSketch(targetPlane, shape, parameters, centerXM, centerYM);
+            string sketchReference = GetString(parameters, "seed", string.Empty).Trim();
+            string sketchName;
+            if (sketchReference.Length > 0)
+            {
+                sketchName = sketchReference;
+                Logger.Info($"使用现有草图：{sketchName}");
+            }
+            else
+            {
+                sketchName = DrawSketchForFeature(
+                    parameters, targetPlane, shape, centerXM, centerYM);
+            }
             if (string.IsNullOrEmpty(sketchName)) throw new Exception("草图绘制失败");
 
             // 强制选中草图
@@ -445,6 +638,7 @@ namespace Vulcan.SolidWorksClient.Services
         #region 核心特征：拉伸切除（100%生效最终版）
         private void CreateCutFeature(Dictionary<string, object> parameters)
         {
+            parameters = ResolveThreadParameters(parameters);
             string targetPlane = GetPlaneName(parameters);
 
             parameters.TryGetValue("depth", out object depthObj);
@@ -510,7 +704,18 @@ namespace Vulcan.SolidWorksClient.Services
             (double centerXM, double centerYM) = GetSketchCoordinate(parameters, _isFourHoleRequest);
             Logger.Info($"拉伸切除参数：形状={shape}，深度={depthMm}mm，终止条件={endCondition}，双向={twoSided}，中心坐标=({centerXM * 1000}, {centerYM * 1000})mm");
 
-            string sketchName = DrawSketch(targetPlane, shape, parameters, centerXM, centerYM);
+            string sketchReference = GetString(parameters, "seed", string.Empty).Trim();
+            string sketchName;
+            if (sketchReference.Length > 0)
+            {
+                sketchName = sketchReference;
+                Logger.Info($"使用现有草图：{sketchName}");
+            }
+            else
+            {
+                sketchName = DrawSketchForFeature(
+                    parameters, targetPlane, shape, centerXM, centerYM);
+            }
             if (string.IsNullOrEmpty(sketchName)) throw new Exception("草图绘制失败");
 
             // 核心修复1：强制选中草图+实体，确保切除有目标

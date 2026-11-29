@@ -34,8 +34,8 @@ est invalide.
     ---
     [1 : extrude - bossage ou base extrudée]
     Requis :
-    - plane : chaîne, front, dessus ou droite
-    - shape : circle, rectangle, polygon, ellipse ou slot
+    - plane : chaîne, front, dessus ou droite ; omettre avec seed
+    - shape : circle, rectangle, polygon, ellipse ou slot ; omettre avec seed
     - depth : nombre, profondeur en mm
     Paramètres selon la forme :
     - circle/polygon : diameter
@@ -50,11 +50,14 @@ est invalide.
     - end_condition : blind (défaut) ou mid_plane
     - depth2 : profondeur du second sens en mm ; blind uniquement, crée un
       double sens
+    - plane_offset : décalage normal au plan de référence en mm, positif ou
+      négatif
+    - seed : référence une esquisse nommée ; omettre plane et shape
     ---
     [2 : cut - coupe extrudée, trous et lumières]
     Requis :
-    - plane : chaîne
-    - shape : mêmes valeurs que extrude
+    - plane : chaîne ; omettre avec seed
+    - shape : mêmes valeurs que extrude ; omettre avec seed
     - depth : nombre, à omettre pour through_all ou through_next
     Paramètres selon la forme : identiques à extrude
     Fortement requis pour plusieurs trous :
@@ -67,6 +70,14 @@ est invalide.
     - end_condition : blind (défaut), mid_plane, through_all ou through_next
     - depth2 : profondeur du second sens en mm ; blind uniquement, crée un
       double sens
+    - plane_offset : décalage normal au plan de référence en mm, positif ou
+      négatif
+    - seed : référence une esquisse nommée ; omettre plane et shape
+    - thread : M3, M4, M5, M6, M8, M10, M12, M16, M20 ou M24
+    - hole_style : clearance (défaut) ou tapped ; tapped utilise le foret de taraudage
+    - fit : close, normal (défaut) ou loose pour les trous de passage
+    Avec thread, omettre shape et diameter. Les trous de passage suivent ISO 273 ;
+    les filets cosmétiques ne sont pas encore créés.
     ---
     [3 : revolve - bossage en révolution]
     Requis :
@@ -195,11 +206,14 @@ est invalide.
     [16 : hole_array - tableau de trous]
     Requis :
     - plane : chaîne
-    - diameter : nombre, diamètre des trous
+    - diameter : nombre, diamètre des trous ; à omettre avec thread
     - count : nombre 2-100
     - spacing : nombre, entraxe en mm
     - profondeur : omettre depth si through_all vaut true, sinon depth est requis
     Facultatifs :
+    - thread : M3, M4, M5, M6, M8, M10, M12, M16, M20 ou M24
+    - hole_style : clearance (défaut) ou tapped
+    - fit : close, normal (défaut) ou loose
     - direction : x ou y, x par défaut
     - angle : nombre, rotation du tableau, -360 à 360, 0 par défaut
     - center_x / center_y : centre du premier trou
@@ -220,6 +234,32 @@ est invalide.
     Facultatifs :
     - x / y / z : nombre, position d’insertion, 0 par défaut
     - fixed : booléen, false par défaut
+    ---
+    [19 : edit_dimension - modifier une cote existante]
+    Modifie une cote pilotante déjà présente dans le document courant.
+    Requis :
+    - dimension : chaîne, full_name exact de features[].dimensions
+    - value : nombre, nouvelle valeur en mm
+    Facultatif :
+    - target : chaîne, nom de la fonction propriétaire (documentation)
+    Modifie puis reconstruit ; ne crée aucune fonction. N'inventez jamais un
+    full_name.
+    ---
+    [20 : sketch - esquisse libre]
+    Requis :
+    - plane : front, dessus ou droite
+    - segments : tableau non vide
+    Facultatifs :
+    - plane_offset : décalage normal au plan de référence en mm
+    - closed : booléen, ferme automatiquement le contour, false par défaut
+    Types de segments (chacun a un type) :
+    - line : x1, y1, x2, y2 en mm
+    - circle : cx, cy, radius en mm
+    - arc : cx, cy, radius, start_angle, end_angle en degrés
+    - polyline : points: [[x, y], ...] en mm
+    Donnez un nom à l'esquisse ; extrude/cut peuvent la référencer via seed et
+    omettre plane/shape.
+    ---
     Insère une pièce ou un sous-assemblage existant dans l’assemblage courant.
     ---
 

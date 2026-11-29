@@ -9,7 +9,7 @@ from prompts import (
 
 
 def test_prompt_version_is_current():
-    assert PROMPT_VERSION == "3.2.0"
+    assert PROMPT_VERSION == "3.4.0"
 
 
 def test_revision_prompt_references_the_tree_marker():
@@ -78,3 +78,14 @@ def test_prompts_are_distinct_languages():
     assert "你是" in SYSTEM_PROMPTS["zh"]
     assert "You are" in SYSTEM_PROMPTS["en"]
     assert "Tu es" in SYSTEM_PROMPTS["fr"]
+
+
+def test_prompt_documents_edit_dimension():
+    for language, prompt in SYSTEM_PROMPTS.items():
+        assert "edit_dimension" in prompt, language
+
+
+def test_prompt_documents_freeform_sketch():
+    for language, prompt in SYSTEM_PROMPTS.items():
+        assert "sketch -" in prompt, language
+        assert "segments" in prompt, language

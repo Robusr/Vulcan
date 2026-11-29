@@ -59,6 +59,20 @@ namespace Vulcan.SolidWorksClient.UI
             LoadBtn.IsEnabled = hasTree;
             CopyBtn.IsEnabled = hasTree;
             ReuseBtn.IsEnabled = current != null && current.Entry != null;
+            ViewResultBtn.IsEnabled = current != null
+                && current.Entry != null
+                && current.Entry.result != null;
+        }
+
+        private void ViewResultBtn_Click(object sender, RoutedEventArgs e)
+        {
+            HistoryListItem current = Current;
+            if (current == null || current.Entry == null || current.Entry.result == null)
+            {
+                return;
+            }
+            var window = new RunResultWindow(current.Entry.result) { Owner = this };
+            window.ShowDialog();
         }
 
         private void HistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)

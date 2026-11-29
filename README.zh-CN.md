@@ -112,6 +112,10 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | 草图形状库 | 圆形、矩形、正多边形、椭圆、直槽口。 |
 | 特征库 | 拉伸、切除、旋转、圆角、倒角、线性/圆周阵列、镜像、抽壳、拔模、扫掠、放样、筋、沉头孔、锥形沉孔、孔阵列、工程图注释与装配插入。 |
 | 终止条件与边筛选 | 支持盲、中面、完全贯穿、成形到下一面，以及双向深度；圆角和倒角可按所有边、单轴或圆形边筛选。 |
+| 现有尺寸编辑 | 从文档上下文读取驱动尺寸，用 `edit_dimension` 修改并重建，无需重建整个零件；回滚会恢复旧值。 |
+| 参考几何 | 沿基准面法向创建偏移面，并在其上拉伸或切除。 |
+| 自由草图与标准孔 | 绘制线段/圆弧/圆/折线轮廓并用 `seed` 拉伸或切除；通过 `thread` 支持 ISO 273 间隙孔与常用米制底孔。 |
+| 运行验证与快照 | 每次运行后记录实体数、包围盒、体积和 BMP 快照；缺少实体、包围盒为空或体积变化与特征类型矛盾时会给出提示。 |
 | 孔位控制 | 显式 `center_x`、`center_y`、`through_all`，以及会读取原始中文、英文或法文提示词的四角孔启发式。 |
 | 提供商自由 | OpenAI、Anthropic、DeepSeek、通义千问、七牛云、vLLM、Ollama 或任意兼容端点。 |
 | 服务端可移植 | 本地、Docker 或隧道后运行；只有客户端需要 Windows。 |
@@ -260,8 +264,8 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 
 | 类型 | 用途 | 关键参数 |
 |---|---|---|
-| `extrude` | 创建基体或添加材料。 | `plane`、`shape`、`depth`；可选 `end_condition`（`blind` 或 `mid_plane`）、`depth2` |
-| `cut` / `hole` | 从当前实体移除材料。 | `plane`、`shape`、`depth`，除非 `through_all` / `through_next`；可选 `end_condition`、`depth2` |
+| `extrude` | 创建基体或添加材料。 | `plane`、`shape`、`depth`；可选 `end_condition`（`blind` 或 `mid_plane`）、`depth2`、`plane_offset`、`seed` |
+| `cut` / `hole` | 从当前实体移除材料。 | `plane`、`shape`、`depth`，除非 `through_all` / `through_next`；可选 `end_condition`、`depth2`、`plane_offset`、`seed`、`thread`、`hole_style`、`fit` |
 | `revolve` | 让偏离旋转轴的轮廓绕轴旋转。 | `plane`、`shape`、轮廓尺寸，以及偏离轴的 `center_x` 或 `center_y` |
 | `fillet` | 对选中的边倒圆。 | `radius`；可选 `edges` |
 | `chamfer` | 对选中的边等距倒角。 | `distance`；可选 `edges` |
@@ -275,9 +279,11 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `rib` | 由开放草图生成筋。 | `thickness`、`length`；可选 `plane`、`center_x`、`center_y`、`draft_angle`、`two_sided` |
 | `counterbore` | 生成沉孔。 | `hole_diameter`、`counterbore_diameter`（更大）、`counterbore_depth`；通孔 `depth` 或 `through_all` |
 | `countersink` | 生成埋头孔。 | `hole_diameter`、`countersink_diameter`（更大）、可选 `countersink_angle`；通孔 `depth` 或 `through_all` |
-| `hole_array` | 生成一排相同的孔。 | `diameter`、`count`、`spacing`；可选 `direction`、`angle`；通孔 `depth` 或 `through_all` |
+| `hole_array` | 生成一排相同的孔。 | `diameter`（或 `thread`）、`count`、`spacing`；可选 `hole_style`、`fit`、`direction`、`angle`；通孔 `depth` 或 `through_all` |
+| `sketch` | 绘制自由草图，供后续拉伸/切除引用。 | `plane`、`segments`；可选 `plane_offset`、`closed` |
 | `note` | 添加工程图注释，仅工程图。 | `text`；可选 `x`、`y`、`height` |
 | `insert_component` | 插入零件或子装配，仅装配体。 | `path`（`.sldprt` 或 `.sldasm`）；可选 `x`、`y`、`z`、`fixed` |
+| `edit_dimension` | 修改已存在的驱动尺寸。 | `dimension`（上下文中的精确 `full_name`）、`value`（毫米）；可选 `target` |
 
 ### 特征模式
 
@@ -291,6 +297,13 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `params.through_all` | boolean | 否 | `end_condition=through_all` 的旧版快捷字段；为 true 时双向切除 |
 | `params.end_condition` | string | 否 | `extrude` 支持 `blind`（默认）或 `mid_plane`；切除还支持 `through_all` 或 `through_next` |
 | `params.depth2` | number | 否 | 双向盲特征的第二方向深度；不能与 `mid_plane` 同时使用 |
+| `params.plane_offset` | number | 否 | 沿基准面法向的偏移，毫米，可正可负 |
+| `params.seed` | string | 否 | 引用 `sketch` 特征的名称；使用时省略 `plane` 与 `shape` |
+| `params.thread` | string | 否 | 标准米制螺纹：`M3`–`M24`；替代 `diameter` |
+| `params.hole_style` | string | 否 | `clearance`（默认）或 `tapped`（底孔） |
+| `params.fit` | string | 否 | 间隙孔配合：`close`、`normal`（默认）、`loose` |
+| `params.segments` | array | 仅 `sketch` | 线段、圆弧、圆或折线，毫米 |
+| `params.closed` | boolean | 否 | 自动闭合自由草图轮廓 |
 | `params.edges` | string | 否 | 圆角/倒角边筛选：`all`（默认）、`axis_x`、`axis_y`、`axis_z` 或 `circular` |
 | `params.center_x` | number | 多孔切除、旋转轮廓 | 草图中心在第一个草图轴上的坐标，毫米 |
 | `params.center_y` | number | 多孔切除、旋转轮廓 | 草图中心在第二个草图轴上的坐标，毫米 |
@@ -299,6 +312,9 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `params.angle` | number | 否 | 旋转角度，度；默认 360 |
 | `params.axis` | string | 否 | 旋转轴，`x` 或 `y`；默认 `y` |
 | `params.draft_angle` | number | 否 | 拉伸/切除的拔模角度，度 |
+| `params.dimension` | string | 仅 `edit_dimension` | `context.features[].dimensions` 中的精确 `full_name` |
+| `params.value` | number | 仅 `edit_dimension` | 新尺寸值，毫米 |
+| `params.target` | string | 否 | 所属特征名，仅用于说明 |
 
 ### 草图形状参数
 
@@ -314,9 +330,13 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 
 - **`revolve`：** 轮廓必须偏离旋转轴。把 `center_x` 或 `center_y` 设为非零值，可选 `axis` 为 `x` 或 `y`，`angle` 为 1 到 360 度。
 - **`end_condition` / `depth2`：** `blind` 使用 `depth`；`mid_plane` 关于草图面对称；切除还支持 `through_all` 和 `through_next`，两者忽略 `depth`；提供 `depth2` 时盲特征变为双向特征。单实体上 `through_next` 无法解析下一面时，会退化为完全贯穿切除。
+- **`plane_offset`：** 在基准面法向创建平行偏移面并在其上草图；`extrude` 与 `cut`/`hole` 均支持，正负偏移沿基准面法向。
 - **`fillet`：** 必填 `radius`；对选中的边应用等半径圆角。`edges` 默认 `all`；`axis_x`、`axis_y`、`axis_z` 按模型轴向选边，`circular` 选择圆形边。
 - **`chamfer`：** 必填 `distance`；使用同样的 `edges` 筛选对选中的边应用等距倒角。
 - **`draft_angle`：** `extrude` 和 `cut` 可选，单位为度，范围 -89 到 89。
+- **`edit_dimension`：** 修改已存在的驱动尺寸。`dimension` 必须是 `context.features[].dimensions` 中的精确 `full_name`；客户端负责解析、重建并记录旧值，以便回滚恢复。不要用它表示新特征。
+- **`sketch`：** 用 `segments`（`line`、`arc`、`circle` 或 `polyline`）绘制自由轮廓。给草图设置 `name`；`extrude`/`cut` 用 `seed` 引用它并省略 `plane`/`shape`。`closed` 会自动补上闭合线段。
+- **`thread` / `hole_style` / `fit`：** 标准米制孔。间隙孔按 ISO 273（`fit` 选择 close/normal/loose）；`tapped` 使用常用粗牙底孔直径。暂不生成装饰螺纹，只切出正确的孔几何。
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`：** 作用于当前实体。`seed` 可引用同一响应中前面特征的 `name`，客户端会映射到 SolidWorks 实际生成的特征名。
 - **`sweep`：** 使用 `diameter` 指定的圆形轮廓，路径画在 `path_plane` 上；`path_shape` 为 `line` 或 `arc`，`path_length` 单位为毫米。
 - **`loft`：** 两个截面分别位于 `plane` 与相距 `height` 毫米的偏移面上；`profile1`、`profile2` 使用与草图特征相同的形状字段。
@@ -399,7 +419,7 @@ SolidWorks 互操作接口对版本很敏感。建模器直接调用原生特征
 
 ## 提示词工程
 
-提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.2.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
+提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.4.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
 
 1. **输出纪律。** 只输出 JSON——没有 Markdown、没有解释、没有代码围栏。
 2. **坐标规则。** 逐基准面的轴映射，并给出 200 × 100 × 20 基体与四个孔的完整示例。
@@ -620,7 +640,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选与一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
+可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选、偏移基准面、尺寸编辑、自由草图、标准孔、运行时验证与快照、一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -647,7 +667,7 @@ VULCAN_TRUST_PROXY="false"
 VULCAN_ALLOW_CUSTOM_LLM_BASE_URL="true"
 MAX_PROMPT_LENGTH="4000"
 MAX_TREE_LENGTH="32768"
-MAX_CONTEXT_LENGTH="8192"
+MAX_CONTEXT_LENGTH="16384"
 MAX_REPAIR_ATTEMPTS="1"
 LLM_TIMEOUT="30"
 LOG_LEVEL="INFO"
@@ -674,7 +694,7 @@ LOG_FILE="vulcan_server.log"
 | `MAX_LLM_BASE_URL_LENGTH` | `512` | 允许的自定义 Base URL 最大长度 |
 | `MAX_PROMPT_LENGTH` | `4000` | 提示词最大字符数 |
 | `MAX_TREE_LENGTH` | `32768` | 修改请求中 `current_tree` 的最大字符数 |
-| `MAX_CONTEXT_LENGTH` | `8192` | 文档 `context` 的最大字符数 |
+| `MAX_CONTEXT_LENGTH` | `16384` | 文档 `context` 的最大字符数 |
 | `MAX_REPAIR_ATTEMPTS` | `1` | 模型输出未通过校验时的重试次数；`0` 表示关闭自动修正 |
 | `LLM_TIMEOUT` | `30` | 上游请求超时秒数 |
 | `LOG_LEVEL` | `INFO` | 日志级别；INFO 只记录提示词长度 |
@@ -772,7 +792,15 @@ setx VULCAN_API_TOKEN "your-shared-token"
     "body_count": 1,
     "feature_count": 5,
     "bbox_mm": [0, 0, 0, 200, 100, 20],
-    "features": [{ "name": "Boss-Extrude1", "type": "Extrusion" }],
+    "features": [
+      {
+        "name": "Boss-Extrude1",
+        "type": "Extrusion",
+        "dimensions": [
+          { "full_name": "D1@Sketch1@Part.Part", "name": "D1@Sketch1", "value_mm": 50 }
+        ]
+      }
+    ],
     "selection": [{ "type": "face", "normal": [0, 0, 1], "radius_mm": 5 }]
   }
 }
@@ -939,7 +967,12 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 新增本机运行历史（最近 50 次），支持重放、复用需求、复制 JSON 和查看每次运行状态。
 - 新增一键回滚最近一次生成：按创建顺序反向删除本次生成的特征。回滚不依赖 SolidWorks API undo；在 SolidWorks 2025 上，对分组创建的特征调用 API undo 会触发 `RPC_E_SERVERFAULT`。**修改本次结果**会先回滚再重新打开预览。
 - 新增终止条件（`mid_plane`、`through_all`、`through_next`、双向 `depth2`）和圆角/倒角边筛选（`axis_x/y/z`、`circular`）。
-- 提示词契约升级为 `PROMPT_VERSION = "3.2.0"`，包含原生的修改、上下文、终止条件与边筛选提示。
+- 新增 `edit_dimension`：从文档上下文读取驱动尺寸并修改，回滚恢复旧值；上下文现在包含特征尺寸。
+- 新增 `plane_offset` 偏移基准面；拉伸和切除可在偏移面上草图，回滚会移除该基准面。
+- 新增运行时几何验证与 BMP 快照：每次运行记录实体数、包围盒、体积和提示；结果窗口展示快照与指标，运行历史保留结果。
+- 新增自由草图（`line`、`arc`、`circle`、`polyline`），拉伸/切除可通过 `seed` 引用。
+- 新增标准米制孔：ISO 273 间隙孔（`close`/`normal`/`loose`）与常用底孔直径，通过 `thread`/`hole_style` 选择；暂不生成装饰螺纹。
+- 提示词契约升级为 `PROMPT_VERSION = "3.4.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图和标准孔提示。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
 - 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 
@@ -997,6 +1030,10 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - [x] 模型输出未通过校验时自动修正。
 - [x] 本机运行历史、重放与一键回滚。
 - [x] 终止条件与圆角/倒角边筛选。
+- [x] 现有尺寸编辑与回滚。
+- [x] 偏移基准面用于草图、拉伸和切除。
+- [x] 运行时几何验证与快照。
+- [x] 自由草图与标准米制孔。
 
 路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
 

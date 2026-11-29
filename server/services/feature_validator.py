@@ -22,10 +22,27 @@ ALLOWED_FEATURE_TYPES = {
     "hole_array",
     "note",
     "insert_component",
+    "edit_dimension",
+    "sketch",
 }
 ALLOWED_SHAPES = {"circle", "rectangle", "polygon", "ellipse", "slot"}
+ALLOWED_SEGMENT_TYPES = {"line", "arc", "circle", "polyline"}
 ALLOWED_END_CONDITIONS = {"blind", "mid_plane", "through_all", "through_next"}
 ALLOWED_EDGE_FILTERS = {"all", "axis_x", "axis_y", "axis_z", "circular"}
+ALLOWED_THREADS = {
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m8",
+    "m10",
+    "m12",
+    "m16",
+    "m20",
+    "m24",
+}
+ALLOWED_HOLE_STYLES = {"clearance", "tapped"}
+ALLOWED_FITS = {"close", "normal", "loose"}
 ALLOWED_DIRECTIONS = {"x", "y", "z"}
 ALLOWED_MIRROR_PLANES = {
     "front",
@@ -118,43 +135,125 @@ def _validate_shape(params, errors):
         _number(params, "minor_axis", errors, minimum=0.01)
 
 
-def _validate_sketch_feature(feature_type, params, errors):
-    _string(params, "plane", errors)
-    _validate_shape(params, errors)
+def _validate_termination(feature_type, params, errors):
+    end_condition = _string(
+        params,
+        "end_condition",
+        errors,
+        allowed=ALLOWED_END_CONDITIONS,
+        required=False,
+    )
+    if end_condition is not None:
+        end_condition = end_condition.lower()
 
-    if feature_type in {"extrude", "cut", "hole"}:
-        end_condition = _string(
+    through_all = params.get("through_all", False)
+    if not isinstance(through_all, bool):
+        errors.append("through_all 必须是布尔值")
+    effective_end = end_condition or ("through_all" if through_all is True else "blind")
+    if end_condition is not None and through_all is True and end_condition != "through_all":
+        errors.append("end_condition 与 through_all 冲突")
+    if feature_type == "extrude" and effective_end in {"through_all", "through_next"}:
+        errors.append("extrude 仅支持 blind 或 mid_plane 终止条件")
+
+    if effective_end in {"blind", "mid_plane"}:
+        _number(params, "depth", errors, minimum=0.01)
+
+    if "depth2" in params:
+        _number(params, "depth2", errors, minimum=0.01, required=False)
+        if effective_end == "mid_plane":
+            errors.append("end_condition=mid_plane 时不能同时提供 depth2")
+        elif effective_end != "blind":
+            errors.append("depth2 仅用于 blind 终止条件")
+
+    _number(params, "draft_angle", errors, minimum=-89, maximum=89, required=False)
+    _number(params, "plane_offset", errors, minimum=-10000, maximum=10000, required=False)
+    _number(params, "center_x", errors, required=False)
+    _number(params, "center_y", errors, required=False)
+
+
+def _validate_segment(segment, index, errors):
+    prefix = f"segments[{index}]: "
+    if not isinstance(segment, dict):
+        errors.append(prefix + "必须是 JSON 对象")
+        return
+    segment_type = _string(segment, "type", errors, allowed=ALLOWED_SEGMENT_TYPES)
+    if segment_type is None:
+        return
+    segment_type = segment_type.lower()
+    if segment_type == "line":
+        for key in ("x1", "y1", "x2", "y2"):
+            _number(segment, key, errors)
+    elif segment_type == "circle":
+        _number(segment, "cx", errors)
+        _number(segment, "cy", errors)
+        _number(segment, "radius", errors, minimum=0.01)
+    elif segment_type == "arc":
+        _number(segment, "cx", errors)
+        _number(segment, "cy", errors)
+        _number(segment, "radius", errors, minimum=0.01)
+        _number(segment, "start_angle", errors, minimum=-360, maximum=360)
+        _number(segment, "end_angle", errors, minimum=-360, maximum=360)
+    elif segment_type == "polyline":
+        points = segment.get("points")
+        if not isinstance(points, list) or len(points) < 2:
+            errors.append(prefix + "polyline 需要至少两个点")
+            return
+        for point in points:
+            if (
+                not isinstance(point, list)
+                or len(point) < 2
+                or not _is_number(point[0])
+                or not _is_number(point[1])
+            ):
+                errors.append(prefix + "polyline 的点必须是 [x, y] 数字对")
+                break
+
+
+def _validate_freeform_sketch(params, errors):
+    _string(params, "plane", errors)
+    _number(params, "plane_offset", errors, minimum=-10000, maximum=10000, required=False)
+    _bool(params, "closed", errors)
+    segments = params.get("segments")
+    if not isinstance(segments, list) or not segments:
+        errors.append("segments 必须是非空数组")
+        return
+    for index, segment in enumerate(segments):
+        _validate_segment(segment, index, errors)
+
+
+def _validate_sketch_feature(feature_type, params, errors):
+    seed = _string(params, "seed", errors, required=False)
+    if seed is not None and len(seed) > 260:
+        errors.append("seed 过长")
+    if feature_type in {"extrude", "cut", "hole"} and seed is not None:
+        if feature_type in {"cut", "hole"} and "thread" in params:
+            errors.append("seed 与 thread 不能同时使用")
+        _validate_termination(feature_type, params, errors)
+        return
+
+    thread = None
+    if feature_type in {"cut", "hole"}:
+        thread = _string(params, "thread", errors, allowed=ALLOWED_THREADS, required=False)
+
+    _string(params, "plane", errors)
+    if thread is not None:
+        _string(
             params,
-            "end_condition",
+            "hole_style",
             errors,
-            allowed=ALLOWED_END_CONDITIONS,
+            allowed=ALLOWED_HOLE_STYLES,
             required=False,
         )
-        if end_condition is not None:
-            end_condition = end_condition.lower()
+        _string(params, "fit", errors, allowed=ALLOWED_FITS, required=False)
+        if "shape" in params:
+            shape = _string(params, "shape", errors, allowed=ALLOWED_SHAPES)
+            if shape is not None and shape.lower() != "circle":
+                errors.append("thread 仅支持 circle 形状")
+    else:
+        _validate_shape(params, errors)
 
-        through_all = params.get("through_all", False)
-        if not isinstance(through_all, bool):
-            errors.append("through_all 必须是布尔值")
-        effective_end = end_condition or ("through_all" if through_all is True else "blind")
-        if end_condition is not None and through_all is True and end_condition != "through_all":
-            errors.append("end_condition 与 through_all 冲突")
-        if feature_type == "extrude" and effective_end in {"through_all", "through_next"}:
-            errors.append("extrude 仅支持 blind 或 mid_plane 终止条件")
-
-        if effective_end in {"blind", "mid_plane"}:
-            _number(params, "depth", errors, minimum=0.01)
-
-        if "depth2" in params:
-            _number(params, "depth2", errors, minimum=0.01, required=False)
-            if effective_end == "mid_plane":
-                errors.append("end_condition=mid_plane 时不能同时提供 depth2")
-            elif effective_end != "blind":
-                errors.append("depth2 仅用于 blind 终止条件")
-
-        _number(params, "draft_angle", errors, minimum=-89, maximum=89, required=False)
-        _number(params, "center_x", errors, required=False)
-        _number(params, "center_y", errors, required=False)
+    if feature_type in {"extrude", "cut", "hole"}:
+        _validate_termination(feature_type, params, errors)
 
     if feature_type == "revolve":
         _number(params, "center_x", errors, required=False)
@@ -301,7 +400,18 @@ def _validate_countersink(params, errors):
 
 def _validate_hole_array(params, errors):
     _validate_hole_body(params, errors)
-    _number(params, "diameter", errors, minimum=0.01)
+    thread = _string(params, "thread", errors, allowed=ALLOWED_THREADS, required=False)
+    if thread is None:
+        _number(params, "diameter", errors, minimum=0.01)
+    else:
+        _string(
+            params,
+            "hole_style",
+            errors,
+            allowed=ALLOWED_HOLE_STYLES,
+            required=False,
+        )
+        _string(params, "fit", errors, allowed=ALLOWED_FITS, required=False)
     _integer(params, "count", errors, minimum=2, maximum=100)
     _number(params, "spacing", errors, minimum=0.01)
     _string(params, "direction", errors, allowed={"x", "y"}, required=False)
@@ -328,6 +438,14 @@ def _validate_insert_component(params, errors):
     _number(params, "y", errors, minimum=-100000, maximum=100000, required=False)
     _number(params, "z", errors, minimum=-100000, maximum=100000, required=False)
     _bool(params, "fixed", errors)
+
+
+def _validate_edit_dimension(params, errors):
+    dimension = _string(params, "dimension", errors)
+    if dimension is not None and len(dimension) > 260:
+        errors.append("dimension 过长")
+    _number(params, "value", errors, minimum=0.01, maximum=1000000)
+    _string(params, "target", errors, required=False)
 
 
 def _validate_rib(params, errors):
@@ -391,6 +509,10 @@ def validate_feature(feature, prefix=""):
         _validate_note(params, errors)
     elif feature_type == "insert_component":
         _validate_insert_component(params, errors)
+    elif feature_type == "edit_dimension":
+        _validate_edit_dimension(params, errors)
+    elif feature_type == "sketch":
+        _validate_freeform_sketch(params, errors)
 
     return [prefix + error for error in errors]
 

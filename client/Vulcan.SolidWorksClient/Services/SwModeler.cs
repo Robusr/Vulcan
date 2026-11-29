@@ -38,6 +38,11 @@ namespace Vulcan.SolidWorksClient.Services
         private List<ContextFeature> _rollbackFeatures = new List<ContextFeature>();
         private HashSet<string> _rollbackEndFeatureNames =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly List<DimensionEdit> _runEdits = new List<DimensionEdit>();
+        private List<DimensionEdit> _rollbackEdits = new List<DimensionEdit>();
+        private int _runStartBodyCount = 0;
+        private double _runStartVolumeMm3 = 0;
+        private double[] _runStartBboxMm = null;
 
         // 支持的草图形状映射
         private readonly HashSet<string> _supportedShapes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -65,6 +70,7 @@ namespace Vulcan.SolidWorksClient.Services
             _cutFeatureIndex = 0;
             _lastCreatedFeatureName = null;
             _runStartFeatureCount = -1;
+            _runEdits.Clear();
             // Keep any previous rollback record: a new run that is cancelled
             // before creating features must not remove the user's way back.
             _isFourHoleRequest = IsFourHoleRequest(userRequest);
@@ -93,6 +99,9 @@ namespace Vulcan.SolidWorksClient.Services
             }
             _activeModel.ClearSelection2(true);
             _runStartFeatureCount = GetTopLevelFeatureCount(_activeModel);
+            _runStartBodyCount = CountSolidBodies();
+            _runStartVolumeMm3 = ReadVolumeMm3(_activeModel);
+            _runStartBboxMm = ReadBboxMm(_activeModel);
         }
 
         public void EndRun(bool success)
@@ -213,6 +222,12 @@ namespace Vulcan.SolidWorksClient.Services
                     break;
                 case "hole_array":
                     CreateHoleArrayFeature(parameters);
+                    break;
+                case "edit_dimension":
+                    ApplyDimensionEdit(parameters);
+                    break;
+                case "sketch":
+                    CreateFreeformSketch(parameters);
                     break;
                 default:
                     Logger.Warning($"暂不支持的特征类型：{featureType}，已跳过");

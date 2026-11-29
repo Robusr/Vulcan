@@ -10,9 +10,9 @@ namespace Vulcan.SolidWorksClient.Services
     /// </summary>
     public static class ApiRequestBuilder
     {
-        // Stay below the server's default MAX_CONTEXT_LENGTH (8192) with headroom
+        // Stay below the server's default MAX_CONTEXT_LENGTH (16384) with headroom
         // for the rest of the request.
-        private const int MaxContextChars = 7000;
+        private const int MaxContextChars = 14000;
 
         public static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {

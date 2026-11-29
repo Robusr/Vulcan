@@ -59,6 +59,32 @@ namespace SwVerify
                 failures += RunScenario(template, "cut-midplane", CutMidPlane(), "中面切除 40mm");
                 failures += RunScenario(template, "cut-through-next", CutThroughNext(), "成形到下一面切除");
                 failures += RunScenario(template, "cut-two-sided", CutTwoSided(), "双向盲切 5 + 30mm");
+                failures += RunFeatureEdit(template);
+                failures += RunBoxScenario(
+                    template,
+                    "offset-extrude",
+                    OffsetExtrude(),
+                    "在偏移 20mm 的基准面上拉伸",
+                    box =>
+                        (Math.Abs(box[2] - 20.0) < 0.6 && Math.Abs(box[5] - 40.0) < 0.6)
+                        || (Math.Abs(box[2] + 40.0) < 0.6 && Math.Abs(box[5] + 20.0) < 0.6));
+                failures += RunScenario(template, "offset-cut", OffsetCut(), "在偏移 10mm 的基准面上切除");
+                failures += RunOffsetRollback(template);
+                failures += RunRuntimeVerification(template);
+                failures += RunBoxScenario(
+                    template,
+                    "freeform-sketch",
+                    FreeformSketch(),
+                    "自由折线草图拉伸",
+                    box => Math.Abs((box[3] - box[0]) - 40.0) < 0.6
+                        && Math.Abs((box[4] - box[1]) - 40.0) < 0.6
+                        && Math.Abs((box[5] - box[2]) - 20.0) < 0.6);
+                failures += RunStandardHole(
+                    template, "standard-hole-clearance",
+                    StandardHole("M8", "clearance", "normal"), 9.0);
+                failures += RunStandardHole(
+                    template, "standard-hole-tapped",
+                    StandardHole("M8", "tapped", "normal"), 6.8);
                 failures += RunScenario(template, "slot-cut", SlotCut(), "拉伸板后切一个直槽口");
                 failures += RunScenario(template, "polygon", Polygon(), "六边形拉伸");
                 failures += RunScenario(template, "revolve", Revolve(), "旋转矩形轮廓");
@@ -224,6 +250,248 @@ namespace SwVerify
             catch (Exception ex)
             {
                 Console.WriteLine("FAIL " + name + ": " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
+        }
+
+        private static int RunFeatureEdit(string template)
+        {
+            Console.WriteLine("=== SCENARIO feature-edit ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    PrintErrors("feature-edit");
+                    Console.WriteLine("FAIL feature-edit: NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                modeler.ExecuteModeling(Plate(), "feature edit smoke");
+                DocumentContext beforeContext = modeler.CaptureDocumentContext();
+                ContextDimension dimension = beforeContext == null
+                    ? null
+                    : beforeContext.features
+                        .Where(f => f.dimensions != null)
+                        .SelectMany(f => f.dimensions)
+                        .FirstOrDefault(d => Math.Abs(d.value_mm - 10.0) < 0.01);
+                if (dimension == null)
+                {
+                    Console.WriteLine("FAIL feature-edit: no 10 mm dimension in context");
+                    return 1;
+                }
+
+                var edit = new ModelData
+                {
+                    features = new List<FeatureItem>
+                    {
+                        new FeatureItem
+                        {
+                            feature_type = "edit_dimension",
+                            @params = P(
+                                "dimension", dimension.full_name,
+                                "value", 12.0)
+                        }
+                    }
+                };
+                modeler.ExecuteModeling(edit, "change the hole to 12 mm");
+
+                DocumentContext afterContext = modeler.CaptureDocumentContext();
+                ContextDimension changed = afterContext == null
+                    ? null
+                    : afterContext.features
+                        .Where(f => f.dimensions != null)
+                        .SelectMany(f => f.dimensions)
+                        .FirstOrDefault(d => string.Equals(
+                            d.full_name, dimension.full_name, StringComparison.OrdinalIgnoreCase));
+                if (changed == null || Math.Abs(changed.value_mm - 12.0) > 0.01)
+                {
+                    Console.WriteLine(
+                        "FAIL feature-edit: value after edit = "
+                        + (changed == null ? "<missing>" : changed.value_mm.ToString("0.###")));
+                    return 1;
+                }
+
+                int undone;
+                string message;
+                if (!modeler.TryRollbackLastRun(out undone, out message))
+                {
+                    Console.WriteLine("FAIL feature-edit: rollback failed: " + message);
+                    return 1;
+                }
+
+                DocumentContext rolledBack = modeler.CaptureDocumentContext();
+                ContextDimension restored = rolledBack == null
+                    ? null
+                    : rolledBack.features
+                        .Where(f => f.dimensions != null)
+                        .SelectMany(f => f.dimensions)
+                        .FirstOrDefault(d => string.Equals(
+                            d.full_name, dimension.full_name, StringComparison.OrdinalIgnoreCase));
+                if (restored == null || Math.Abs(restored.value_mm - 10.0) > 0.01)
+                {
+                    Console.WriteLine(
+                        "FAIL feature-edit: value after rollback = "
+                        + (restored == null ? "<missing>" : restored.value_mm.ToString("0.###")));
+                    return 1;
+                }
+
+                Console.WriteLine(
+                    "  dimension: " + dimension.full_name
+                    + " 10 -> 12 -> " + restored.value_mm.ToString("0.###"));
+                Console.WriteLine("  rollback: " + message);
+                Console.WriteLine("PASS feature-edit");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL feature-edit: " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
+        }
+
+        private static int RunOffsetRollback(string template)
+        {
+            Console.WriteLine("=== SCENARIO offset-rollback ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    Console.WriteLine("FAIL offset-rollback: NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                int before = CountFeatures(doc);
+                modeler.ExecuteModeling(OffsetExtrude(), "offset rollback smoke");
+                if (!modeler.HasRollbackRun())
+                {
+                    Console.WriteLine("FAIL offset-rollback: no rollback record");
+                    return 1;
+                }
+
+                int undone;
+                string message;
+                if (!modeler.TryRollbackLastRun(out undone, out message))
+                {
+                    Console.WriteLine("FAIL offset-rollback: " + message);
+                    return 1;
+                }
+
+                int after = CountFeatures(doc);
+                if (after != before)
+                {
+                    Console.WriteLine(
+                        "FAIL offset-rollback: before=" + before + " after=" + after);
+                    return 1;
+                }
+                Console.WriteLine("  rollback: " + message);
+                Console.WriteLine("PASS offset-rollback");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL offset-rollback: " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
+        }
+
+        private static int RunRuntimeVerification(string template)
+        {
+            Console.WriteLine("=== SCENARIO runtime-verify ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    Console.WriteLine("FAIL runtime-verify: NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                modeler.ExecuteModeling(Plate(), "runtime verification smoke");
+                RunResult result = modeler.CaptureRunResult();
+                if (result == null)
+                {
+                    Console.WriteLine("FAIL runtime-verify: no result");
+                    return 1;
+                }
+
+                Console.WriteLine(
+                    "  result: " + result.Summary
+                    + " | volume=" + result.volume_mm3.ToString("0")
+                    + "mm3 | created=" + result.created_features
+                    + " | warnings=" + string.Join(";", result.warnings ?? new List<string>()));
+                if (result.document_type != "part"
+                    || result.body_count != 1
+                    || !result.has_solid_body
+                    || result.bbox_mm == null
+                    || Math.Abs((result.bbox_mm[3] - result.bbox_mm[0]) - 200.0) > 0.6
+                    || Math.Abs((result.bbox_mm[4] - result.bbox_mm[1]) - 100.0) > 0.6
+                    || Math.Abs((result.bbox_mm[5] - result.bbox_mm[2]) - 20.0) > 0.6
+                    || result.volume_mm3 < 380000
+                    || result.volume_mm3 > 405000
+                    || string.IsNullOrEmpty(result.snapshot_path)
+                    || !System.IO.File.Exists(result.snapshot_path)
+                    || (result.warnings != null && result.warnings.Count > 0))
+                {
+                    Console.WriteLine("FAIL runtime-verify: unexpected result");
+                    return 1;
+                }
+
+                Console.WriteLine("PASS runtime-verify");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL runtime-verify: " + ex.Message);
                 return 1;
             }
             finally
@@ -749,6 +1017,165 @@ namespace SwVerify
                     new FeatureItem { feature_type = "cut", @params = P(
                         "plane", "前视基准面", "shape", "circle",
                         "diameter", 10.0, "depth", 5.0, "depth2", 30.0,
+                        "center_x", 0.0, "center_y", 0.0) }
+                }
+            };
+        }
+
+        private static ModelData FreeformSketch()
+        {
+            var segments = new object[]
+            {
+                new Dictionary<string, object>
+                {
+                    { "type", "polyline" },
+                    {
+                        "points",
+                        new object[]
+                        {
+                            new double[] { -20.0, -20.0 },
+                            new double[] { 20.0, -20.0 },
+                            new double[] { 20.0, 20.0 },
+                            new double[] { -20.0, 20.0 }
+                        }
+                    }
+                }
+            };
+
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem
+                    {
+                        feature_type = "sketch",
+                        name = "Profile",
+                        @params = P(
+                            "plane", "前视基准面",
+                            "closed", true,
+                            "segments", segments)
+                    },
+                    new FeatureItem
+                    {
+                        feature_type = "extrude",
+                        name = "Body",
+                        @params = P("seed", "Profile", "depth", 20.0)
+                    }
+                }
+            };
+        }
+
+        private static ModelData StandardHole(string thread, string style, string fit)
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "cut", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "thread", thread, "hole_style", style, "fit", fit,
+                        "through_all", true,
+                        "center_x", 0.0, "center_y", 0.0) }
+                }
+            };
+        }
+
+        private static double? LastSketchDimensionMm(ModelDoc2 doc)
+        {
+            Feature last = null;
+            Feature feature = doc.FirstFeature() as Feature;
+            while (feature != null)
+            {
+                if (feature.GetTypeName2() == "ProfileFeature")
+                {
+                    last = feature;
+                }
+                feature = feature.GetNextFeature() as Feature;
+            }
+            DisplayDimension display = last == null ? null : last.GetFirstDisplayDimension();
+            Dimension dimension = display == null ? null : display.GetDimension() as Dimension;
+            return dimension == null ? (double?)null : dimension.SystemValue * 1000.0;
+        }
+
+        private static int RunStandardHole(
+            string template, string name, ModelData data, double expectedDiameterMm)
+        {
+            Console.WriteLine("=== SCENARIO " + name + " ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    Console.WriteLine("FAIL " + name + ": NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                modeler.ExecuteModeling(data, "standard hole smoke");
+                double? diameter = LastSketchDimensionMm(doc);
+                Console.WriteLine(
+                    "  hole diameter: "
+                    + (diameter.HasValue ? diameter.Value.ToString("0.###") : "<missing>")
+                    + "mm, expected " + expectedDiameterMm.ToString("0.###") + "mm");
+                if (!diameter.HasValue
+                    || Math.Abs(diameter.Value - expectedDiameterMm) > 0.01)
+                {
+                    Console.WriteLine("FAIL " + name + ": diameter mismatch");
+                    return 1;
+                }
+
+                Console.WriteLine("PASS " + name);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL " + name + ": " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
+        }
+
+        private static ModelData OffsetExtrude()
+        {
+            return Feature("extrude", P(
+                "plane", "前视基准面",
+                "shape", "rectangle",
+                "length", 40.0,
+                "width", 40.0,
+                "depth", 20.0,
+                "plane_offset", 20.0));
+        }
+
+        private static ModelData OffsetCut()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "cut", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "diameter", 10.0, "through_all", true,
+                        "plane_offset", 10.0,
                         "center_x", 0.0, "center_y", 0.0) }
                 }
             };

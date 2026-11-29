@@ -1,4 +1,5 @@
 using System;
+using Vulcan.SolidWorksClient.Models;
 
 namespace Vulcan.SolidWorksClient.Services
 {
@@ -14,6 +15,7 @@ namespace Vulcan.SolidWorksClient.Services
         private static string _lastHealth = "未检测";
         private static bool? _lastHealthOk;
         private static DateTime _lastUpdated = DateTime.Now;
+        private static RunResult _lastResult;
 
         public static string LastAction
         {
@@ -43,6 +45,24 @@ namespace Vulcan.SolidWorksClient.Services
         public static DateTime LastUpdated
         {
             get { lock (Sync) { return _lastUpdated; } }
+        }
+
+        public static RunResult LastResult
+        {
+            get { lock (Sync) { return _lastResult; } }
+        }
+
+        public static void ReportRun(RunResult result)
+        {
+            lock (Sync)
+            {
+                _lastResult = result;
+                if (result != null)
+                {
+                    _lastFeatureCount = result.feature_count;
+                }
+                _lastUpdated = DateTime.Now;
+            }
         }
 
         public static void ReportAction(string action, int featureCount = 0, string error = null)

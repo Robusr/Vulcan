@@ -185,6 +185,42 @@ namespace Vulcan.Client.Tests
                 ExpectErrors(Feature("fillet", P("radius", 3.0, "edges", "diagonal")), 1));
             Run("chamfer circular edges", () =>
                 ExpectErrors(Feature("chamfer", P("distance", 2.0, "edges", "circular")), 0));
+            Run("valid freeform sketch", () =>
+                ExpectErrors(Feature("sketch", P("plane", "前视基准面", "closed", true, "segments", new object[] { new Dictionary<string, object> { { "type", "polyline" }, { "points", new object[] { new double[] { -20, -20 }, new double[] { 20, 20 } } } } })), 0));
+            Run("freeform sketch requires segments", () =>
+                ExpectErrors(Feature("sketch", P("plane", "前视基准面")), 1));
+            Run("freeform sketch rejects unknown segment", () =>
+                ExpectErrors(Feature("sketch", P("plane", "前视基准面", "segments", new object[] { P("type", "bezier") })), 1));
+            Run("extrude can reference a sketch", () =>
+                ExpectErrors(Feature("extrude", P("seed", "Profile", "depth", 20.0)), 0));
+            Run("standard hole M8 clearance normal", () => ExpectStandardHole("M8", "clearance", "normal", 9.0));
+            Run("standard hole M8 tapped", () => ExpectStandardHole("M8", "tapped", "normal", 6.8));
+            Run("standard hole M12 loose", () => ExpectStandardHole("M12", "clearance", "loose", 14.5));
+            Run("standard hole M10 close", () => ExpectStandardHole("M10", "clearance", "close", 10.5));
+            Run("standard hole unknown thread", () =>
+            {
+                double diameter;
+                string error;
+                Expect(!StandardHoles.TryResolveDiameter("M7", "clearance", "normal", out diameter, out error), "unknown rejected");
+            });
+            Run("valid standard clearance hole", () =>
+                ExpectErrors(Feature("cut", P("plane", "前视基准面", "thread", "M8", "hole_style", "clearance", "fit", "normal", "through_all", true, "center_x", 0.0, "center_y", 0.0)), 0));
+            Run("valid standard tapped hole array", () =>
+                ExpectErrors(Feature("hole_array", P("plane", "前视基准面", "thread", "M6", "hole_style", "tapped", "count", 3, "spacing", 20.0, "through_all", true, "center_x", 0.0, "center_y", 0.0)), 0));
+            Run("thread rejects non-circle shape", () =>
+                ExpectErrors(Feature("cut", P("plane", "前视基准面", "shape", "rectangle", "length", 20.0, "width", 10.0, "thread", "M8", "through_all", true)), 1));
+            Run("thread conflicts with sketch seed", () =>
+                ExpectErrors(Feature("cut", P("seed", "Profile", "thread", "M8", "through_all", true)), 1));
+            Run("valid plane offset", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 40.0, "width", 40.0, "depth", 20.0, "plane_offset", 20.0)), 0));
+            Run("plane offset range", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 40.0, "width", 40.0, "depth", 20.0, "plane_offset", 20000.0)), 1));
+            Run("valid edit_dimension", () =>
+                ExpectErrors(Feature("edit_dimension", P("dimension", "D1@Sketch1@Part.Part", "value", 12.0, "target", "Hole")), 0));
+            Run("edit_dimension requires dimension", () =>
+                ExpectErrors(Feature("edit_dimension", P("value", 12.0)), 1));
+            Run("edit_dimension value must be positive", () =>
+                ExpectErrors(Feature("edit_dimension", P("dimension", "D1@Sketch1@Part.Part", "value", -1.0)), 1));
             Run("valid note", () =>
                 ExpectErrors(Feature("note", P("text", "Vulcan", "x", 20.0, "y", 20.0, "height", 5.0)), 0));
             Run("note text length limit", () =>
@@ -220,7 +256,20 @@ namespace Vulcan.Client.Tests
                     bbox_mm = new[] { 0.0, 0.0, 0.0, 200.0, 100.0, 20.0 },
                     features = new List<ContextFeature>
                     {
-                        new ContextFeature { name = "Boss-Extrude1", type = "Extrusion" }
+                        new ContextFeature
+                        {
+                            name = "Boss-Extrude1",
+                            type = "Extrusion",
+                            dimensions = new List<ContextDimension>
+                            {
+                                new ContextDimension
+                                {
+                                    full_name = "D1@Sketch1@Part.Part",
+                                    name = "D1@Sketch1",
+                                    value_mm = 50.0
+                                }
+                            }
+                        }
                     },
                     selection = new List<SelectionItem>
                     {
@@ -241,6 +290,10 @@ namespace Vulcan.Client.Tests
                 Expect(request["context"]["features"][0]["name"] != null, "feature name");
                 Expect(request["context"]["selection"][0]["normal"] != null, "normal");
                 Expect(request["context"]["selection"][0]["radius_mm"] == null, "null radius omitted");
+                Expect((string)request["context"]["features"][0]["dimensions"][0]["full_name"]
+                    == "D1@Sketch1@Part.Part", "dimension full_name");
+                Expect((double)request["context"]["features"][0]["dimensions"][0]["value_mm"]
+                    == 50.0, "dimension value");
             });
             Run("history feature count", () =>
             {
@@ -267,7 +320,7 @@ namespace Vulcan.Client.Tests
                 }
 
                 string json = ApiRequestBuilder.Build("edit", Plate(), context);
-                Expect(json.Length < 12000, "request stays bounded");
+                Expect(json.Length < 16000, "request stays bounded");
                 JObject request = JObject.Parse(json);
                 Expect(request["context"] != null, "context kept");
                 Expect(((JArray)request["context"]["features"]).Count < 100, "features trimmed");
@@ -284,6 +337,7 @@ namespace Vulcan.Client.Tests
                 Expect(harness.Backend.ExecuteCount == 1, "executed");
                 Expect(harness.History.Entries.Count == 1, "history recorded");
                 Expect(harness.History.Entries[0].executed, "history success");
+                Expect(harness.History.Entries[0].result != null, "run result stored");
                 Expect(harness.BusyStates.Count >= 2, "busy toggled");
                 Expect(harness.BusyStates.First(), "busy started");
                 Expect(!harness.BusyStates.Last(), "busy ended");
@@ -378,6 +432,21 @@ namespace Vulcan.Client.Tests
                 throw new Exception(
                     "expected " + expected + " error(s), got " + errors.Count + ": " +
                     string.Join(" | ", errors));
+            }
+        }
+
+        private static void ExpectStandardHole(
+            string thread, string style, string fit, double expected)
+        {
+            double diameter;
+            string error;
+            if (!StandardHoles.TryResolveDiameter(thread, style, fit, out diameter, out error))
+            {
+                throw new Exception("unexpected failure: " + error);
+            }
+            if (Math.Abs(diameter - expected) > 0.001)
+            {
+                throw new Exception("diameter " + diameter + ", expected " + expected);
             }
         }
 
@@ -496,6 +565,14 @@ namespace Vulcan.Client.Tests
             public int RollbackCount;
             public bool CanRollback;
             public bool RollbackResult = true;
+            public RunResult Result = new RunResult
+            {
+                document_type = "part",
+                has_solid_body = true,
+                body_count = 1,
+                feature_count = 2,
+                created_features = 1
+            };
 
             public void ExecuteModeling(ModelData modelData, string userRequest = "")
             {
@@ -531,6 +608,11 @@ namespace Vulcan.Client.Tests
                 }
                 return RollbackResult;
             }
+
+            public RunResult CaptureRunResult()
+            {
+                return Result;
+            }
         }
 
         private sealed class FakeHistory : IRunHistory
@@ -542,7 +624,8 @@ namespace Vulcan.Client.Tests
                 string prompt,
                 ModelData tree,
                 bool executed,
-                string error = null)
+                string error = null,
+                RunResult result = null)
             {
                 var entry = new RunHistoryEntry
                 {
@@ -550,7 +633,8 @@ namespace Vulcan.Client.Tests
                     tree = tree,
                     executed = executed,
                     error = error,
-                    feature_count = RunHistoryStore.CountFeatures(tree)
+                    feature_count = RunHistoryStore.CountFeatures(tree),
+                    result = result
                 };
                 Entries.Insert(0, entry);
                 return entry;

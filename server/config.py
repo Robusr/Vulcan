@@ -31,7 +31,7 @@ class Config:
     MAX_PROMPT_LENGTH = _int_env("MAX_PROMPT_LENGTH", 4000)
     # Revision mode: the client may send the current tree and document context.
     MAX_TREE_LENGTH = _int_env("MAX_TREE_LENGTH", 32768)
-    MAX_CONTEXT_LENGTH = _int_env("MAX_CONTEXT_LENGTH", 8192)
+    MAX_CONTEXT_LENGTH = _int_env("MAX_CONTEXT_LENGTH", 16384)
     # Retry a rejected model output once with the validation errors fed back.
     MAX_REPAIR_ATTEMPTS = _int_env("MAX_REPAIR_ATTEMPTS", 1)
     # Trust one reverse proxy hop for client IP and scheme (X-Forwarded-For/Proto).

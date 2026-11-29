@@ -112,6 +112,10 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | Shape library | Circle, rectangle, polygon, ellipse, and slot profiles. |
 | Feature library | Extrude, cut, revolve, fillet, chamfer, linear and circular patterns, mirror, shell, draft, sweep, loft, rib, counterbore, countersink, hole arrays, drawing notes, and assembly inserts. |
 | Termination and edge controls | Blind, mid-plane, through-all, and through-next termination; two-sided depths; fillets and chamfers can target all edges, one axis, or circular edges. |
+| Existing dimension editing | Read driving dimensions from the document context and apply `edit_dimension` changes without rebuilding the part; rollback restores the previous values. |
+| Reference geometry | Offset a datum plane along its normal and sketch on it for bosses and cuts. |
+| Freeform sketches and standard holes | Draw line, arc, circle, and polyline profiles and extrude/cut them by seed; ISO 273 clearance holes and metric tap-drill sizes via `thread`. |
+| Runtime verification and snapshots | After each run, capture body count, bounding box, volume, and a BMP snapshot; warnings flag missing bodies, empty bounds, and volume changes that contradict the feature types. |
 | Hole placement | Explicit `center_x` and `center_y`, `through_all`, and a four-corner heuristic that reads the original Chinese, English, or French prompt. |
 | Provider freedom | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama, or any compatible endpoint. |
 | Portable server | Runs locally, in Docker, or behind a tunnel; only the client needs Windows. |
@@ -260,8 +264,8 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 
 | Type | Purpose | Key parameters |
 |---|---|---|
-| `extrude` | Creates the base or adds material. | `plane`, `shape`, `depth`; optional `end_condition` (`blind` or `mid_plane`), `depth2` |
-| `cut` / `hole` | Removes material from the current solid. | `plane`, `shape`, `depth` unless `through_all` / `through_next`; optional `end_condition`, `depth2` |
+| `extrude` | Creates the base or adds material. | `plane`, `shape`, `depth`; optional `end_condition` (`blind` or `mid_plane`), `depth2`, `plane_offset`, `seed` |
+| `cut` / `hole` | Removes material from the current solid. | `plane`, `shape`, `depth` unless `through_all` / `through_next`; optional `end_condition`, `depth2`, `plane_offset`, `seed`, `thread`, `hole_style`, `fit` |
 | `revolve` | Revolves an offset profile around an axis. | `plane`, `shape`, profile dimensions, and `center_x` or `center_y` offset from the axis |
 | `fillet` | Rounds selected edges of the current solid. | `radius`; optional `edges` |
 | `chamfer` | Applies an equal-distance chamfer to selected edges. | `distance`; optional `edges` |
@@ -275,9 +279,11 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `rib` | Inserts a rib from an open sketch. | `thickness`, `length`; optional `plane`, `center_x`, `center_y`, `draft_angle`, `two_sided` |
 | `counterbore` | Cuts a counterbored hole. | `hole_diameter`, `counterbore_diameter` (larger), `counterbore_depth`; hole `depth` or `through_all` |
 | `countersink` | Cuts a countersunk hole. | `hole_diameter`, `countersink_diameter` (larger), optional `countersink_angle`; hole `depth` or `through_all` |
-| `hole_array` | Cuts a row of identical holes. | `diameter`, `count`, `spacing`; optional `direction`, `angle`; hole `depth` or `through_all` |
+| `hole_array` | Cuts a row of identical holes. | `diameter` (or `thread`), `count`, `spacing`; optional `hole_style`, `fit`, `direction`, `angle`; hole `depth` or `through_all` |
+| `sketch` | Draws a freeform sketch for a later extrude/cut. | `plane`, `segments`; optional `plane_offset`, `closed` |
 | `note` | Adds a drawing annotation. Drawing documents only. | `text`; optional `x`, `y`, `height` |
 | `insert_component` | Inserts a part or sub-assembly. Assembly documents only. | `path` (`.sldprt` or `.sldasm`); optional `x`, `y`, `z`, `fixed` |
+| `edit_dimension` | Changes a driving dimension that already exists. | `dimension` (exact `full_name` from context), `value` (mm); optional `target` |
 
 ### Feature schema
 
@@ -288,9 +294,16 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `params.plane` | string | yes for sketch features | Requested datum plane; front, top, and right are supported |
 | `params.shape` | string | yes for sketch features | `circle`, `rectangle`, `polygon`, `ellipse`, or `slot` |
 | `params.depth` | number | yes for `blind` / `mid_plane`; optional for `through_all` / `through_next` | Depth in millimetres |
+| `params.seed` | string | no | Name of a `sketch` feature to extrude/cut; omit `plane` and `shape` when used |
+| `params.thread` | string | no | Standard metric thread: `M3`, `M4`, `M5`, `M6`, `M8`, `M10`, `M12`, `M16`, `M20`, or `M24`; replaces `diameter` |
+| `params.hole_style` | string | no | `clearance` (default) or `tapped` (tap-drill diameter) |
+| `params.fit` | string | no | `close`, `normal` (default), or `loose` for clearance holes |
+| `params.segments` | array | `sketch` only | Line, arc, circle, or polyline segments in millimetres |
+| `params.closed` | boolean | no | Close the freeform contour automatically |
 | `params.through_all` | boolean | no | Legacy shortcut for `end_condition=through_all`; cuts in both directions when true |
 | `params.end_condition` | string | no | `blind` (default) or `mid_plane` for `extrude`; `blind`, `mid_plane`, `through_all`, or `through_next` for cuts |
 | `params.depth2` | number | no | Second-direction depth for a two-sided blind feature; not valid with `mid_plane` |
+| `params.plane_offset` | number | no | Offset from the datum plane along its normal in millimetres; positive or negative |
 | `params.edges` | string | no | Fillet/chamfer edge filter: `all` (default), `axis_x`, `axis_y`, `axis_z`, or `circular` |
 | `params.center_x` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the first sketch axis, in millimetres |
 | `params.center_y` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the second sketch axis, in millimetres |
@@ -299,6 +312,9 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `params.angle` | number | no | Revolve angle in degrees; defaults to 360 |
 | `params.axis` | string | no | Revolve axis, `x` or `y`; defaults to `y` |
 | `params.draft_angle` | number | no | Draft angle in degrees for extrude/cut |
+| `params.dimension` | string | `edit_dimension` only | Exact `full_name` from `context.features[].dimensions` |
+| `params.value` | number | `edit_dimension` only | New dimension value in millimetres |
+| `params.target` | string | no | Owning feature name, for readability |
 
 ### Shape parameters
 
@@ -314,9 +330,13 @@ Additional feature parameters:
 
 - **`revolve`:** requires a sketch profile offset from the revolution axis. Set `center_x` or `center_y` to a non-zero value, and optionally set `axis` to `x` or `y` and `angle` to a value from 1 to 360 degrees.
 - **`end_condition` / `depth2`:** `blind` uses `depth`; `mid_plane` is symmetric about the sketch plane; cuts also accept `through_all` and `through_next`, which ignore `depth`; `depth2` turns a blind feature into a two-sided feature. On a single solid body, `through_next` falls back to a through-all cut when SolidWorks cannot resolve the next face.
+- **`plane_offset`:** creates a parallel datum plane at that offset and sketches there; `extrude` and `cut`/`hole` accept it. Positive and negative offsets follow the datum normal.
 - **`fillet`:** requires `radius`; applies a constant-radius fillet to the selected edges. `edges` defaults to `all`; `axis_x`, `axis_y`, and `axis_z` select edges along that model axis, and `circular` selects circular edges.
 - **`chamfer`:** requires `distance`; applies an equal-distance chamfer to the selected edges with the same `edges` filter.
 - **`draft_angle`:** optional on `extrude` and `cut`, in degrees from -89 to 89.
+- **`edit_dimension`:** changes a driving dimension that already exists. `dimension` must be the exact `full_name` from `context.features[].dimensions`; the client resolves it, rebuilds, and records the old value so rollback can restore it. Do not emit this type for a new feature.
+- **`sketch`:** draws a freeform profile from `segments` (`line`, `arc`, `circle`, or `polyline`). Give the sketch a `name`; an `extrude` or `cut` references it with `seed` and omits `plane`/`shape`. `closed` adds the closing segment.
+- **`thread` / `hole_style` / `fit`:** standard metric holes. Clearance holes follow ISO 273 (`fit` selects close, normal, or loose); `tapped` uses the common coarse tap-drill diameter. Cosmetic thread annotations are not created yet; only the correct hole geometry is cut.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`:** operate on the current solid. `seed` may reference the `name` of an earlier feature in the same response; the client maps it to the generated SolidWorks feature name.
 - **`sweep`:** the sweep uses a circular profile of `diameter`. The path is drawn on `path_plane`, with `path_shape` set to `line` or `arc`; `path_length` is in millimetres.
 - **`loft`:** two profiles are sketches on `plane` and on an offset plane `height` millimetres away. `profile1` and `profile2` use the same shape fields as sketch features.
@@ -399,7 +419,7 @@ The fallback is pragmatic, not elegant. Keep SolidWorks focused while a model is
 
 ## Prompt engineering
 
-The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.2.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
+The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.4.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
 
 1. **Output discipline.** JSON only — no markdown, no prose, no code fences.
 2. **Coordinate rules.** Per-plane axis mappings, with a worked example for a 200 × 100 × 20 base and four holes.
@@ -620,7 +640,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
+An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, offset planes, dimension editing, freeform sketches, standard holes, runtime verification with snapshots, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -647,7 +667,7 @@ VULCAN_TRUST_PROXY="false"
 VULCAN_ALLOW_CUSTOM_LLM_BASE_URL="true"
 MAX_PROMPT_LENGTH="4000"
 MAX_TREE_LENGTH="32768"
-MAX_CONTEXT_LENGTH="8192"
+MAX_CONTEXT_LENGTH="16384"
 MAX_REPAIR_ATTEMPTS="1"
 LLM_TIMEOUT="30"
 LOG_LEVEL="INFO"
@@ -674,7 +694,7 @@ The `QINIU_*` names are historical: the first deployment used Qiniu Cloud. They 
 | `MAX_LLM_BASE_URL_LENGTH` | `512` | Maximum accepted custom base URL length |
 | `MAX_PROMPT_LENGTH` | `4000` | Maximum prompt length in characters |
 | `MAX_TREE_LENGTH` | `32768` | Maximum characters in a revision `current_tree` |
-| `MAX_CONTEXT_LENGTH` | `8192` | Maximum characters in the document `context` |
+| `MAX_CONTEXT_LENGTH` | `16384` | Maximum characters in the document `context` |
 | `MAX_REPAIR_ATTEMPTS` | `1` | Retries for a rejected model output; `0` disables self-repair |
 | `LLM_TIMEOUT` | `30` | Upstream request timeout in seconds |
 | `LOG_LEVEL` | `INFO` | Log level; prompts are logged by length only at INFO |
@@ -772,7 +792,15 @@ A revision request adds the current tree and, optionally, the document context:
     "body_count": 1,
     "feature_count": 5,
     "bbox_mm": [0, 0, 0, 200, 100, 20],
-    "features": [{ "name": "Boss-Extrude1", "type": "Extrusion" }],
+    "features": [
+      {
+        "name": "Boss-Extrude1",
+        "type": "Extrusion",
+        "dimensions": [
+          { "full_name": "D1@Sketch1@Part.Part", "name": "D1@Sketch1", "value_mm": 50 }
+        ]
+      }
+    ],
     "selection": [{ "type": "face", "normal": [0, 0, 1], "radius_mm": 5 }]
   }
 }
@@ -939,7 +967,12 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - Added local run history (last 50) with replay, prompt reuse, JSON copy, and per-run status.
 - Added one-step rollback of the last generation by removing the features the run created, in reverse order. It does not rely on SolidWorks API undo, which faults on grouped feature creation in SolidWorks 2025. **修改本次结果** rolls back and reopens the preview.
 - Added termination controls (`mid_plane`, `through_all`, `through_next`, and two-sided `depth2`) plus selective fillet/chamfer edges (`axis_x/y/z`, `circular`).
-- The prompt contract is now `PROMPT_VERSION = "3.2.0"` with native revision, context, termination, and edge-filter guidance.
+- Added `edit_dimension` for changing existing driving dimensions from the document context; rollback restores the previous values. The context now includes feature dimensions.
+- Added `plane_offset` for offset datum planes; extrusion and cuts can sketch on the offset plane, and rollback removes it.
+- Added runtime geometry verification and BMP snapshots: each run records body count, bounding box, volume, and warnings; the result window shows the snapshot and metrics, and run history keeps the result.
+- Added freeform sketches (`line`, `arc`, `circle`, `polyline`) that extrude/cut can reference with `seed`.
+- Added standard metric holes: ISO 273 clearance sizes (`close`/`normal`/`loose`) and common tap-drill diameters via `thread`/`hole_style`; cosmetic thread annotations are not created yet.
+- The prompt contract is now `PROMPT_VERSION = "3.4.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, and standard-hole guidance.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
 - Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 
@@ -997,6 +1030,10 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - [x] Automatic repair of rejected model output.
 - [x] Local run history, replay, and one-step rollback.
 - [x] Termination controls and selective fillet/chamfer edges.
+- [x] Existing dimension editing with rollback.
+- [x] Offset datum planes for sketches, bosses, and cuts.
+- [x] Runtime geometry verification and snapshots.
+- [x] Freeform sketches and standard metric holes.
 
 All planned roadmap items are complete. New work is tracked in GitHub issues.
 

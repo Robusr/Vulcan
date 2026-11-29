@@ -708,6 +708,7 @@ namespace Vulcan.SolidWorksClient.Services
 
         private void CreateHoleArrayFeature(Dictionary<string, object> parameters)
         {
+            parameters = ResolveThreadParameters(parameters);
             double diameterMm = GetDouble(parameters, "diameter", 8.0);
             if (diameterMm <= 0)
             {
