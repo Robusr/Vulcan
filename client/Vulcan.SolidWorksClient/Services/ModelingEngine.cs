@@ -20,6 +20,8 @@ namespace Vulcan.SolidWorksClient.Services
             Dictionary<string, object> parameters,
             string featureName);
 
+        void ApplyConfigurations(List<ConfigurationSpec> configurations);
+
         void EndRun(bool success);
     }
 
@@ -81,6 +83,13 @@ namespace Vulcan.SolidWorksClient.Services
                         index++;
                         ExecuteOne(feature.feature_type, feature.@params, feature.name, nameMap, created);
                     }
+                }
+
+                if (modelData.configurations != null
+                    && modelData.configurations.Count > 0)
+                {
+                    Logger.Info($"开始应用 {modelData.configurations.Count} 个配置");
+                    _backend.ApplyConfigurations(modelData.configurations);
                 }
 
                 success = true;

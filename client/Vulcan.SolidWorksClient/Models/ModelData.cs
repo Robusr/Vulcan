@@ -61,6 +61,11 @@ namespace Vulcan.SolidWorksClient.Models
         /// 多特征模式：特征序列（复杂建模用）
         /// </summary>
         public List<FeatureItem> features { get; set; }
+
+        /// <summary>
+        /// 可选配置/零件族：每个配置在基础特征树上覆盖尺寸
+        /// </summary>
+        public List<ConfigurationSpec> configurations { get; set; }
     }
 
     /// <summary>

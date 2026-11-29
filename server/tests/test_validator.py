@@ -750,3 +750,69 @@ def test_thread_conflicts_with_sketch_seed():
         "params": {"seed": "Profile", "thread": "M8", "through_all": True},
     }
     assert any("seed" in error for error in validate_feature(feature))
+
+
+def test_valid_configurations():
+    tree = {
+        "features": [
+            {
+                "feature_type": "extrude",
+                "name": "Base",
+                "params": {
+                    "plane": "前视基准面",
+                    "shape": "rectangle",
+                    "length": 100,
+                    "width": 60,
+                    "depth": 20,
+                },
+            }
+        ],
+        "configurations": [
+            {"name": "L80", "overrides": {"Base.length": 80}},
+            {"name": "W40", "overrides": {"Base.width": 40}},
+        ],
+    }
+    assert validate_feature_tree(tree) == []
+
+
+def test_configuration_names_must_be_unique():
+    tree = {
+        "features": [
+            {
+                "feature_type": "extrude",
+                "name": "Base",
+                "params": {
+                    "plane": "前视基准面",
+                    "shape": "rectangle",
+                    "length": 100,
+                    "width": 60,
+                    "depth": 20,
+                },
+            }
+        ],
+        "configurations": [
+            {"name": "L80", "overrides": {"Base.length": 80}},
+            {"name": "L80", "overrides": {"Base.width": 40}},
+        ],
+    }
+    assert any("name" in error for error in validate_feature_tree(tree))
+
+
+def test_configuration_override_key_needs_feature_and_parameter():
+    tree = {
+        "features": [
+            {
+                "feature_type": "extrude",
+                "name": "Base",
+                "params": {
+                    "plane": "前视基准面",
+                    "shape": "rectangle",
+                    "length": 100,
+                    "width": 60,
+                    "depth": 20,
+                },
+            }
+        ],
+        "configurations": [{"name": "L80", "overrides": {"Base": 80}}],
+    }
+    assert any("Feature.parameter" in error for error in validate_feature_tree(tree))

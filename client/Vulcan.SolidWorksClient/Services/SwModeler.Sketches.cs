@@ -64,6 +64,7 @@ namespace Vulcan.SolidWorksClient.Services
             _sketchManager.InsertSketch(true);
             string sketchName = GetLastSketchName();
             Logger.Info($"已退出草图环境，草图名称：{sketchName}");
+            RecordSketchDimensionRoles(shape, sketchName);
             return sketchName;
         }
 

@@ -120,6 +120,10 @@ namespace Vulcan.SolidWorksClient.Services
             if (hasSingle)
             {
                 ValidateFeature(model.feature_type, model.@params, string.Empty, errors);
+                if (errors.Count == 0)
+                {
+                    ValidateConfigurations(model.configurations, errors);
+                }
                 return errors;
             }
 
@@ -144,8 +148,86 @@ namespace Vulcan.SolidWorksClient.Services
             {
                 ValidateGeometry(model.features, errors);
             }
+            if (errors.Count == 0)
+            {
+                ValidateConfigurations(model.configurations, errors);
+            }
 
             return errors;
+        }
+
+        private static void ValidateConfigurations(
+            List<ConfigurationSpec> configurations, List<string> errors)
+        {
+            if (configurations == null)
+            {
+                return;
+            }
+            if (configurations.Count == 0)
+            {
+                errors.Add("configurations 必须是非空数组");
+                return;
+            }
+            if (configurations.Count > 20)
+            {
+                errors.Add("configurations 最多支持 20 个");
+                return;
+            }
+
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int index = 0; index < configurations.Count; index++)
+            {
+                ConfigurationSpec spec = configurations[index];
+                string prefix = "configurations[" + index + "]: ";
+                if (spec == null)
+                {
+                    errors.Add(prefix + "配置为空");
+                    continue;
+                }
+                string name = (spec.name ?? string.Empty).Trim();
+                if (name.Length == 0)
+                {
+                    errors.Add(prefix + "缺少 name");
+                }
+                else
+                {
+                    if (name.Length > 128)
+                    {
+                        errors.Add(prefix + "name 过长");
+                    }
+                    if (!names.Add(name))
+                    {
+                        errors.Add(prefix + "name 重复: " + name);
+                    }
+                }
+
+                if (spec.overrides == null || spec.overrides.Count == 0)
+                {
+                    errors.Add(prefix + "overrides 必须是非空对象");
+                    continue;
+                }
+                if (spec.overrides.Count > 50)
+                {
+                    errors.Add(prefix + "overrides 数量过多");
+                    continue;
+                }
+                foreach (KeyValuePair<string, double> pair in spec.overrides)
+                {
+                    if (string.IsNullOrEmpty(pair.Key)
+                        || pair.Key.IndexOf('.') < 0
+                        || pair.Key.StartsWith(".", StringComparison.Ordinal)
+                        || pair.Key.EndsWith(".", StringComparison.Ordinal)
+                        || pair.Key.Length > 260)
+                    {
+                        errors.Add(prefix + "覆盖键必须是 Feature.parameter");
+                        continue;
+                    }
+                    if (pair.Value <= 0)
+                    {
+                        errors.Add(prefix + pair.Key + " 必须是大于 0 的数字");
+                    }
+                }
+            }
         }
 
         private static readonly Dictionary<string, string> PlaneAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

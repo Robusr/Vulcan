@@ -43,6 +43,55 @@ ALLOWED_THREADS = {
 }
 ALLOWED_HOLE_STYLES = {"clearance", "tapped"}
 ALLOWED_FITS = {"close", "normal", "loose"}
+MAX_CONFIGURATIONS = 20
+MAX_CONFIGURATION_OVERRIDES = 50
+
+
+def _validate_configurations(model_data, errors):
+    configurations = model_data.get("configurations")
+    if configurations is None:
+        return
+    if not isinstance(configurations, list) or not configurations:
+        errors.append("configurations 必须是非空数组")
+        return
+    if len(configurations) > MAX_CONFIGURATIONS:
+        errors.append(f"configurations 最多支持 {MAX_CONFIGURATIONS} 个")
+        return
+
+    names = set()
+    for index, configuration in enumerate(configurations):
+        prefix = f"configurations[{index}]: "
+        if not isinstance(configuration, dict):
+            errors.append(prefix + "必须是 JSON 对象")
+            continue
+        name = configuration.get("name")
+        if not isinstance(name, str) or not name.strip():
+            errors.append(prefix + "缺少 name")
+        else:
+            name = name.strip()
+            if len(name) > 128:
+                errors.append(prefix + "name 过长")
+            if name.lower() in names:
+                errors.append(prefix + "name 重复: " + name)
+            names.add(name.lower())
+        overrides = configuration.get("overrides")
+        if not isinstance(overrides, dict) or not overrides:
+            errors.append(prefix + "overrides 必须是非空对象")
+            continue
+        if len(overrides) > MAX_CONFIGURATION_OVERRIDES:
+            errors.append(prefix + "overrides 数量过多")
+            continue
+        for key, value in overrides.items():
+            if not isinstance(key, str) or "." not in key:
+                errors.append(prefix + "覆盖键必须是 Feature.parameter")
+                continue
+            if key.startswith(".") or key.endswith(".") or len(key) > 260:
+                errors.append(prefix + "覆盖键无效: " + key)
+                continue
+            if not _is_number(value) or value <= 0:
+                errors.append(prefix + key + " 必须是大于 0 的数字")
+
+
 ALLOWED_DIRECTIONS = {"x", "y", "z"}
 ALLOWED_MIRROR_PLANES = {
     "front",
@@ -655,9 +704,14 @@ def validate_feature_tree(model_data):
             errors.extend(validate_feature(feature, f"features[{index}]: "))
         if not errors:
             _validate_geometry(features, errors)
+        if not errors:
+            _validate_configurations(model_data, errors)
         return errors
 
     if model_data.get("feature_type") is not None:
-        return validate_feature(model_data)
+        errors = validate_feature(model_data)
+        if not errors:
+            _validate_configurations(model_data, errors)
+        return errors
 
     return ["响应缺少 feature_type 或 features"]

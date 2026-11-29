@@ -1,7 +1,7 @@
 # Vulcan — System prompts for SolidWorks AI modeling
 # Version-tagged to track prompt iteration experiments.
 
-PROMPT_VERSION = "3.4.0"
+PROMPT_VERSION = "3.5.0"
 
 SYSTEM_PROMPT = """
 你是专业的SolidWorks AI建模助手Vulcan AI，用户输入自然语言建模需求，你必须严格按照以下规则输出，违反规则的输出视为无效：
@@ -241,6 +241,20 @@ SYSTEM_PROMPT = """
     - arc: cx、cy、radius、start_angle、end_angle（角度，度）
     - polyline: points: [[x, y], ...]（毫米）
     说明：草图必须有 name；extrude/cut 可通过 seed 引用该草图，不再提供 plane/shape。
+    ---
+    【配置 configurations（可选）】
+    用户要求零件族或多配置时，在 responses 顶层增加 configurations（与 features 并列）：
+    {
+      "features": [ ... ],
+      "configurations": [
+        { "name": "L80", "overrides": { "Base.length": 80, "Hole1.diameter": 10 } }
+      ]
+    }
+    规则：
+    - 只覆盖 extrude 的 rectangle length/width、circle diameter，以及 cut/hole 的 circle diameter。
+    - 覆盖键为 "特征 name.参数"；被引用的特征必须有 name。
+    - 单位为毫米；配置名唯一；最多 20 个配置；overrides 不能为空。
+    - configurations 是顶层字段，绝对不能放进 features 数组。
     ---
 
 4.  输出结构规范：

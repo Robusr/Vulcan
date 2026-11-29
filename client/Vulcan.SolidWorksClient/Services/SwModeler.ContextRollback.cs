@@ -125,6 +125,7 @@ namespace Vulcan.SolidWorksClient.Services
             result.created_features = Math.Max(
                 0, result.feature_count - Math.Max(0, _runStartFeatureCount));
             result.edited_dimensions = _runEdits.Count;
+            result.configuration_count = _runConfigurationNames.Count;
 
             PartDoc part = doc as PartDoc;
             if (part != null)
@@ -392,11 +393,48 @@ namespace Vulcan.SolidWorksClient.Services
             int target = _rollbackStartFeatureCount;
             int before = GetTopLevelFeatureCount(doc);
             bool hasCreated = before > target;
-            if (!hasCreated && _rollbackEdits.Count == 0)
+            if (!hasCreated
+                && _rollbackEdits.Count == 0
+                && _rollbackConfigurationNames.Count == 0)
             {
                 _hasRollbackRun = false;
                 message = "当前文档没有可回滚的生成内容。";
                 return false;
+            }
+
+            int removedConfigs = 0;
+            if (_rollbackConfigurationNames.Count > 0)
+            {
+                if (!string.IsNullOrEmpty(_rollbackBaseConfigurationName))
+                {
+                    try
+                    {
+                        doc.ShowConfiguration2(_rollbackBaseConfigurationName);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+                foreach (string configurationName in _rollbackConfigurationNames)
+                {
+                    try
+                    {
+                        if (doc.DeleteConfiguration2(configurationName))
+                        {
+                            removedConfigs++;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Warning("删除配置失败：" + configurationName, ex);
+                    }
+                }
+                if (removedConfigs < _rollbackConfigurationNames.Count)
+                {
+                    _hasRollbackRun = false;
+                    message = "回滚未完全成功：部分配置未删除，请检查配置管理器。";
+                    return false;
+                }
             }
 
             int restored = RestoreRollbackEdits(doc);
@@ -434,6 +472,7 @@ namespace Vulcan.SolidWorksClient.Services
                 undone = before - after;
                 _hasRollbackRun = false;
                 _rollbackEdits.Clear();
+                _rollbackConfigurationNames.Clear();
                 try
                 {
                     doc.EditRebuild3();
@@ -442,7 +481,7 @@ namespace Vulcan.SolidWorksClient.Services
                 {
                     Logger.Warning("回滚后重建失败", ex);
                 }
-                message = $"已回滚本次生成：{undone} 个特征，{restored} 处尺寸。";
+                message = $"已回滚本次生成：{undone} 个特征，{restored} 处尺寸，{removedConfigs} 个配置。";
                 return true;
             }
 
@@ -578,7 +617,7 @@ namespace Vulcan.SolidWorksClient.Services
             }
 
             bool hasCreated = endCount > _runStartFeatureCount;
-            if (!hasCreated && _runEdits.Count == 0)
+            if (!hasCreated && _runEdits.Count == 0 && _runConfigurationNames.Count == 0)
             {
                 return;
             }
@@ -601,9 +640,11 @@ namespace Vulcan.SolidWorksClient.Services
             _rollbackFeatures = created;
             _rollbackEndFeatureNames = endNames;
             _rollbackEdits = new List<DimensionEdit>(_runEdits);
+            _rollbackConfigurationNames = new List<string>(_runConfigurationNames);
+            _rollbackBaseConfigurationName = _runBaseConfigurationName;
             _hasRollbackRun = true;
             Logger.Info(
-                $"已记录本次生成：{created.Count} 个新特征，{_runEdits.Count} 处尺寸修改，可回滚");
+                $"已记录本次生成：{created.Count} 个新特征，{_runEdits.Count} 处尺寸修改，{_runConfigurationNames.Count} 个配置，可回滚");
         }
 
         private bool IsSameDocument(ModelDoc2 doc)

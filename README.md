@@ -115,6 +115,7 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | Existing dimension editing | Read driving dimensions from the document context and apply `edit_dimension` changes without rebuilding the part; rollback restores the previous values. |
 | Reference geometry | Offset a datum plane along its normal and sketch on it for bosses and cuts. |
 | Freeform sketches and standard holes | Draw line, arc, circle, and polyline profiles and extrude/cut them by seed; ISO 273 clearance holes and metric tap-drill sizes via `thread`. |
+| Configurations and part families | Create dimension-driven SolidWorks configurations from one feature tree; override `Feature.parameter` values per configuration and roll them back with the run. |
 | Runtime verification and snapshots | After each run, capture body count, bounding box, volume, and a BMP snapshot; warnings flag missing bodies, empty bounds, and volume changes that contradict the feature types. |
 | Hole placement | Explicit `center_x` and `center_y`, `through_all`, and a four-corner heuristic that reads the original Chinese, English, or French prompt. |
 | Provider freedom | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama, or any compatible endpoint. |
@@ -285,12 +286,47 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `insert_component` | Inserts a part or sub-assembly. Assembly documents only. | `path` (`.sldprt` or `.sldasm`); optional `x`, `y`, `z`, `fixed` |
 | `edit_dimension` | Changes a driving dimension that already exists. | `dimension` (exact `full_name` from context), `value` (mm); optional `target` |
 
+### Configurations
+
+A part-family request can add a top-level `configurations` array next to `features`:
+
+```json
+{
+  "features": [
+    {
+      "feature_type": "extrude",
+      "name": "Base",
+      "params": {
+        "plane": "front",
+        "shape": "rectangle",
+        "length": 100,
+        "width": 60,
+        "depth": 20
+      }
+    }
+  ],
+  "configurations": [
+    { "name": "L80", "overrides": { "Base.length": 80 } },
+    { "name": "W40", "overrides": { "Base.width": 40 } }
+  ]
+}
+```
+
+- `name` is unique and at most 128 characters; the response supports up to 20 configurations.
+- `overrides` maps `"FeatureName.parameter"` to a millimetre value. The referenced feature must have a `name`.
+- Supported roles are `extrude` rectangle `length`/`width`, `extrude` circle `diameter`, and `cut`/`hole` circle `diameter`.
+- The client creates each configuration after the base tree, activates it, applies the overrides in that configuration only, rebuilds, and returns to the base configuration.
+- Rollback deletes configurations created by the run together with its features and dimension edits.
+
 ### Feature schema
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `feature_type` | string | yes | One of the types in the feature types table |
-| `name` | string | no | Human-readable label used in logs |
+| `name` | string | no | Human-readable label used in logs and configuration override keys |
+| `configurations` | array | no | Top-level sibling of `features`; dimension-driven configuration specs |
+| `configurations[].name` | string | yes | Unique configuration name, at most 128 characters |
+| `configurations[].overrides` | object | yes | `Feature.parameter` to millimetre value; non-empty |
 | `params.plane` | string | yes for sketch features | Requested datum plane; front, top, and right are supported |
 | `params.shape` | string | yes for sketch features | `circle`, `rectangle`, `polygon`, `ellipse`, or `slot` |
 | `params.depth` | number | yes for `blind` / `mid_plane`; optional for `through_all` / `through_next` | Depth in millimetres |
@@ -337,6 +373,7 @@ Additional feature parameters:
 - **`edit_dimension`:** changes a driving dimension that already exists. `dimension` must be the exact `full_name` from `context.features[].dimensions`; the client resolves it, rebuilds, and records the old value so rollback can restore it. Do not emit this type for a new feature.
 - **`sketch`:** draws a freeform profile from `segments` (`line`, `arc`, `circle`, or `polyline`). Give the sketch a `name`; an `extrude` or `cut` references it with `seed` and omits `plane`/`shape`. `closed` adds the closing segment.
 - **`thread` / `hole_style` / `fit`:** standard metric holes. Clearance holes follow ISO 273 (`fit` selects close, normal, or loose); `tapped` uses the common coarse tap-drill diameter. Cosmetic thread annotations are not created yet; only the correct hole geometry is cut.
+- **`configurations`:** dimension-driven part families. Each entry names a SolidWorks configuration and overrides profiles by `"FeatureName.parameter"`; only `extrude` rectangle `length`/`width`, `extrude` circle `diameter`, and `cut`/`hole` circle `diameter` are supported. Configurations are created after the base tree, and rollback removes them.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`:** operate on the current solid. `seed` may reference the `name` of an earlier feature in the same response; the client maps it to the generated SolidWorks feature name.
 - **`sweep`:** the sweep uses a circular profile of `diameter`. The path is drawn on `path_plane`, with `path_shape` set to `line` or `arc`; `path_length` is in millimetres.
 - **`loft`:** two profiles are sketches on `plane` and on an offset plane `height` millimetres away. `profile1` and `profile2` use the same shape fields as sketch features.
@@ -419,7 +456,7 @@ The fallback is pragmatic, not elegant. Keep SolidWorks focused while a model is
 
 ## Prompt engineering
 
-The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.4.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
+The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.5.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
 
 1. **Output discipline.** JSON only — no markdown, no prose, no code fences.
 2. **Coordinate rules.** Per-plane axis mappings, with a worked example for a 200 × 100 × 20 base and four holes.
@@ -640,7 +677,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, offset planes, dimension editing, freeform sketches, standard holes, runtime verification with snapshots, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
+An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, offset planes, dimension editing, freeform sketches, standard holes, dimension-driven configurations, runtime verification with snapshots, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -923,7 +960,7 @@ Vulcan/
 | SolidWorks | Built and tested against SolidWorks 2025 (`FeatureExtrusion3`, `FeatureCut4`, `FeatureRevolve`, `FeatureFillet3`, `InsertFeatureChamfer`). Older releases may need parameter updates or the UI fallback; they are not part of the tested matrix. |
 | Client platform | Windows only, x64, .NET Framework 4.8. |
 | Server platform | Python 3.10–3.11; local, Docker, or headless. |
-| Feature types | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `note`, and `insert_component` are implemented. |
+| Feature types | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `sketch`, `note`, `insert_component`, and `edit_dimension` are implemented; `configurations` adds dimension-driven part families. |
 | Planes | The modeler routes front, top, and right datum planes and resolves Chinese, English, and French plane names. |
 | Validation | The server checks the envelope and validates feature parameters; envelope deserialization and field defaults live in the C# client. |
 | Authentication | Optional bearer token (`VULCAN_API_TOKEN`) and per-IP rate limiting. TLS and user accounts still belong in a reverse proxy. |
@@ -972,7 +1009,8 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - Added runtime geometry verification and BMP snapshots: each run records body count, bounding box, volume, and warnings; the result window shows the snapshot and metrics, and run history keeps the result.
 - Added freeform sketches (`line`, `arc`, `circle`, `polyline`) that extrude/cut can reference with `seed`.
 - Added standard metric holes: ISO 273 clearance sizes (`close`/`normal`/`loose`) and common tap-drill diameters via `thread`/`hole_style`; cosmetic thread annotations are not created yet.
-- The prompt contract is now `PROMPT_VERSION = "3.4.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, and standard-hole guidance.
+- Added dimension-driven configurations: a top-level `configurations` array overrides named feature dimensions per SolidWorks configuration; rollback removes the configurations with the run.
+- The prompt contract is now `PROMPT_VERSION = "3.5.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, standard-hole, and configuration guidance.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
 - Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 
@@ -1034,6 +1072,7 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - [x] Offset datum planes for sketches, bosses, and cuts.
 - [x] Runtime geometry verification and snapshots.
 - [x] Freeform sketches and standard metric holes.
+- [x] Dimension-driven configurations and part families.
 
 All planned roadmap items are complete. New work is tracked in GitHub issues.
 

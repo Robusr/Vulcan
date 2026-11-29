@@ -115,6 +115,7 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 | Édition de cotes existantes | Lit les cotes pilotantes du contexte et applique `edit_dimension` sans reconstruire la pièce ; le retour arrière restaure les anciennes valeurs. |
 | Géométrie de référence | Crée un plan décalé dans la normale d’un plan de référence pour y extruder ou y couper. |
 | Esquisses libres et trous standard | Dessine des lignes, arcs, cercles et polylignes puis les extrude/coupe via `seed` ; `thread` fournit les trous de passage ISO 273 et les forets métriques. |
+| Configurations et familles | Crée des configurations SolidWorks pilotées par cotes depuis un seul arbre ; `Feature.parameter` est remplacé par configuration et supprimé au retour arrière. |
 | Vérification et instantanés | Après chaque exécution, enregistre le nombre de corps, la boîte englobante, le volume et un instantané BMP ; des avertissements signalent un corps absent, des limites vides ou un volume incohérent avec les fonctions. |
 | Placement des trous | `center_x` et `center_y` explicites, `through_all`, et une heuristique pour les quatre coins qui lit la demande d’origine en chinois, anglais ou français. |
 | Liberté de fournisseur | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama ou tout point d’accès compatible. |
@@ -285,12 +286,47 @@ Un seul des quatre trous est représenté. La réponse complète répète la fon
 | `insert_component` | Insère une pièce ou un sous-assemblage. Assemblage uniquement. | `path` (`.sldprt` ou `.sldasm`) ; `x`, `y`, `z`, `fixed` en option |
 | `edit_dimension` | Modifie une cote pilotante existante. | `dimension` (full_name exact du contexte), `value` (mm) ; `target` en option |
 
+### Configurations
+
+Une demande de famille de pièces peut ajouter un tableau `configurations` racine à côté de `features` :
+
+```json
+{
+  "features": [
+    {
+      "feature_type": "extrude",
+      "name": "Base",
+      "params": {
+        "plane": "front",
+        "shape": "rectangle",
+        "length": 100,
+        "width": 60,
+        "depth": 20
+      }
+    }
+  ],
+  "configurations": [
+    { "name": "L80", "overrides": { "Base.length": 80 } },
+    { "name": "W40", "overrides": { "Base.width": 40 } }
+  ]
+}
+```
+
+- `name` est unique et limité à 128 caractères ; 20 configurations au maximum.
+- `overrides` associe `"NomFonction.paramètre"` à une valeur en millimètres ; la fonction doit avoir un `name`.
+- Rôles pris en charge : `length`/`width` d’un rectangle `extrude`, `diameter` d’un cercle `extrude`, et `diameter` d’une coupe/trou circulaire.
+- Le client crée chaque configuration après l’arbre de base, l’active, applique les remplacements dans cette configuration uniquement, reconstruit, puis revient à la configuration de base.
+- Le retour arrière supprime les configurations créées avec les fonctions et les cotes modifiées.
+
 ### Schéma des fonctions
 
 | Champ | Type | Requis | Remarques |
 |---|---|---|---|
 | `feature_type` | chaîne | oui | L’un des types du tableau des types de fonctions |
-| `name` | chaîne | non | Libellé lisible utilisé dans les journaux |
+| `name` | chaîne | non | Libellé lisible et clé des remplacements de configuration |
+| `configurations` | tableau | non | Champ racine à côté de `features` ; configurations pilotées par cotes |
+| `configurations[].name` | chaîne | oui | Nom unique, 128 caractères maximum |
+| `configurations[].overrides` | objet | oui | `Feature.parameter` vers une valeur en millimètres ; non vide |
 | `params.plane` | chaîne | oui pour les fonctions d’esquisse | Plan demandé ; les plans de face, dessus et droite sont pris en charge |
 | `params.shape` | chaîne | oui pour les fonctions d’esquisse | `circle`, `rectangle`, `polygon`, `ellipse` ou `slot` |
 | `params.depth` | nombre | oui pour `blind` / `mid_plane` ; facultative pour `through_all` / `through_next` | Profondeur en millimètres |
@@ -337,6 +373,7 @@ Paramètres de fonctions supplémentaires :
 - **`edit_dimension` :** modifie une cote pilotante existante. `dimension` doit être le `full_name` exact de `context.features[].dimensions` ; le client la résout, reconstruit et mémorise l'ancienne valeur pour le retour arrière. Ne pas l'utiliser pour une nouvelle fonction.
 - **`sketch` :** dessine un contour libre avec `segments` (`line`, `arc`, `circle` ou `polyline`). Donnez un `name` à l'esquisse ; `extrude`/`cut` la référencent avec `seed` et omettent `plane`/`shape`. `closed` ajoute le segment de fermeture.
 - **`thread` / `hole_style` / `fit` :** trous métriques standard. Les trous de passage suivent ISO 273 (`fit` : close, normal, loose) ; `tapped` utilise le foret de taraudage courant. Les filets cosmétiques ne sont pas encore créés ; seule la géométrie du trou est coupée.
+- **`configurations` :** familles pilotées par cotes. Chaque entrée nomme une configuration SolidWorks et remplace des profils via `"NomFonction.paramètre"` ; seuls `length`/`width` d’un rectangle `extrude`, `diameter` d’un cercle `extrude` et `diameter` d’une coupe/trou circulaire sont pris en charge. Les configurations sont créées après l’arbre de base et supprimées au retour arrière.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft` :** agissent sur le solide courant. `seed` peut référencer le `name` d’une fonction précédente de la même réponse ; le client le mappe au nom réel créé dans SolidWorks.
 - **`sweep` :** le balayage utilise un profil circulaire de `diameter`. Le chemin est dessiné sur `path_plane`, avec `path_shape` égal à `line` ou `arc` ; `path_length` est en millimètres.
 - **`loft` :** les deux profils sont des esquisses sur `plane` et sur un plan décalé de `height` millimètres. `profile1` et `profile2` utilisent les mêmes champs de forme que les fonctions d’esquisse.
@@ -419,7 +456,7 @@ Le repli est pragmatique, pas élégant. Gardez SolidWorks au premier plan penda
 
 ## Ingénierie du prompt
 
-Les prompts se trouvent dans [`server/prompts/`](server/prompts/) et sont versionnés par `PROMPT_VERSION = "3.4.0"`. Les prompts chinois, anglais et français sont natifs, pas traduits à l’exécution ; le serveur choisit selon le champ `language` optionnel (`zh`, `en` ou `fr`) ou détecte la langue du texte. Chaque prompt encode cinq éléments :
+Les prompts se trouvent dans [`server/prompts/`](server/prompts/) et sont versionnés par `PROMPT_VERSION = "3.5.0"`. Les prompts chinois, anglais et français sont natifs, pas traduits à l’exécution ; le serveur choisit selon le champ `language` optionnel (`zh`, `en` ou `fr`) ou détecte la langue du texte. Chaque prompt encode cinq éléments :
 
 1. **Discipline de sortie.** JSON uniquement — pas de Markdown, pas de prose, pas de balises de code.
 2. **Règles de coordonnées.** Correspondances axe-plan, avec un exemple travaillé pour une base de 200 × 100 × 20 et quatre trous.
@@ -640,7 +677,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur, y compris la capture du contexte du document, la géométrie en plan médian et double, les filtres d’arêtes sélectifs, les plans décalés, l’édition de cotes, les esquisses libres, les trous standard, la vérification avec instantanés et le retour arrière en une étape. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
+Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur, y compris la capture du contexte du document, la géométrie en plan médian et double, les filtres d’arêtes sélectifs, les plans décalés, l’édition de cotes, les esquisses libres, les trous standard, les configurations pilotées par cotes, la vérification avec instantanés et le retour arrière en une étape. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -923,7 +960,7 @@ Vulcan/
 | SolidWorks | Construit et testé avec SolidWorks 2025 (`FeatureExtrusion3`, `FeatureCut4`, `FeatureRevolve`, `FeatureFillet3`, `InsertFeatureChamfer`). Les versions antérieures peuvent nécessiter des ajustements de paramètres ou le repli interface ; elles ne font pas partie de la matrice testée. |
 | Plateforme client | Windows uniquement, x64, .NET Framework 4.8. |
 | Plateforme serveur | Python 3.10–3.11 ; local, Docker ou sans interface. |
-| Types de fonctions | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `note` et `insert_component` sont implémentés. |
+| Types de fonctions | `extrude`, `cut`, `revolve`, `fillet`, `chamfer`, `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, `rib`, `counterbore`, `countersink`, `hole_array`, `sketch`, `note`, `insert_component` et `edit_dimension` sont implémentés ; `configurations` fournit les familles pilotées par cotes. |
 | Plans | Le modeleur route les plans de face, de dessus et de droite et résout les noms chinois, anglais et français. |
 | Validation | Le serveur contrôle l’enveloppe et valide les paramètres des fonctions ; la désérialisation et les valeurs par défaut sont dans le client C#. |
 | Authentification | Jeton Bearer optionnel (`VULCAN_API_TOKEN`) et limitation par IP. TLS et comptes utilisateurs restent du ressort d’un proxy inverse. |
@@ -972,7 +1009,8 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - Ajout de la vérification géométrique à l’exécution et d’instantanés BMP : chaque exécution enregistre le nombre de corps, la boîte englobante, le volume et des avertissements ; la fenêtre de résultat affiche l’instantané et les mesures, et l’historique conserve le résultat.
 - Ajout des esquisses libres (`line`, `arc`, `circle`, `polyline`) référencées par `seed` pour les extrusions/coupes.
 - Ajout des trous métriques standard : ISO 273 (`close`/`normal`/`loose`) et forets de taraudage via `thread`/`hole_style` ; les filets cosmétiques ne sont pas encore créés.
-- Le contrat du prompt passe à `PROMPT_VERSION = "3.4.0"` avec des ajouts natifs pour la révision, le contexte, les conditions de fin, les filtres d’arêtes, l’édition de cotes, les esquisses et les trous standard.
+- Ajout des configurations pilotées par cotes : un tableau racine `configurations` remplace `Feature.parameter` par configuration SolidWorks ; le retour arrière les supprime.
+- Le contrat du prompt passe à `PROMPT_VERSION = "3.5.0"` avec des ajouts natifs pour la révision, le contexte, les conditions de fin, les filtres d’arêtes, l’édition de cotes, les esquisses, les trous standard et les configurations.
 - Le volet et le panneau modal peuvent annuler une requête en cours ; la génération et la révision indiquent si le serveur a réparé sa sortie.
 - Client refactorisé autour d’un `ModelingWorkflow` partagé et modeleur de 3 300 lignes découpé en classes partielles ciblées ; côté serveur, l’analyse des requêtes et la génération sont sorties de `app.py`.
 
@@ -1034,6 +1072,7 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - [x] Plans de référence décalés pour esquisses, extrusions et coupes.
 - [x] Vérification géométrique à l’exécution et instantanés.
 - [x] Esquisses libres et trous métriques standard.
+- [x] Configurations pilotées par cotes et familles de pièces.
 
 Tous les éléments prévus de la feuille de route sont terminés. Les nouveaux travaux sont suivis dans les issues GitHub.
 

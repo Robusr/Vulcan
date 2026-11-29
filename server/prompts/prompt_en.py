@@ -254,6 +254,21 @@ breaks the rules is invalid.
     Give the sketch a name; extrude/cut can reference it with seed and omit
     plane/shape.
     ---
+    Configurations (optional)
+    When the user asks for a part family or multiple configurations, add a
+    top-level "configurations" array next to "features":
+    {
+      "features": [ ... ],
+      "configurations": [
+        { "name": "L80", "overrides": { "Base.length": 80, "Hole1.diameter": 10 } }
+      ]
+    }
+    - Override only extrude rectangle length/width, circle diameter, or
+      cut/hole circle diameter.
+    - Keys are "feature name.parameter"; the referenced feature needs a name.
+    - Values are millimetres; names are unique; at most 20 configurations.
+    - configurations is a sibling of features, never a feature item.
+    ---
 
 4. Response structure
     - For a single-feature request, return one feature object.

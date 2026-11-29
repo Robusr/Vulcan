@@ -43,6 +43,14 @@ namespace Vulcan.SolidWorksClient.Services
         private int _runStartBodyCount = 0;
         private double _runStartVolumeMm3 = 0;
         private double[] _runStartBboxMm = null;
+        private readonly Dictionary<string, string> _dimensionRoles =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private string _currentFeatureName;
+        private string _currentFeatureType;
+        private readonly List<string> _runConfigurationNames = new List<string>();
+        private List<string> _rollbackConfigurationNames = new List<string>();
+        private string _runBaseConfigurationName;
+        private string _rollbackBaseConfigurationName;
 
         // 支持的草图形状映射
         private readonly HashSet<string> _supportedShapes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -69,6 +77,11 @@ namespace Vulcan.SolidWorksClient.Services
             _currentFeatureIndex = 0;
             _cutFeatureIndex = 0;
             _lastCreatedFeatureName = null;
+            _currentFeatureName = null;
+            _currentFeatureType = null;
+            _dimensionRoles.Clear();
+            _runConfigurationNames.Clear();
+            _runBaseConfigurationName = null;
             _runStartFeatureCount = -1;
             _runEdits.Clear();
             // Keep any previous rollback record: a new run that is cancelled
@@ -141,6 +154,8 @@ namespace Vulcan.SolidWorksClient.Services
             if (!string.IsNullOrEmpty(featureName)) Logger.Info($"开始执行特征：{featureName}");
 
             string normalizedType = featureType.ToLower().Trim();
+            _currentFeatureName = featureName;
+            _currentFeatureType = normalizedType;
             _lastCreatedFeatureName = null;
 
             if (normalizedType == "note")

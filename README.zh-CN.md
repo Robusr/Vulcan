@@ -115,6 +115,7 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | 现有尺寸编辑 | 从文档上下文读取驱动尺寸，用 `edit_dimension` 修改并重建，无需重建整个零件；回滚会恢复旧值。 |
 | 参考几何 | 沿基准面法向创建偏移面，并在其上拉伸或切除。 |
 | 自由草图与标准孔 | 绘制线段/圆弧/圆/折线轮廓并用 `seed` 拉伸或切除；通过 `thread` 支持 ISO 273 间隙孔与常用米制底孔。 |
+| 配置与零件族 | 从一棵特征树生成尺寸驱动的 SolidWorks 配置，按 `Feature.parameter` 覆盖尺寸，并随运行一起回滚。 |
 | 运行验证与快照 | 每次运行后记录实体数、包围盒、体积和 BMP 快照；缺少实体、包围盒为空或体积变化与特征类型矛盾时会给出提示。 |
 | 孔位控制 | 显式 `center_x`、`center_y`、`through_all`，以及会读取原始中文、英文或法文提示词的四角孔启发式。 |
 | 提供商自由 | OpenAI、Anthropic、DeepSeek、通义千问、七牛云、vLLM、Ollama 或任意兼容端点。 |
@@ -285,12 +286,47 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `insert_component` | 插入零件或子装配，仅装配体。 | `path`（`.sldprt` 或 `.sldasm`）；可选 `x`、`y`、`z`、`fixed` |
 | `edit_dimension` | 修改已存在的驱动尺寸。 | `dimension`（上下文中的精确 `full_name`）、`value`（毫米）；可选 `target` |
 
+### 配置（configurations）
+
+零件族请求可以在 `features` 旁增加顶层 `configurations` 数组：
+
+```json
+{
+  "features": [
+    {
+      "feature_type": "extrude",
+      "name": "Base",
+      "params": {
+        "plane": "前视基准面",
+        "shape": "rectangle",
+        "length": 100,
+        "width": 60,
+        "depth": 20
+      }
+    }
+  ],
+  "configurations": [
+    { "name": "L80", "overrides": { "Base.length": 80 } },
+    { "name": "W40", "overrides": { "Base.width": 40 } }
+  ]
+}
+```
+
+- `name` 唯一，最多 128 个字符；一次最多 20 个配置。
+- `overrides` 将 `"特征名.参数"` 映射到毫米值；被引用特征必须有 `name`。
+- 支持的角色：`extrude` 矩形 `length`/`width`、`extrude` 圆 `diameter`、`cut`/`hole` 圆 `diameter`。
+- 客户端在基础特征树建好后逐个创建配置、激活、只在该配置内改尺寸、重建，最后切回基础配置。
+- 回滚会删除本次创建的配置，以及特征和尺寸修改。
+
 ### 特征模式
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `feature_type` | string | 是 | 特征类型表中的任一类型 |
-| `name` | string | 否 | 用于日志的可读名称 |
+| `name` | string | 否 | 用于日志和配置覆盖键的可读名称 |
+| `configurations` | array | 否 | `features` 的顶层同级字段；尺寸驱动配置 |
+| `configurations[].name` | string | 是 | 唯一配置名，最多 128 个字符 |
+| `configurations[].overrides` | object | 是 | `Feature.parameter` 到毫米值，不能为空 |
 | `params.plane` | string | 草图特征必填 | 请求的基准面；支持前视、上视、右视 |
 | `params.shape` | string | 草图特征必填 | `circle`、`rectangle`、`polygon`、`ellipse` 或 `slot` |
 | `params.depth` | number | `blind` / `mid_plane` 必填；`through_all` / `through_next` 可省略 | 深度，毫米 |
@@ -337,6 +373,7 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 - **`edit_dimension`：** 修改已存在的驱动尺寸。`dimension` 必须是 `context.features[].dimensions` 中的精确 `full_name`；客户端负责解析、重建并记录旧值，以便回滚恢复。不要用它表示新特征。
 - **`sketch`：** 用 `segments`（`line`、`arc`、`circle` 或 `polyline`）绘制自由轮廓。给草图设置 `name`；`extrude`/`cut` 用 `seed` 引用它并省略 `plane`/`shape`。`closed` 会自动补上闭合线段。
 - **`thread` / `hole_style` / `fit`：** 标准米制孔。间隙孔按 ISO 273（`fit` 选择 close/normal/loose）；`tapped` 使用常用粗牙底孔直径。暂不生成装饰螺纹，只切出正确的孔几何。
+- **`configurations`：** 尺寸驱动零件族。每项命名一个 SolidWorks 配置，并按 `"特征名.参数"` 覆盖轮廓尺寸；仅支持 `extrude` 矩形 `length`/`width`、`extrude` 圆 `diameter`、`cut`/`hole` 圆 `diameter`。配置在基础树之后创建，回滚会删除。
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`：** 作用于当前实体。`seed` 可引用同一响应中前面特征的 `name`，客户端会映射到 SolidWorks 实际生成的特征名。
 - **`sweep`：** 使用 `diameter` 指定的圆形轮廓，路径画在 `path_plane` 上；`path_shape` 为 `line` 或 `arc`，`path_length` 单位为毫米。
 - **`loft`：** 两个截面分别位于 `plane` 与相距 `height` 毫米的偏移面上；`profile1`、`profile2` 使用与草图特征相同的形状字段。
@@ -419,7 +456,7 @@ SolidWorks 互操作接口对版本很敏感。建模器直接调用原生特征
 
 ## 提示词工程
 
-提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.4.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
+提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.5.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
 
 1. **输出纪律。** 只输出 JSON——没有 Markdown、没有解释、没有代码围栏。
 2. **坐标规则。** 逐基准面的轴映射，并给出 200 × 100 × 20 基体与四个孔的完整示例。
@@ -640,7 +677,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选、偏移基准面、尺寸编辑、自由草图、标准孔、运行时验证与快照、一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
+可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选、偏移基准面、尺寸编辑、自由草图、标准孔、尺寸驱动配置、运行时验证与快照、一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -923,7 +960,7 @@ Vulcan/
 | SolidWorks | 已在 SolidWorks 2025 上构建并测试（`FeatureExtrusion3`、`FeatureCut4`、`FeatureRevolve`、`FeatureFillet3`、`InsertFeatureChamfer`）。旧版本可能需要调整参数或使用 UI 兜底，不在已测试矩阵内。 |
 | 客户端平台 | 仅 Windows，x64，.NET Framework 4.8。 |
 | 服务端平台 | Python 3.10–3.11；本地、Docker 或无头运行。 |
-| 特征类型 | 已实现 `extrude`、`cut`、`revolve`、`fillet`、`chamfer`、`linear_pattern`、`circular_pattern`、`mirror`、`shell`、`draft`、`sweep`、`loft`、`rib`、`counterbore`、`countersink`、`hole_array`、`note`、`insert_component`。 |
+| 特征类型 | 已实现 `extrude`、`cut`、`revolve`、`fillet`、`chamfer`、`linear_pattern`、`circular_pattern`、`mirror`、`shell`、`draft`、`sweep`、`loft`、`rib`、`counterbore`、`countersink`、`hole_array`、`sketch`、`note`、`insert_component`、`edit_dimension`；`configurations` 提供尺寸驱动零件族。 |
 | 基准面 | 建模器支持前视、上视、右视基准面，并能解析中文、英文、法文名称。 |
 | 校验 | 服务端检查响应信封并校验特征参数；信封反序列化和字段默认值位于 C# 客户端。 |
 | 鉴权 | 支持可选的 Bearer Token（`VULCAN_API_TOKEN`）和每 IP 限流。TLS 与用户账户仍应由反向代理负责。 |
@@ -972,7 +1009,8 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 新增运行时几何验证与 BMP 快照：每次运行记录实体数、包围盒、体积和提示；结果窗口展示快照与指标，运行历史保留结果。
 - 新增自由草图（`line`、`arc`、`circle`、`polyline`），拉伸/切除可通过 `seed` 引用。
 - 新增标准米制孔：ISO 273 间隙孔（`close`/`normal`/`loose`）与常用底孔直径，通过 `thread`/`hole_style` 选择；暂不生成装饰螺纹。
-- 提示词契约升级为 `PROMPT_VERSION = "3.4.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图和标准孔提示。
+- 新增尺寸驱动配置：顶层 `configurations` 按 `Feature.parameter` 覆盖命名特征尺寸；回滚会随运行删除这些配置。
+- 提示词契约升级为 `PROMPT_VERSION = "3.5.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图、标准孔和配置提示。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
 - 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 
@@ -1034,6 +1072,7 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - [x] 偏移基准面用于草图、拉伸和切除。
 - [x] 运行时几何验证与快照。
 - [x] 自由草图与标准米制孔。
+- [x] 尺寸驱动配置与零件族。
 
 路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
 

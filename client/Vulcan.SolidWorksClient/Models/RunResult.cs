@@ -17,6 +17,7 @@ namespace Vulcan.SolidWorksClient.Models
         public int feature_count;
         public int created_features;
         public int edited_dimensions;
+        public int configuration_count;
         public double[] bbox_mm;
         public double[] bbox_before_mm;
         public double volume_mm3;
@@ -38,6 +39,10 @@ namespace Vulcan.SolidWorksClient.Models
                 if (created_features > 0)
                 {
                     parts.Add("新增 " + created_features + " 个特征");
+                }
+                if (configuration_count > 0)
+                {
+                    parts.Add(configuration_count + " 个配置");
                 }
                 if (has_solid_body)
                 {

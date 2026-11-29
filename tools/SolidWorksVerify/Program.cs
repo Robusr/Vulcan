@@ -85,6 +85,7 @@ namespace SwVerify
                 failures += RunStandardHole(
                     template, "standard-hole-tapped",
                     StandardHole("M8", "tapped", "normal"), 6.8);
+                failures += RunConfigurations(template);
                 failures += RunScenario(template, "slot-cut", SlotCut(), "拉伸板后切一个直槽口");
                 failures += RunScenario(template, "polygon", Polygon(), "六边形拉伸");
                 failures += RunScenario(template, "revolve", Revolve(), "旋转矩形轮廓");
@@ -1063,6 +1064,185 @@ namespace SwVerify
                     }
                 }
             };
+        }
+
+        private static ModelData ConfigurationsModel()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem
+                    {
+                        feature_type = "extrude",
+                        name = "Base",
+                        @params = P(
+                            "plane", "前视基准面",
+                            "shape", "rectangle",
+                            "length", 100.0,
+                            "width", 60.0,
+                            "depth", 20.0)
+                    },
+                    new FeatureItem
+                    {
+                        feature_type = "cut",
+                        name = "Hole",
+                        @params = P(
+                            "plane", "前视基准面",
+                            "shape", "circle",
+                            "diameter", 8.0,
+                            "through_all", true,
+                            "center_x", 0.0,
+                            "center_y", 0.0)
+                    }
+                },
+                configurations = new List<ConfigurationSpec>
+                {
+                    new ConfigurationSpec
+                    {
+                        name = "L80",
+                        overrides = new Dictionary<string, double>
+                        {
+                            { "Base.length", 80.0 }
+                        }
+                    },
+                    new ConfigurationSpec
+                    {
+                        name = "W40",
+                        overrides = new Dictionary<string, double>
+                        {
+                            { "Base.width", 40.0 }
+                        }
+                    },
+                    new ConfigurationSpec
+                    {
+                        name = "H12",
+                        overrides = new Dictionary<string, double>
+                        {
+                            { "Hole.diameter", 12.0 }
+                        }
+                    }
+                }
+            };
+        }
+
+        private static double BodyExtentY(ModelDoc2 doc)
+        {
+            PartDoc part = doc as PartDoc;
+            if (part == null) return 0;
+            object[] bodies = part.GetBodies2((int)swBodyType_e.swSolidBody, false) as object[];
+            if (bodies == null || bodies.Length == 0) return 0;
+            Body2 body = bodies[0] as Body2;
+            double[] box = body.GetBodyBox() as double[];
+            if (box == null || box.Length < 6) return 0;
+            return box[4] - box[1];
+        }
+
+        private static int RunConfigurations(string template)
+        {
+            Console.WriteLine("=== SCENARIO configurations ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    Console.WriteLine("FAIL configurations: NewDocument returned null");
+                    return 1;
+                }
+
+                string[] namesBefore = doc.GetConfigurationNames() as string[];
+                string baseConfig = namesBefore == null || namesBefore.Length == 0
+                    ? null
+                    : namesBefore[0];
+
+                var modeler = new SwModeler(_swApp);
+                modeler.ExecuteModeling(ConfigurationsModel(), "configurations smoke");
+
+                string[] created = doc.GetConfigurationNames() as string[];
+                if (created == null
+                    || !created.Contains("L80")
+                    || !created.Contains("W40")
+                    || !created.Contains("H12"))
+                {
+                    Console.WriteLine(
+                        "FAIL configurations: names=" + string.Join(",", created ?? new string[0]));
+                    return 1;
+                }
+
+                doc.ShowConfiguration2("L80");
+                double length80 = BodyExtentX(doc) * 1000.0;
+                doc.ShowConfiguration2("W40");
+                double width40 = BodyExtentY(doc) * 1000.0;
+                doc.ShowConfiguration2("H12");
+                double hole12 = LastSketchDimensionMm(doc) ?? 0;
+                if (!string.IsNullOrEmpty(baseConfig))
+                {
+                    doc.ShowConfiguration2(baseConfig);
+                }
+                double baseLength = BodyExtentX(doc) * 1000.0;
+                double baseWidth = BodyExtentY(doc) * 1000.0;
+                double baseHole = LastSketchDimensionMm(doc) ?? 0;
+                Console.WriteLine(
+                    "  L80 length=" + length80.ToString("0.###")
+                    + "mm, W40 width=" + width40.ToString("0.###")
+                    + "mm, H12 hole=" + hole12.ToString("0.###")
+                    + "mm, base=" + baseLength.ToString("0.###")
+                    + "x" + baseWidth.ToString("0.###")
+                    + " hole=" + baseHole.ToString("0.###") + "mm");
+                if (Math.Abs(length80 - 80.0) > 0.6
+                    || Math.Abs(width40 - 40.0) > 0.6
+                    || Math.Abs(hole12 - 12.0) > 0.01
+                    || Math.Abs(baseLength - 100.0) > 0.6
+                    || Math.Abs(baseWidth - 60.0) > 0.6
+                    || Math.Abs(baseHole - 8.0) > 0.01)
+                {
+                    Console.WriteLine("FAIL configurations: dimension check failed");
+                    return 1;
+                }
+
+                int undone;
+                string message;
+                if (!modeler.TryRollbackLastRun(out undone, out message))
+                {
+                    Console.WriteLine("FAIL configurations: rollback failed: " + message);
+                    return 1;
+                }
+                string[] afterRollback = doc.GetConfigurationNames() as string[];
+                if (afterRollback != null
+                    && (afterRollback.Contains("L80")
+                        || afterRollback.Contains("W40")
+                        || afterRollback.Contains("H12")))
+                {
+                    Console.WriteLine(
+                        "FAIL configurations: rollback left configs "
+                        + string.Join(",", afterRollback));
+                    return 1;
+                }
+
+                Console.WriteLine("  rollback: " + message);
+                Console.WriteLine("PASS configurations");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL configurations: " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
         }
 
         private static ModelData StandardHole(string thread, string style, string fit)

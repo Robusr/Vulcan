@@ -93,6 +93,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Core\SwAddIn.cs" />
+    <Compile Include="Models\ConfigurationSpec.cs" />
     <Compile Include="Models\DocumentContext.cs" />
     <Compile Include="Models\ModelData.cs" />
     <Compile Include="Models\RunResult.cs" />
@@ -109,6 +110,7 @@
     <Compile Include="Services\SettingsStore.cs" />
     <Compile Include="Services\StandardHoles.cs" />
     <Compile Include="Services\SwModeler.cs" />
+    <Compile Include="Services\SwModeler.Configurations.cs" />
     <Compile Include="Services\SwModeler.ContextRollback.cs" />
     <Compile Include="Services\SwModeler.Features.cs" />
     <Compile Include="Services\SwModeler.RelationalFeatures.cs" />

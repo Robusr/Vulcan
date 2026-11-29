@@ -260,7 +260,21 @@ est invalide.
     Donnez un nom à l'esquisse ; extrude/cut peuvent la référencer via seed et
     omettre plane/shape.
     ---
-    Insère une pièce ou un sous-assemblage existant dans l’assemblage courant.
+    Configurations (facultatif)
+    Lorsque l’utilisateur demande une famille de pièces ou plusieurs
+    configurations, ajoutez un tableau "configurations" au niveau racine, à
+    côté de "features" :
+    {
+      "features": [ ... ],
+      "configurations": [
+        { "name": "L80", "overrides": { "Base.length": 80, "Hole1.diameter": 10 } }
+      ]
+    }
+    - Ne remplacez que length/width d’un rectangle extrude, diameter d’un cercle
+      ou diameter d’une coupe/trou circulaire.
+    - Les clés sont "nom de fonction.paramètre" ; la fonction doit avoir un nom.
+    - Valeurs en millimètres ; noms uniques ; au plus 20 configurations.
+    - configurations est un frère de features, jamais une fonction.
     ---
 
 4. Structure de la réponse

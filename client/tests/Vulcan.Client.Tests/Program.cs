@@ -221,6 +221,54 @@ namespace Vulcan.Client.Tests
                 ExpectErrors(Feature("edit_dimension", P("value", 12.0)), 1));
             Run("edit_dimension value must be positive", () =>
                 ExpectErrors(Feature("edit_dimension", P("dimension", "D1@Sketch1@Part.Part", "value", -1.0)), 1));
+            Run("valid configurations", () =>
+            {
+                var model = Plate();
+                model.configurations = new List<ConfigurationSpec>
+                {
+                    new ConfigurationSpec
+                    {
+                        name = "L80",
+                        overrides = new Dictionary<string, double> { { "Base.length", 80.0 } }
+                    }
+                };
+                ExpectErrors(model, 0);
+            });
+            Run("configuration names must be unique", () =>
+            {
+                var model = Plate();
+                model.configurations = new List<ConfigurationSpec>
+                {
+                    new ConfigurationSpec { name = "L80", overrides = new Dictionary<string, double> { { "Base.length", 80.0 } } },
+                    new ConfigurationSpec { name = "L80", overrides = new Dictionary<string, double> { { "Base.width", 40.0 } } }
+                };
+                ExpectErrors(model, 1);
+            });
+            Run("configuration override key needs a feature and parameter", () =>
+            {
+                var model = Plate();
+                model.configurations = new List<ConfigurationSpec>
+                {
+                    new ConfigurationSpec { name = "L80", overrides = new Dictionary<string, double> { { "Base", 80.0 } } }
+                };
+                ExpectErrors(model, 1);
+            });
+            Run("engine applies configurations", () =>
+            {
+                var backend = new FakeBackend();
+                var tree = Plate();
+                tree.configurations = new List<ConfigurationSpec>
+                {
+                    new ConfigurationSpec
+                    {
+                        name = "L80",
+                        overrides = new Dictionary<string, double> { { "Base.length", 80.0 } }
+                    }
+                };
+                new ModelingEngine(backend).Execute(tree, "prompt");
+                Expect(backend.AppliedConfigurations.Count == 1, "configurations applied");
+                Expect(backend.AppliedConfigurations[0][0].name == "L80", "config name");
+            });
             Run("valid note", () =>
                 ExpectErrors(Feature("note", P("text", "Vulcan", "x", 20.0, "y", 20.0, "height", 5.0)), 0));
             Run("note text length limit", () =>
@@ -491,6 +539,14 @@ namespace Vulcan.Client.Tests
                     throw new InvalidOperationException("boom");
                 }
                 return "Feat" + Calls.Count;
+            }
+
+            public readonly List<List<ConfigurationSpec>> AppliedConfigurations =
+                new List<List<ConfigurationSpec>>();
+
+            public void ApplyConfigurations(List<ConfigurationSpec> configurations)
+            {
+                AppliedConfigurations.Add(configurations);
             }
 
             public void EndRun(bool success)

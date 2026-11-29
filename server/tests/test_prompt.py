@@ -9,7 +9,7 @@ from prompts import (
 
 
 def test_prompt_version_is_current():
-    assert PROMPT_VERSION == "3.4.0"
+    assert PROMPT_VERSION == "3.5.0"
 
 
 def test_revision_prompt_references_the_tree_marker():
@@ -89,3 +89,9 @@ def test_prompt_documents_freeform_sketch():
     for language, prompt in SYSTEM_PROMPTS.items():
         assert "sketch -" in prompt, language
         assert "segments" in prompt, language
+
+
+def test_prompt_documents_configurations():
+    for language, prompt in SYSTEM_PROMPTS.items():
+        assert "configurations" in prompt, language
+        assert "overrides" in prompt, language
