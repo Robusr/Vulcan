@@ -69,7 +69,8 @@ namespace Vulcan.SolidWorksClient.Services
 
                     try
                     {
-                        double[] box = part.GetPartBox(false) as double[];
+                        // True returns system units (meters); false returns document units.
+                        double[] box = part.GetPartBox(true) as double[];
                         if (box != null && box.Length >= 6)
                         {
                             context.bbox_mm = new double[6];

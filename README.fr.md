@@ -111,6 +111,7 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 | Contrat structuré | Une enveloppe JSON couvrant extrusion, coupe, révolution, congé, chanfrein, répétitions, symétrie, coque, dépouille, balayage, lissage, nervure, perçages, annotations et insertions d’assemblage ; des millimètres en entrée, des mètres à la frontière COM. |
 | Bibliothèque de formes | Profils cercle, rectangle, polygone, ellipse et rainure. |
 | Bibliothèque de fonctions | Extrusion, coupe, révolution, congé, chanfrein, répétitions linéaires et circulaires, symétrie, coque, dépouille, balayage, lissage, nervure, lamages, fraisures, réseaux de trous, annotations de mise en plan et insertions d’assemblage. |
+| Conditions de fin et filtres d’arêtes | Blind, plan médian, traversant et jusqu’à la face suivante ; profondeurs doubles ; congés et chanfreins sur toutes les arêtes, un axe ou les arêtes circulaires. |
 | Placement des trous | `center_x` et `center_y` explicites, `through_all`, et une heuristique pour les quatre coins qui lit la demande d’origine en chinois, anglais ou français. |
 | Liberté de fournisseur | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama ou tout point d’accès compatible. |
 | Serveur portable | Fonctionne en local, dans Docker ou derrière un tunnel ; seul le client exige Windows. |
@@ -259,11 +260,11 @@ Un seul des quatre trous est représenté. La réponse complète répète la fon
 
 | Type | Rôle | Paramètres clés |
 |---|---|---|
-| `extrude` | Crée la base ou ajoute de la matière. | `plane`, `shape`, `depth` |
-| `cut` / `hole` | Retire de la matière du solide courant. | `plane`, `shape`, `depth`, sauf si `through_all` |
+| `extrude` | Crée la base ou ajoute de la matière. | `plane`, `shape`, `depth` ; en option `end_condition` (`blind` ou `mid_plane`), `depth2` |
+| `cut` / `hole` | Retire de la matière du solide courant. | `plane`, `shape`, `depth`, sauf pour `through_all` / `through_next` ; en option `end_condition`, `depth2` |
 | `revolve` | Fait tourner un profil décalé autour d’un axe. | `plane`, `shape`, dimensions du profil, et `center_x` ou `center_y` décalé de l’axe |
-| `fillet` | Arrondit toutes les arêtes du solide courant. | `radius` |
-| `chamfer` | Applique un chanfrein à distance égale à toutes les arêtes. | `distance` |
+| `fillet` | Arrondit les arêtes sélectionnées du solide courant. | `radius` ; en option `edges` |
+| `chamfer` | Applique un chanfrein à distance égale aux arêtes sélectionnées. | `distance` ; en option `edges` |
 | `linear_pattern` | Répète le solide courant dans une direction. | `direction`, `count`, `spacing` ; en option `count2`, `spacing2`, `seed`, `flip` |
 | `circular_pattern` | Répète le solide courant autour d’un axe. | `axis`, `count`, `angle` ; en option `equal_spacing`, `seed`, `flip` |
 | `mirror` | Met le solide courant en miroir par rapport à un plan. | `plane` ; en option `seed`, `merge` |
@@ -286,12 +287,15 @@ Un seul des quatre trous est représenté. La réponse complète répète la fon
 | `name` | chaîne | non | Libellé lisible utilisé dans les journaux |
 | `params.plane` | chaîne | oui pour les fonctions d’esquisse | Plan demandé ; les plans de face, dessus et droite sont pris en charge |
 | `params.shape` | chaîne | oui pour les fonctions d’esquisse | `circle`, `rectangle`, `polygon`, `ellipse` ou `slot` |
-| `params.depth` | nombre | oui pour l’extrusion ; les coupes l’exigent sauf si `through_all` | Profondeur en millimètres ; ignorée si `through_all` est vrai |
-| `params.through_all` | booléen | non | Coupes uniquement ; `false` par défaut ; coupe dans les deux sens si vrai |
+| `params.depth` | nombre | oui pour `blind` / `mid_plane` ; facultative pour `through_all` / `through_next` | Profondeur en millimètres |
+| `params.through_all` | booléen | non | Raccourci historique pour `end_condition=through_all` ; coupe dans les deux sens si vrai |
+| `params.end_condition` | chaîne | non | `blind` (défaut) ou `mid_plane` pour `extrude` ; `blind`, `mid_plane`, `through_all` ou `through_next` pour les coupes |
+| `params.depth2` | nombre | non | Profondeur du second sens pour un blind double ; incompatible avec `mid_plane` |
+| `params.edges` | chaîne | non | Filtre d’arêtes pour congé/chanfrein : `all` (défaut), `axis_x`, `axis_y`, `axis_z` ou `circular` |
 | `params.center_x` | nombre | coupes multi-trous ; profils de révolution | Centre de l’esquisse sur le premier axe, en millimètres |
 | `params.center_y` | nombre | coupes multi-trous ; profils de révolution | Centre de l’esquisse sur le second axe, en millimètres |
-| `params.radius` | nombre | congé uniquement | Rayon du congé en millimètres ; appliqué à toutes les arêtes |
-| `params.distance` | nombre | chanfrein uniquement | Chanfrein à distance égale en millimètres ; appliqué à toutes les arêtes |
+| `params.radius` | nombre | congé uniquement | Rayon du congé en millimètres ; appliqué aux arêtes sélectionnées |
+| `params.distance` | nombre | chanfrein uniquement | Chanfrein à distance égale en millimètres ; appliqué aux arêtes sélectionnées |
 | `params.angle` | nombre | non | Angle de révolution en degrés ; 360 par défaut |
 | `params.axis` | chaîne | non | Axe de révolution, `x` ou `y` ; `y` par défaut |
 | `params.draft_angle` | nombre | non | Angle de dépouille en degrés pour extrusion/coupe |
@@ -309,8 +313,9 @@ Un seul des quatre trous est représenté. La réponse complète répète la fon
 Paramètres de fonctions supplémentaires :
 
 - **`revolve` :** le profil doit être décalé de l’axe de révolution. Définissez `center_x` ou `center_y` à une valeur non nulle, et éventuellement `axis` à `x` ou `y` et `angle` entre 1 et 360 degrés.
-- **`fillet` :** exige `radius` ; applique un congé à rayon constant à toutes les arêtes du solide courant.
-- **`chamfer` :** exige `distance` ; applique un chanfrein à distance égale à toutes les arêtes du solide courant.
+- **`end_condition` / `depth2` :** `blind` utilise `depth` ; `mid_plane` est symétrique par rapport au plan d’esquisse ; les coupes acceptent aussi `through_all` et `through_next`, qui ignorent `depth` ; `depth2` transforme un blind en fonction double. Sur un seul corps, `through_next` retombe sur une coupe traversante si SolidWorks ne résout pas la face suivante.
+- **`fillet` :** exige `radius` ; applique un congé à rayon constant aux arêtes sélectionnées. `edges` vaut `all` par défaut ; `axis_x`, `axis_y`, `axis_z` sélectionnent les arêtes selon l’axe, `circular` les arêtes circulaires.
+- **`chamfer` :** exige `distance` ; applique un chanfrein à distance égale aux arêtes sélectionnées avec le même filtre `edges`.
 - **`draft_angle` :** optionnel sur `extrude` et `cut`, en degrés de -89 à 89.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft` :** agissent sur le solide courant. `seed` peut référencer le `name` d’une fonction précédente de la même réponse ; le client le mappe au nom réel créé dans SolidWorks.
 - **`sweep` :** le balayage utilise un profil circulaire de `diameter`. Le chemin est dessiné sur `path_plane`, avec `path_shape` égal à `line` ou `arc` ; `path_length` est en millimètres.
@@ -394,7 +399,7 @@ Le repli est pragmatique, pas élégant. Gardez SolidWorks au premier plan penda
 
 ## Ingénierie du prompt
 
-Les prompts se trouvent dans [`server/prompts/`](server/prompts/) et sont versionnés par `PROMPT_VERSION = "3.0.0"`. Les prompts chinois, anglais et français sont natifs, pas traduits à l’exécution ; le serveur choisit selon le champ `language` optionnel (`zh`, `en` ou `fr`) ou détecte la langue du texte. Chaque prompt encode cinq éléments :
+Les prompts se trouvent dans [`server/prompts/`](server/prompts/) et sont versionnés par `PROMPT_VERSION = "3.2.0"`. Les prompts chinois, anglais et français sont natifs, pas traduits à l’exécution ; le serveur choisit selon le champ `language` optionnel (`zh`, `en` ou `fr`) ou détecte la langue du texte. Chaque prompt encode cinq éléments :
 
 1. **Discipline de sortie.** JSON uniquement — pas de Markdown, pas de prose, pas de balises de code.
 2. **Règles de coordonnées.** Correspondances axe-plan, avec un exemple travaillé pour une base de 200 × 100 × 20 et quatre trous.
@@ -615,7 +620,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur, y compris la capture du contexte du document et le retour arrière en une étape. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
+Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur, y compris la capture du contexte du document, la géométrie en plan médian et double, les filtres d’arêtes sélectifs et le retour arrière en une étape. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -933,7 +938,8 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - Le serveur renvoie une fois au modèle une sortie rejetée avec les erreurs de validation (`MAX_REPAIR_ATTEMPTS`), expose `X-Vulcan-Repair-Attempts` et émet un événement `status` en flux.
 - Ajout d’un historique local (50 dernières exécutions) avec rejeu, réutilisation du prompt, copie JSON et statut par exécution.
 - Retour arrière en une étape de la dernière génération en supprimant dans l’ordre inverse les fonctions créées. Il ne dépend pas de l’API undo de SolidWorks, qui déclenche une erreur `RPC_E_SERVERFAULT` sur la création groupée de fonctions dans SolidWorks 2025. **修改本次结果** effectue le retour arrière puis rouvre l’aperçu.
-- Le contrat du prompt passe à `PROMPT_VERSION = "3.1.0"` avec des ajouts natifs pour la révision et le contexte.
+- Ajout des conditions de fin (`mid_plane`, `through_all`, `through_next`, double `depth2`) et des filtres d’arêtes pour congés/chanfreins (`axis_x/y/z`, `circular`).
+- Le contrat du prompt passe à `PROMPT_VERSION = "3.2.0"` avec des ajouts natifs pour la révision, le contexte, les conditions de fin et les filtres d’arêtes.
 - Le volet et le panneau modal peuvent annuler une requête en cours ; la génération et la révision indiquent si le serveur a réparé sa sortie.
 - Client refactorisé autour d’un `ModelingWorkflow` partagé et modeleur de 3 300 lignes découpé en classes partielles ciblées ; côté serveur, l’analyse des requêtes et la génération sont sorties de `app.py`.
 
@@ -990,6 +996,7 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - [x] Génération consciente du document (unités, boîte englobante, noms de fonctions, sélection).
 - [x] Réparation automatique des sorties rejetées.
 - [x] Historique local, rejeu et retour arrière en une étape.
+- [x] Conditions de fin et filtres d’arêtes pour congés/chanfreins.
 
 Tous les éléments prévus de la feuille de route sont terminés. Les nouveaux travaux sont suivis dans les issues GitHub.
 

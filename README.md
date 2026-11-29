@@ -111,6 +111,7 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | Structured contract | A JSON envelope carrying extrude, cut, revolve, fillet, chamfer, patterns, mirror, shell, draft, sweep, loft, rib, holes, notes, and assembly inserts; millimetres in, metres at the COM boundary. |
 | Shape library | Circle, rectangle, polygon, ellipse, and slot profiles. |
 | Feature library | Extrude, cut, revolve, fillet, chamfer, linear and circular patterns, mirror, shell, draft, sweep, loft, rib, counterbore, countersink, hole arrays, drawing notes, and assembly inserts. |
+| Termination and edge controls | Blind, mid-plane, through-all, and through-next termination; two-sided depths; fillets and chamfers can target all edges, one axis, or circular edges. |
 | Hole placement | Explicit `center_x` and `center_y`, `through_all`, and a four-corner heuristic that reads the original Chinese, English, or French prompt. |
 | Provider freedom | OpenAI, Anthropic, DeepSeek, Qwen, Qiniu Cloud, vLLM, Ollama, or any compatible endpoint. |
 | Portable server | Runs locally, in Docker, or behind a tunnel; only the client needs Windows. |
@@ -259,11 +260,11 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 
 | Type | Purpose | Key parameters |
 |---|---|---|
-| `extrude` | Creates the base or adds material. | `plane`, `shape`, `depth` |
-| `cut` / `hole` | Removes material from the current solid. | `plane`, `shape`, `depth` unless `through_all` |
+| `extrude` | Creates the base or adds material. | `plane`, `shape`, `depth`; optional `end_condition` (`blind` or `mid_plane`), `depth2` |
+| `cut` / `hole` | Removes material from the current solid. | `plane`, `shape`, `depth` unless `through_all` / `through_next`; optional `end_condition`, `depth2` |
 | `revolve` | Revolves an offset profile around an axis. | `plane`, `shape`, profile dimensions, and `center_x` or `center_y` offset from the axis |
-| `fillet` | Rounds every edge of the current solid. | `radius` |
-| `chamfer` | Applies an equal-distance chamfer to every edge. | `distance` |
+| `fillet` | Rounds selected edges of the current solid. | `radius`; optional `edges` |
+| `chamfer` | Applies an equal-distance chamfer to selected edges. | `distance`; optional `edges` |
 | `linear_pattern` | Repeats the current solid along a direction. | `direction`, `count`, `spacing`; optional `count2`, `spacing2`, `seed`, `flip` |
 | `circular_pattern` | Repeats the current solid around an axis. | `axis`, `count`, `angle`; optional `equal_spacing`, `seed`, `flip` |
 | `mirror` | Mirrors the current solid across a datum plane. | `plane`; optional `seed`, `merge` |
@@ -286,12 +287,15 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 | `name` | string | no | Human-readable label used in logs |
 | `params.plane` | string | yes for sketch features | Requested datum plane; front, top, and right are supported |
 | `params.shape` | string | yes for sketch features | `circle`, `rectangle`, `polygon`, `ellipse`, or `slot` |
-| `params.depth` | number | yes for extrude; cuts need it unless `through_all` | Blind depth in millimetres; ignored when `through_all` is true |
-| `params.through_all` | boolean | no | Cuts only; defaults to `false`; cuts in both directions when true |
+| `params.depth` | number | yes for `blind` / `mid_plane`; optional for `through_all` / `through_next` | Depth in millimetres |
+| `params.through_all` | boolean | no | Legacy shortcut for `end_condition=through_all`; cuts in both directions when true |
+| `params.end_condition` | string | no | `blind` (default) or `mid_plane` for `extrude`; `blind`, `mid_plane`, `through_all`, or `through_next` for cuts |
+| `params.depth2` | number | no | Second-direction depth for a two-sided blind feature; not valid with `mid_plane` |
+| `params.edges` | string | no | Fillet/chamfer edge filter: `all` (default), `axis_x`, `axis_y`, `axis_z`, or `circular` |
 | `params.center_x` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the first sketch axis, in millimetres |
 | `params.center_y` | number | cuts in multi-hole models; revolve profiles | Sketch centre on the second sketch axis, in millimetres |
-| `params.radius` | number | fillet only | Fillet radius in millimetres; applies to all edges |
-| `params.distance` | number | chamfer only | Equal-distance chamfer in millimetres; applies to all edges |
+| `params.radius` | number | fillet only | Fillet radius in millimetres; applies to the selected edges |
+| `params.distance` | number | chamfer only | Equal-distance chamfer in millimetres; applies to the selected edges |
 | `params.angle` | number | no | Revolve angle in degrees; defaults to 360 |
 | `params.axis` | string | no | Revolve axis, `x` or `y`; defaults to `y` |
 | `params.draft_angle` | number | no | Draft angle in degrees for extrude/cut |
@@ -309,8 +313,9 @@ One of the four holes is shown. The full response repeats the `cut` feature with
 Additional feature parameters:
 
 - **`revolve`:** requires a sketch profile offset from the revolution axis. Set `center_x` or `center_y` to a non-zero value, and optionally set `axis` to `x` or `y` and `angle` to a value from 1 to 360 degrees.
-- **`fillet`:** requires `radius`; applies a constant-radius fillet to all edges of the current solid.
-- **`chamfer`:** requires `distance`; applies an equal-distance chamfer to all edges of the current solid.
+- **`end_condition` / `depth2`:** `blind` uses `depth`; `mid_plane` is symmetric about the sketch plane; cuts also accept `through_all` and `through_next`, which ignore `depth`; `depth2` turns a blind feature into a two-sided feature. On a single solid body, `through_next` falls back to a through-all cut when SolidWorks cannot resolve the next face.
+- **`fillet`:** requires `radius`; applies a constant-radius fillet to the selected edges. `edges` defaults to `all`; `axis_x`, `axis_y`, and `axis_z` select edges along that model axis, and `circular` selects circular edges.
+- **`chamfer`:** requires `distance`; applies an equal-distance chamfer to the selected edges with the same `edges` filter.
 - **`draft_angle`:** optional on `extrude` and `cut`, in degrees from -89 to 89.
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`:** operate on the current solid. `seed` may reference the `name` of an earlier feature in the same response; the client maps it to the generated SolidWorks feature name.
 - **`sweep`:** the sweep uses a circular profile of `diameter`. The path is drawn on `path_plane`, with `path_shape` set to `line` or `arc`; `path_length` is in millimetres.
@@ -394,7 +399,7 @@ The fallback is pragmatic, not elegant. Keep SolidWorks focused while a model is
 
 ## Prompt engineering
 
-The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.0.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
+The prompts live in [`server/prompts/`](server/prompts/) and are versioned with `PROMPT_VERSION = "3.2.0"`. Chinese, English, and French prompts are native, not translations at runtime; the server selects one from an optional `language` field (`zh`, `en`, or `fr`) or detects it from the request text. Each prompt encodes five things:
 
 1. **Output discipline.** JSON only — no markdown, no prose, no code fences.
 2. **Coordinate rules.** Per-plane axis mappings, with a worked example for a 200 × 100 × 20 base and four holes.
@@ -615,7 +620,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-An optional SolidWorks smoke run exercises the real modeler, including document-context capture and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
+An optional SolidWorks smoke run exercises the real modeler, including document-context capture, mid-plane and two-sided geometry, selective edge filters, and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -933,7 +938,8 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - The server retries a rejected model output once with the validator errors (`MAX_REPAIR_ATTEMPTS`), reports `X-Vulcan-Repair-Attempts`, and streams a `status` event.
 - Added local run history (last 50) with replay, prompt reuse, JSON copy, and per-run status.
 - Added one-step rollback of the last generation by removing the features the run created, in reverse order. It does not rely on SolidWorks API undo, which faults on grouped feature creation in SolidWorks 2025. **修改本次结果** rolls back and reopens the preview.
-- The prompt contract is now `PROMPT_VERSION = "3.1.0"` with native revision and context addenda.
+- Added termination controls (`mid_plane`, `through_all`, `through_next`, and two-sided `depth2`) plus selective fillet/chamfer edges (`axis_x/y/z`, `circular`).
+- The prompt contract is now `PROMPT_VERSION = "3.2.0"` with native revision, context, termination, and edge-filter guidance.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
 - Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 
@@ -990,6 +996,7 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - [x] Document-aware generation (units, bounding box, feature names, selection).
 - [x] Automatic repair of rejected model output.
 - [x] Local run history, replay, and one-step rollback.
+- [x] Termination controls and selective fillet/chamfer edges.
 
 All planned roadmap items are complete. New work is tracked in GitHub issues.
 

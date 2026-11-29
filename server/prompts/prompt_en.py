@@ -48,12 +48,14 @@ breaks the rules is invalid.
     - center_x: number, default 0
     - center_y: number, default 0
     - draft_angle: number in degrees, default 0
+    - end_condition: blind (default) or mid_plane
+    - depth2: second-direction depth in mm; blind only, makes a two-sided feature
     ---
     [2: cut - extruded cut, holes and slots]
     Required:
     - plane: string
     - shape: same values as extrude
-    - depth: number, omit when through_all is true
+    - depth: number, omit for through_all or through_next
     Shape-specific parameters: same as extrude
     Strongly required for multi-hole models:
     - center_x: number, hole center on the sketch plane
@@ -62,6 +64,8 @@ breaks the rules is invalid.
     - name: string
     - through_all: bool, default false
     - draft_angle: number in degrees, default 0
+    - end_condition: blind (default), mid_plane, through_all, or through_next
+    - depth2: second-direction depth in mm; blind only, makes a two-sided feature
     ---
     [3: revolve - revolved boss]
     Required:
@@ -77,12 +81,16 @@ breaks the rules is invalid.
     [4: fillet]
     Required:
     - radius: number, fillet radius in mm
-    Applies to every edge of the current solid.
+    Optional:
+    - edges: all (default), axis_x, axis_y, axis_z, or circular
+    Applies to every edge by default; edges filters by direction or circular edges.
     ---
     [5: chamfer]
     Required:
     - distance: number, equal-distance chamfer in mm
-    Applies to every edge of the current solid.
+    Optional:
+    - edges: all (default), axis_x, axis_y, axis_z, or circular
+    Applies to every edge by default; edges filters by direction or circular edges.
     ---
     [6: linear_pattern]
     Required:

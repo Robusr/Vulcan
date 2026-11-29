@@ -47,12 +47,15 @@ est invalide.
     - center_x : nombre, 0 par défaut
     - center_y : nombre, 0 par défaut
     - draft_angle : nombre en degrés, 0 par défaut
+    - end_condition : blind (défaut) ou mid_plane
+    - depth2 : profondeur du second sens en mm ; blind uniquement, crée un
+      double sens
     ---
     [2 : cut - coupe extrudée, trous et lumières]
     Requis :
     - plane : chaîne
     - shape : mêmes valeurs que extrude
-    - depth : nombre, à omettre si through_all vaut true
+    - depth : nombre, à omettre pour through_all ou through_next
     Paramètres selon la forme : identiques à extrude
     Fortement requis pour plusieurs trous :
     - center_x : nombre, centre du trou dans le plan d’esquisse
@@ -61,6 +64,9 @@ est invalide.
     - name : chaîne
     - through_all : booléen, false par défaut
     - draft_angle : nombre en degrés, 0 par défaut
+    - end_condition : blind (défaut), mid_plane, through_all ou through_next
+    - depth2 : profondeur du second sens en mm ; blind uniquement, crée un
+      double sens
     ---
     [3 : revolve - bossage en révolution]
     Requis :
@@ -76,12 +82,18 @@ est invalide.
     [4 : fillet]
     Requis :
     - radius : nombre, rayon du congé en mm
-    S’applique à toutes les arêtes du solide courant.
+    Facultatif :
+    - edges : all (défaut), axis_x, axis_y, axis_z ou circular
+    S’applique à toutes les arêtes par défaut ; edges filtre par direction ou
+    arêtes circulaires.
     ---
     [5 : chamfer]
     Requis :
     - distance : nombre, chanfrein à distance égale en mm
-    S’applique à toutes les arêtes du solide courant.
+    Facultatif :
+    - edges : all (défaut), axis_x, axis_y, axis_z ou circular
+    S’applique à toutes les arêtes par défaut ; edges filtre par direction ou
+    arêtes circulaires.
     ---
     [6 : linear_pattern]
     Requis :

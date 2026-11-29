@@ -24,6 +24,8 @@ ALLOWED_FEATURE_TYPES = {
     "insert_component",
 }
 ALLOWED_SHAPES = {"circle", "rectangle", "polygon", "ellipse", "slot"}
+ALLOWED_END_CONDITIONS = {"blind", "mid_plane", "through_all", "through_next"}
+ALLOWED_EDGE_FILTERS = {"all", "axis_x", "axis_y", "axis_z", "circular"}
 ALLOWED_DIRECTIONS = {"x", "y", "z"}
 ALLOWED_MIRROR_PLANES = {
     "front",
@@ -120,17 +122,36 @@ def _validate_sketch_feature(feature_type, params, errors):
     _string(params, "plane", errors)
     _validate_shape(params, errors)
 
-    if feature_type == "extrude":
-        _number(params, "depth", errors, minimum=0.01)
+    if feature_type in {"extrude", "cut", "hole"}:
+        end_condition = _string(
+            params,
+            "end_condition",
+            errors,
+            allowed=ALLOWED_END_CONDITIONS,
+            required=False,
+        )
+        if end_condition is not None:
+            end_condition = end_condition.lower()
 
-    if feature_type in {"cut", "hole"}:
         through_all = params.get("through_all", False)
         if not isinstance(through_all, bool):
             errors.append("through_all 必须是布尔值")
-        if not through_all:
+        effective_end = end_condition or ("through_all" if through_all is True else "blind")
+        if end_condition is not None and through_all is True and end_condition != "through_all":
+            errors.append("end_condition 与 through_all 冲突")
+        if feature_type == "extrude" and effective_end in {"through_all", "through_next"}:
+            errors.append("extrude 仅支持 blind 或 mid_plane 终止条件")
+
+        if effective_end in {"blind", "mid_plane"}:
             _number(params, "depth", errors, minimum=0.01)
 
-    if feature_type in {"extrude", "cut", "hole"}:
+        if "depth2" in params:
+            _number(params, "depth2", errors, minimum=0.01, required=False)
+            if effective_end == "mid_plane":
+                errors.append("end_condition=mid_plane 时不能同时提供 depth2")
+            elif effective_end != "blind":
+                errors.append("depth2 仅用于 blind 终止条件")
+
         _number(params, "draft_angle", errors, minimum=-89, maximum=89, required=False)
         _number(params, "center_x", errors, required=False)
         _number(params, "center_y", errors, required=False)
@@ -340,8 +361,10 @@ def validate_feature(feature, prefix=""):
         _validate_sketch_feature(feature_type, params, errors)
     elif feature_type == "fillet":
         _number(params, "radius", errors, minimum=0.01)
+        _string(params, "edges", errors, allowed=ALLOWED_EDGE_FILTERS, required=False)
     elif feature_type == "chamfer":
         _number(params, "distance", errors, minimum=0.01)
+        _string(params, "edges", errors, allowed=ALLOWED_EDGE_FILTERS, required=False)
     elif feature_type == "linear_pattern":
         _validate_linear_pattern(params, errors)
     elif feature_type == "circular_pattern":

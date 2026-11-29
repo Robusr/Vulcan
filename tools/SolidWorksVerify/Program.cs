@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
@@ -37,6 +38,27 @@ namespace SwVerify
                 failures += RunScenario(template, "cylinder", Cylinder(), "拉伸直径50圆柱");
                 failures += RunParametricEdit(template);
                 failures += RunScenario(template, "plate-4holes", Plate(), "四角各打一个直径10mm通孔");
+                failures += RunBoxScenario(
+                    template,
+                    "extrude-midplane",
+                    MidPlane(),
+                    "中面拉伸 20mm",
+                    box => Math.Abs(box[2] + 10.0) < 0.6 && Math.Abs(box[5] - 10.0) < 0.6);
+                failures += RunBoxScenario(
+                    template,
+                    "extrude-two-sided",
+                    TwoSided(),
+                    "双向拉伸 10 + 30mm",
+                    box =>
+                    {
+                        double span = box[5] - box[2];
+                        bool forward = Math.Abs(box[2] + 30.0) < 0.6 && Math.Abs(box[5] - 10.0) < 0.6;
+                        bool reverse = Math.Abs(box[2] + 10.0) < 0.6 && Math.Abs(box[5] - 30.0) < 0.6;
+                        return Math.Abs(span - 40.0) < 0.6 && (forward || reverse);
+                    });
+                failures += RunScenario(template, "cut-midplane", CutMidPlane(), "中面切除 40mm");
+                failures += RunScenario(template, "cut-through-next", CutThroughNext(), "成形到下一面切除");
+                failures += RunScenario(template, "cut-two-sided", CutTwoSided(), "双向盲切 5 + 30mm");
                 failures += RunScenario(template, "slot-cut", SlotCut(), "拉伸板后切一个直槽口");
                 failures += RunScenario(template, "polygon", Polygon(), "六边形拉伸");
                 failures += RunScenario(template, "revolve", Revolve(), "旋转矩形轮廓");
@@ -46,6 +68,8 @@ namespace SwVerify
                 failures += RunScenario(template, "counterbore", Counterbore(), "沉孔");
                 failures += RunScenario(template, "countersink", Countersink(), "埋头孔");
                 failures += RunScenario(template, "hole-array", HoleArray(), "孔阵列");
+                failures += RunScenario(template, "fillet-axis-z", FilletAxisZ(), "只圆角竖直边");
+                failures += RunScenario(template, "chamfer-circular", ChamferCircular(), "只倒角圆形边");
                 failures += RunRollback(template);
                 string drawingTemplate = ResolveTemplate("*.drwdot");
                 if (drawingTemplate != null)
@@ -244,16 +268,25 @@ namespace SwVerify
                 }
 
                 DocumentContext context = modeler.CaptureDocumentContext();
-                if (context == null
-                    || context.document_type != "part"
-                    || context.body_count < 1
-                    || context.feature_count <= 0)
+                bool contextOk = context != null
+                    && context.document_type == "part"
+                    && context.body_count >= 1
+                    && context.feature_count > 0
+                    && context.bbox_mm != null
+                    && context.bbox_mm.Length >= 6
+                    && Math.Abs((context.bbox_mm[3] - context.bbox_mm[0]) - 200.0) < 0.6
+                    && Math.Abs((context.bbox_mm[4] - context.bbox_mm[1]) - 100.0) < 0.6
+                    && Math.Abs((context.bbox_mm[5] - context.bbox_mm[2]) - 20.0) < 0.6;
+                if (!contextOk)
                 {
                     Console.WriteLine(
                         "FAIL rollback: unexpected context "
                         + (context == null
                             ? "<null>"
-                            : context.document_type + "/" + context.body_count + "/" + context.feature_count));
+                            : context.document_type + "/" + context.body_count + "/" + context.feature_count
+                              + "/bbox=" + (context.bbox_mm == null
+                                  ? "<null>"
+                                  : string.Join(",", context.bbox_mm.Select(v => v.ToString("0.###"))))));
                     return 1;
                 }
 
@@ -314,6 +347,74 @@ namespace SwVerify
                 feature = feature.GetNextFeature() as Feature;
             }
             return count;
+        }
+
+        private static int RunBoxScenario(
+            string template,
+            string name,
+            ModelData data,
+            string prompt,
+            Func<double[], bool> checkBox)
+        {
+            Console.WriteLine("=== SCENARIO " + name + " ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    PrintErrors(name);
+                    Console.WriteLine("FAIL " + name + ": NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                modeler.ExecuteModeling(data, prompt);
+                Inspect(doc);
+
+                PartDoc part = doc as PartDoc;
+                double[] box = part == null ? null : part.GetPartBox(true) as double[];
+                if (box == null || box.Length < 6)
+                {
+                    Console.WriteLine("FAIL " + name + ": no bounding box");
+                    return 1;
+                }
+
+                var mm = new double[6];
+                for (int i = 0; i < 6; i++)
+                {
+                    mm[i] = box[i] * 1000.0;
+                }
+                Console.WriteLine(
+                    "  bbox mm: [" + string.Join(", ", mm.Select(v => v.ToString("0.###"))) + "]");
+                if (!checkBox(mm))
+                {
+                    Console.WriteLine("FAIL " + name + ": bounding box check failed");
+                    return 1;
+                }
+
+                Console.WriteLine("PASS " + name);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL " + name + ": " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
         }
 
         private static void Inspect(ModelDoc2 doc)
@@ -575,6 +676,111 @@ namespace SwVerify
                     "plane", "前视基准面", "shape", "circle",
                     "diameter", 10.0, "through_all", true,
                     "center_x", x, "center_y", y)
+            };
+        }
+
+        private static ModelData MidPlane()
+        {
+            return Feature("extrude", P(
+                "plane", "前视基准面",
+                "shape", "rectangle",
+                "length", 40.0,
+                "width", 40.0,
+                "depth", 20.0,
+                "end_condition", "mid_plane"));
+        }
+
+        private static ModelData TwoSided()
+        {
+            return Feature("extrude", P(
+                "plane", "前视基准面",
+                "shape", "rectangle",
+                "length", 40.0,
+                "width", 40.0,
+                "depth", 10.0,
+                "depth2", 30.0));
+        }
+
+        private static ModelData CutMidPlane()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "cut", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "diameter", 10.0, "depth", 40.0,
+                        "end_condition", "mid_plane",
+                        "center_x", 0.0, "center_y", 0.0) }
+                }
+            };
+        }
+
+        private static ModelData CutThroughNext()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "cut", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "diameter", 10.0,
+                        "end_condition", "through_next",
+                        "center_x", 0.0, "center_y", 0.0) }
+                }
+            };
+        }
+
+        private static ModelData CutTwoSided()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "cut", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "diameter", 10.0, "depth", 5.0, "depth2", 30.0,
+                        "center_x", 0.0, "center_y", 0.0) }
+                }
+            };
+        }
+
+        private static ModelData FilletAxisZ()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "rectangle",
+                        "length", 100.0, "width", 60.0, "depth", 20.0) },
+                    new FeatureItem { feature_type = "fillet", @params = P(
+                        "radius", 3.0, "edges", "axis_z") }
+                }
+            };
+        }
+
+        private static ModelData ChamferCircular()
+        {
+            return new ModelData
+            {
+                features = new List<FeatureItem>
+                {
+                    new FeatureItem { feature_type = "extrude", @params = P(
+                        "plane", "前视基准面", "shape", "circle",
+                        "diameter", 50.0, "depth", 60.0) },
+                    new FeatureItem { feature_type = "chamfer", @params = P(
+                        "distance", 2.0, "edges", "circular") }
+                }
             };
         }
 

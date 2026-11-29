@@ -16,7 +16,7 @@ namespace Vulcan.SolidWorksClient.Services
         {
             double radiusMm = GetDouble(parameters, "radius", 5.0);
             if (radiusMm <= 0) throw new InvalidOperationException("圆角半径必须大于0");
-            SelectAllEdges();
+            SelectEdgesForFeature(parameters);
 
             IFeatureManager featureManager = _activeModel.FeatureManager;
             object result = featureManager.FeatureFillet3(
@@ -39,7 +39,7 @@ namespace Vulcan.SolidWorksClient.Services
         {
             double distanceMm = GetDouble(parameters, "distance", 2.0);
             if (distanceMm <= 0) throw new InvalidOperationException("倒角距离必须大于0");
-            SelectAllEdges();
+            SelectEdgesForFeature(parameters);
 
             IFeatureManager featureManager = _activeModel.FeatureManager;
             Feature chamfer = featureManager.InsertFeatureChamfer(
@@ -159,6 +159,157 @@ namespace Vulcan.SolidWorksClient.Services
             if (selected == 0) throw new Exception("没有可选择的边");
             Logger.Info($"已选中 {selected} 条边");
         }
+
+        private void SelectEdgesForFeature(Dictionary<string, object> parameters)
+        {
+            string mode = GetString(parameters, "edges", "all").Trim().ToLowerInvariant();
+            if (mode.Length == 0 || mode == "all")
+            {
+                SelectAllEdges();
+                return;
+            }
+
+            _activeModel.ClearSelection2(true);
+            int selected;
+            switch (mode)
+            {
+                case "axis_x":
+                    selected = SelectEdgesAlongAxis("x", 0);
+                    break;
+                case "axis_y":
+                    selected = SelectEdgesAlongAxis("y", 0);
+                    break;
+                case "axis_z":
+                    selected = SelectEdgesAlongAxis("z", 0);
+                    break;
+                case "circular":
+                    selected = SelectCircularEdges(0);
+                    break;
+                default:
+                    SelectAllEdges();
+                    return;
+            }
+
+            if (selected == 0)
+            {
+                throw new InvalidOperationException(
+                    $"没有匹配的边（筛选：{mode}），无法创建圆角或倒角");
+            }
+            Logger.Info($"已选中 {selected} 条边（筛选：{mode}）");
+        }
+
+        private int SelectEdgesAlongAxis(string axis, int mark)
+        {
+            PartDoc part = _activeModel as PartDoc;
+            if (part == null) return 0;
+            object[] bodies = part.GetBodies2((int)swBodyType_e.swSolidBody, false) as object[];
+            if (bodies == null) return 0;
+
+            SelectData selectData = CreateSelectData(mark);
+            int count = 0;
+            foreach (object bodyObject in bodies)
+            {
+                Body2 body = bodyObject as Body2;
+                if (body == null) continue;
+                object[] edges = body.GetEdges() as object[];
+                if (edges == null) continue;
+                foreach (object edgeObject in edges)
+                {
+                    Edge edge = edgeObject as Edge;
+                    if (edge == null) continue;
+                    Vertex v1 = edge.GetStartVertex() as Vertex;
+                    Vertex v2 = edge.GetEndVertex() as Vertex;
+                    if (v1 == null || v2 == null) continue;
+                    double[] p1 = ToDoubleArray(v1.GetPoint());
+                    double[] p2 = ToDoubleArray(v2.GetPoint());
+                    if (p1 == null || p2 == null || p1.Length < 3 || p2.Length < 3) continue;
+
+                    double dx = p2[0] - p1[0];
+                    double dy = p2[1] - p1[1];
+                    double dz = p2[2] - p1[2];
+                    double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                    if (length < 1e-6) continue;
+                    double dominant = axis == "x" ? Math.Abs(dx) / length
+                        : axis == "y" ? Math.Abs(dy) / length
+                        : Math.Abs(dz) / length;
+                    if (dominant <= 0.9) continue;
+
+                    Entity entity = edge as Entity;
+                    if (entity != null && entity.Select4(true, selectData))
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private int SelectCircularEdges(int mark)
+        {
+            PartDoc part = _activeModel as PartDoc;
+            if (part == null) return 0;
+            object[] bodies = part.GetBodies2((int)swBodyType_e.swSolidBody, false) as object[];
+            if (bodies == null) return 0;
+
+            SelectData selectData = CreateSelectData(mark);
+            int count = 0;
+            foreach (object bodyObject in bodies)
+            {
+                Body2 body = bodyObject as Body2;
+                if (body == null) continue;
+                object[] edges = body.GetEdges() as object[];
+                if (edges == null) continue;
+                foreach (object edgeObject in edges)
+                {
+                    Edge edge = edgeObject as Edge;
+                    if (edge == null) continue;
+                    Curve curve = edge.GetCurve() as Curve;
+                    if (curve == null || !curve.IsCircle()) continue;
+                    Entity entity = edge as Entity;
+                    if (entity != null && entity.Select4(true, selectData))
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private static string GetEndConditionName(Dictionary<string, object> parameters)
+        {
+            string endCondition = GetString(parameters, "end_condition", string.Empty)
+                .Trim()
+                .ToLowerInvariant();
+            if (endCondition.Length > 0)
+            {
+                return endCondition;
+            }
+            return GetBool(parameters, "through_all", false) ? "through_all" : "blind";
+        }
+
+        private int CountSolidBodies()
+        {
+            PartDoc part = _activeModel as PartDoc;
+            if (part == null) return 0;
+            object[] bodies = part.GetBodies2(
+                (int)swBodyType_e.swSolidBody, false) as object[];
+            return bodies == null ? 0 : bodies.Length;
+        }
+
+        private static int EndConditionValue(string endCondition)
+        {
+            switch (endCondition)
+            {
+                case "through_all":
+                    return (int)swEndConditions_e.swEndCondThroughAll;
+                case "through_next":
+                    return (int)swEndConditions_e.swEndCondUpToNext;
+                case "mid_plane":
+                    return (int)swEndConditions_e.swEndCondMidPlane;
+                default:
+                    return (int)swEndConditions_e.swEndCondBlind;
+            }
+        }
         #endregion
 
         #region 核心工具：坐标计算
@@ -209,6 +360,12 @@ namespace Vulcan.SolidWorksClient.Services
             parameters.TryGetValue("depth", out object depthObj);
             double depthMm = depthObj != null ? Convert.ToDouble(depthObj) : 10.0;
             double depthM = depthMm / 1000.0;
+            string endCondition = GetEndConditionName(parameters);
+            double depth2Mm = GetDouble(parameters, "depth2", 0);
+            bool twoSided = endCondition == "blind" && depth2Mm > 0;
+            int endConditionValue = EndConditionValue(endCondition);
+            double d1 = (endCondition == "blind" || endCondition == "mid_plane") ? depthM : 0;
+            double d2 = twoSided ? depth2Mm / 1000.0 : 0;
 
             parameters.TryGetValue("shape", out object shapeObj);
             string shape = shapeObj?.ToString()?.ToLower() ?? "circle";
@@ -219,7 +376,7 @@ namespace Vulcan.SolidWorksClient.Services
             }
 
             (double centerXM, double centerYM) = GetSketchCoordinate(parameters, false);
-            Logger.Info($"拉伸凸台参数：形状={shape}，深度={depthMm}mm");
+            Logger.Info($"拉伸凸台参数：形状={shape}，深度={depthMm}mm，终止条件={endCondition}，双向={twoSided}");
 
             string sketchName = DrawSketch(targetPlane, shape, parameters, centerXM, centerYM);
             if (string.IsNullOrEmpty(sketchName)) throw new Exception("草图绘制失败");
@@ -235,15 +392,14 @@ namespace Vulcan.SolidWorksClient.Services
                 Logger.Info("正在执行【纯API拉伸凸台】");
                 IFeatureManager featureManager = _activeModel.FeatureManager;
 
-                // 标准拉伸凸台，单向，沿Z轴正方向
                 Feature extrusion = featureManager.FeatureExtrusion3(
-                    Sd: true,
+                    Sd: !twoSided,
                     Flip: false,
                     Dir: false,
-                    T1: (int)swEndConditions_e.swEndCondBlind,
+                    T1: endConditionValue,
                     T2: (int)swEndConditions_e.swEndCondBlind,
-                    D1: depthM,
-                    D2: 0,
+                    D1: d1,
+                    D2: d2,
                     Dchk1: false,
                     Dchk2: false,
                     Ddir1: false,
@@ -272,8 +428,16 @@ namespace Vulcan.SolidWorksClient.Services
             }
             catch (Exception ex1)
             {
+                bool canFallback = !twoSided
+                    && (endCondition == "blind" || endCondition == "through_all");
+                if (!canFallback)
+                {
+                    Logger.Warning("纯API拉伸失败，当前终止条件不支持兜底", ex1);
+                    throw;
+                }
                 Logger.Warning("纯API拉伸失败，切换到兜底方案", ex1);
-                ExecuteExtrusionFallback(depthMm, false, false);
+                ExecuteExtrusionFallback(
+                    depthMm, false, endCondition == "through_all");
             }
         }
         #endregion
@@ -295,16 +459,56 @@ namespace Vulcan.SolidWorksClient.Services
                 shape = "circle";
             }
 
-            parameters.TryGetValue("through_all", out object throughAllObj);
-            bool throughAll = throughAllObj != null && Convert.ToBoolean(throughAllObj);
+            string endCondition = GetEndConditionName(parameters);
+            double depth2Mm = GetDouble(parameters, "depth2", 0);
+            bool twoSided = endCondition == "blind" && depth2Mm > 0;
 
-            // 核心修复：终止条件设置
-            int endCondition = throughAll ? (int)swEndConditions_e.swEndCondThroughAll : (int)swEndConditions_e.swEndCondBlind;
-            // 完全贯穿时，强制双向切除，确保100%切穿
-            bool isBidirectional = throughAll;
+            bool singleDirection;
+            bool reverse;
+            int endCondition1;
+            int endCondition2;
+            double depth1;
+            double depth2;
+            if (endCondition == "through_all")
+            {
+                // Preserve the existing bidirectional through-all cut.
+                singleDirection = false;
+                reverse = true;
+                endCondition1 = (int)swEndConditions_e.swEndCondThroughAll;
+                endCondition2 = endCondition1;
+                depth1 = 0;
+                depth2 = 0;
+            }
+            else if (endCondition == "mid_plane")
+            {
+                singleDirection = true;
+                reverse = false;
+                endCondition1 = (int)swEndConditions_e.swEndCondMidPlane;
+                endCondition2 = (int)swEndConditions_e.swEndCondBlind;
+                depth1 = depthM;
+                depth2 = 0;
+            }
+            else if (endCondition == "through_next")
+            {
+                singleDirection = true;
+                reverse = false;
+                endCondition1 = (int)swEndConditions_e.swEndCondThroughNext;
+                endCondition2 = (int)swEndConditions_e.swEndCondBlind;
+                depth1 = 0;
+                depth2 = 0;
+            }
+            else
+            {
+                singleDirection = false;
+                reverse = false;
+                endCondition1 = (int)swEndConditions_e.swEndCondBlind;
+                endCondition2 = endCondition1;
+                depth1 = depthM;
+                depth2 = twoSided ? depth2Mm / 1000.0 : depthM;
+            }
 
             (double centerXM, double centerYM) = GetSketchCoordinate(parameters, _isFourHoleRequest);
-            Logger.Info($"拉伸切除参数：形状={shape}，深度={depthMm}mm，完全贯穿={throughAll}，中心坐标=({centerXM * 1000}, {centerYM * 1000})mm");
+            Logger.Info($"拉伸切除参数：形状={shape}，深度={depthMm}mm，终止条件={endCondition}，双向={twoSided}，中心坐标=({centerXM * 1000}, {centerYM * 1000})mm");
 
             string sketchName = DrawSketch(targetPlane, shape, parameters, centerXM, centerYM);
             if (string.IsNullOrEmpty(sketchName)) throw new Exception("草图绘制失败");
@@ -327,12 +531,52 @@ namespace Vulcan.SolidWorksClient.Services
                 // 核心修复2：FeatureCut4参数100%对齐SolidWorks规范
                 double draftRad = GetDraftAngleRad(parameters);
                 Feature cut = CallFeatureCut4(
-                    featureManager, isBidirectional, endCondition, depthM, throughAll, draftRad, false);
-                if (cut == null && !throughAll)
+                    featureManager,
+                    singleDirection,
+                    reverse,
+                    endCondition1,
+                    depth1,
+                    endCondition2,
+                    depth2,
+                    draftRad,
+                    false);
+                if (cut == null && endCondition == "blind" && !twoSided)
                 {
                     Logger.Info("盲切第一次方向未切到实体，反向重试");
                     cut = CallFeatureCut4(
-                        featureManager, isBidirectional, endCondition, depthM, throughAll, draftRad, true);
+                        featureManager,
+                        singleDirection,
+                        reverse,
+                        endCondition1,
+                        depth1,
+                        endCondition2,
+                        depth2,
+                        draftRad,
+                        true);
+                }
+
+                if (cut == null
+                    && endCondition == "through_next"
+                    && CountSolidBodies() == 1)
+                {
+                    // A datum-plane sketch may not expose a next face to SolidWorks.
+                    // With one solid body, a through-all cut is geometrically equal.
+                    Logger.Info("成形到下一面无法解析，单实体时退化为完全贯穿");
+                    int throughAllValue = (int)swEndConditions_e.swEndCondThroughAll;
+                    cut = CallFeatureCut4(
+                        featureManager,
+                        false,
+                        true,
+                        throughAllValue,
+                        0,
+                        throughAllValue,
+                        0,
+                        draftRad,
+                        false);
+                    if (cut != null)
+                    {
+                        endCondition = "through_all";
+                    }
                 }
 
                 if (cut == null)
@@ -345,27 +589,37 @@ namespace Vulcan.SolidWorksClient.Services
             }
             catch (Exception ex1)
             {
+                bool canFallback = !twoSided
+                    && (endCondition == "blind" || endCondition == "through_all");
+                if (!canFallback)
+                {
+                    Logger.Warning("纯API切除失败，当前终止条件不支持兜底", ex1);
+                    throw;
+                }
                 Logger.Warning("纯API切除失败，切换到兜底方案", ex1);
-                ExecuteExtrusionFallback(depthMm, true, throughAll);
+                ExecuteExtrusionFallback(
+                    depthMm, true, endCondition == "through_all");
             }
         }
         private Feature CallFeatureCut4(
             IFeatureManager featureManager,
-            bool isBidirectional,
-            int endCondition,
-            double depthM,
-            bool throughAll,
+            bool singleDirection,
+            bool reverse,
+            int endCondition1,
+            double depth1,
+            int endCondition2,
+            double depth2,
             double draftRad,
             bool flip)
         {
             return featureManager.FeatureCut4(
-                Sd: false,
+                Sd: singleDirection,
                 Flip: flip,
-                Dir: isBidirectional,
-                T1: endCondition,
-                T2: isBidirectional ? endCondition : (int)swEndConditions_e.swEndCondBlind,
-                D1: throughAll ? 0 : depthM,
-                D2: throughAll ? 0 : depthM,
+                Dir: reverse,
+                T1: endCondition1,
+                T2: endCondition2,
+                D1: depth1,
+                D2: depth2,
                 Dchk1: false,
                 Dchk2: false,
                 Ddir1: false,

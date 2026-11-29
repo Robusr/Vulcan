@@ -111,6 +111,7 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | 结构化契约 | JSON 信封承载拉伸、切除、旋转、圆角、倒角、阵列、镜像、抽壳、拔模、扫掠、放样、筋、孔、工程图注释与装配插入；JSON 用毫米，COM 边界转换为米。 |
 | 草图形状库 | 圆形、矩形、正多边形、椭圆、直槽口。 |
 | 特征库 | 拉伸、切除、旋转、圆角、倒角、线性/圆周阵列、镜像、抽壳、拔模、扫掠、放样、筋、沉头孔、锥形沉孔、孔阵列、工程图注释与装配插入。 |
+| 终止条件与边筛选 | 支持盲、中面、完全贯穿、成形到下一面，以及双向深度；圆角和倒角可按所有边、单轴或圆形边筛选。 |
 | 孔位控制 | 显式 `center_x`、`center_y`、`through_all`，以及会读取原始中文、英文或法文提示词的四角孔启发式。 |
 | 提供商自由 | OpenAI、Anthropic、DeepSeek、通义千问、七牛云、vLLM、Ollama 或任意兼容端点。 |
 | 服务端可移植 | 本地、Docker 或隧道后运行；只有客户端需要 Windows。 |
@@ -259,11 +260,11 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 
 | 类型 | 用途 | 关键参数 |
 |---|---|---|
-| `extrude` | 创建基体或添加材料。 | `plane`、`shape`、`depth` |
-| `cut` / `hole` | 从当前实体移除材料。 | `plane`、`shape`、`depth`；完全贯穿时可用 `through_all` |
+| `extrude` | 创建基体或添加材料。 | `plane`、`shape`、`depth`；可选 `end_condition`（`blind` 或 `mid_plane`）、`depth2` |
+| `cut` / `hole` | 从当前实体移除材料。 | `plane`、`shape`、`depth`，除非 `through_all` / `through_next`；可选 `end_condition`、`depth2` |
 | `revolve` | 让偏离旋转轴的轮廓绕轴旋转。 | `plane`、`shape`、轮廓尺寸，以及偏离轴的 `center_x` 或 `center_y` |
-| `fillet` | 对当前实体的所有边倒圆。 | `radius` |
-| `chamfer` | 对当前实体的所有边等距倒角。 | `distance` |
+| `fillet` | 对选中的边倒圆。 | `radius`；可选 `edges` |
+| `chamfer` | 对选中的边等距倒角。 | `distance`；可选 `edges` |
 | `linear_pattern` | 沿指定方向重复当前实体。 | `direction`、`count`、`spacing`；可选 `count2`、`spacing2`、`seed`、`flip` |
 | `circular_pattern` | 绕指定轴重复当前实体。 | `axis`、`count`、`angle`；可选 `equal_spacing`、`seed`、`flip` |
 | `mirror` | 按基准面镜像当前实体。 | `plane`；可选 `seed`、`merge` |
@@ -286,12 +287,15 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | `name` | string | 否 | 用于日志的可读名称 |
 | `params.plane` | string | 草图特征必填 | 请求的基准面；支持前视、上视、右视 |
 | `params.shape` | string | 草图特征必填 | `circle`、`rectangle`、`polygon`、`ellipse` 或 `slot` |
-| `params.depth` | number | 拉伸必填；切除在非贯穿时必填 | 盲拉伸/盲切除深度，毫米；`through_all` 为 true 时忽略 |
-| `params.through_all` | boolean | 否 | 仅切除；默认 `false`；为 true 时双向切除 |
+| `params.depth` | number | `blind` / `mid_plane` 必填；`through_all` / `through_next` 可省略 | 深度，毫米 |
+| `params.through_all` | boolean | 否 | `end_condition=through_all` 的旧版快捷字段；为 true 时双向切除 |
+| `params.end_condition` | string | 否 | `extrude` 支持 `blind`（默认）或 `mid_plane`；切除还支持 `through_all` 或 `through_next` |
+| `params.depth2` | number | 否 | 双向盲特征的第二方向深度；不能与 `mid_plane` 同时使用 |
+| `params.edges` | string | 否 | 圆角/倒角边筛选：`all`（默认）、`axis_x`、`axis_y`、`axis_z` 或 `circular` |
 | `params.center_x` | number | 多孔切除、旋转轮廓 | 草图中心在第一个草图轴上的坐标，毫米 |
 | `params.center_y` | number | 多孔切除、旋转轮廓 | 草图中心在第二个草图轴上的坐标，毫米 |
-| `params.radius` | number | 仅圆角 | 圆角半径，毫米；作用于所有边 |
-| `params.distance` | number | 仅倒角 | 等距倒角距离，毫米；作用于所有边 |
+| `params.radius` | number | 仅圆角 | 圆角半径，毫米；作用于选中的边 |
+| `params.distance` | number | 仅倒角 | 等距倒角距离，毫米；作用于选中的边 |
 | `params.angle` | number | 否 | 旋转角度，度；默认 360 |
 | `params.axis` | string | 否 | 旋转轴，`x` 或 `y`；默认 `y` |
 | `params.draft_angle` | number | 否 | 拉伸/切除的拔模角度，度 |
@@ -309,8 +313,9 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 补充特征参数：
 
 - **`revolve`：** 轮廓必须偏离旋转轴。把 `center_x` 或 `center_y` 设为非零值，可选 `axis` 为 `x` 或 `y`，`angle` 为 1 到 360 度。
-- **`fillet`：** 必填 `radius`；对当前实体的所有边应用等半径圆角。
-- **`chamfer`：** 必填 `distance`；对当前实体的所有边应用等距倒角。
+- **`end_condition` / `depth2`：** `blind` 使用 `depth`；`mid_plane` 关于草图面对称；切除还支持 `through_all` 和 `through_next`，两者忽略 `depth`；提供 `depth2` 时盲特征变为双向特征。单实体上 `through_next` 无法解析下一面时，会退化为完全贯穿切除。
+- **`fillet`：** 必填 `radius`；对选中的边应用等半径圆角。`edges` 默认 `all`；`axis_x`、`axis_y`、`axis_z` 按模型轴向选边，`circular` 选择圆形边。
+- **`chamfer`：** 必填 `distance`；使用同样的 `edges` 筛选对选中的边应用等距倒角。
 - **`draft_angle`：** `extrude` 和 `cut` 可选，单位为度，范围 -89 到 89。
 - **`linear_pattern` / `circular_pattern` / `mirror` / `shell` / `draft`：** 作用于当前实体。`seed` 可引用同一响应中前面特征的 `name`，客户端会映射到 SolidWorks 实际生成的特征名。
 - **`sweep`：** 使用 `diameter` 指定的圆形轮廓，路径画在 `path_plane` 上；`path_shape` 为 `line` 或 `arc`，`path_length` 单位为毫米。
@@ -394,7 +399,7 @@ SolidWorks 互操作接口对版本很敏感。建模器直接调用原生特征
 
 ## 提示词工程
 
-提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.0.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
+提示词位于 [`server/prompts/`](server/prompts/)，版本为 `PROMPT_VERSION = "3.2.0"`。中文、英文和法文提示词都是原生编写，而不是运行时翻译；服务端根据可选的 `language` 字段（`zh`、`en` 或 `fr`）选择，或从请求文本自动识别。每份提示词都编码五件事：
 
 1. **输出纪律。** 只输出 JSON——没有 Markdown、没有解释、没有代码围栏。
 2. **坐标规则。** 逐基准面的轴映射，并给出 200 × 100 × 20 基体与四个孔的完整示例。
@@ -615,7 +620,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获与一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
+可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获、中面/双向几何、选择性边筛选与一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -933,7 +938,8 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 服务端在校验失败时把错误回灌给模型重试一次（`MAX_REPAIR_ATTEMPTS`），通过 `X-Vulcan-Repair-Attempts` 响应头报告次数，并在流式响应中发送 `status` 事件。
 - 新增本机运行历史（最近 50 次），支持重放、复用需求、复制 JSON 和查看每次运行状态。
 - 新增一键回滚最近一次生成：按创建顺序反向删除本次生成的特征。回滚不依赖 SolidWorks API undo；在 SolidWorks 2025 上，对分组创建的特征调用 API undo 会触发 `RPC_E_SERVERFAULT`。**修改本次结果**会先回滚再重新打开预览。
-- 提示词契约升级为 `PROMPT_VERSION = "3.1.0"`，包含原生修改模式与文档上下文补充提示。
+- 新增终止条件（`mid_plane`、`through_all`、`through_next`、双向 `depth2`）和圆角/倒角边筛选（`axis_x/y/z`、`circular`）。
+- 提示词契约升级为 `PROMPT_VERSION = "3.2.0"`，包含原生的修改、上下文、终止条件与边筛选提示。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
 - 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 
@@ -990,6 +996,7 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - [x] 文档感知生成（单位、包围盒、特征名、选中对象）。
 - [x] 模型输出未通过校验时自动修正。
 - [x] 本机运行历史、重放与一键回滚。
+- [x] 终止条件与圆角/倒角边筛选。
 
 路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
 

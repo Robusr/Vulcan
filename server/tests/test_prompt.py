@@ -9,7 +9,7 @@ from prompts import (
 
 
 def test_prompt_version_is_current():
-    assert PROMPT_VERSION == "3.1.0"
+    assert PROMPT_VERSION == "3.2.0"
 
 
 def test_revision_prompt_references_the_tree_marker():

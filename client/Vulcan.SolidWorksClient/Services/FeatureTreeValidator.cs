@@ -25,6 +25,16 @@ namespace Vulcan.SolidWorksClient.Services
             "circle", "rectangle", "polygon", "ellipse", "slot"
         };
 
+        private static readonly HashSet<string> AllowedEndConditions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "blind", "mid_plane", "through_all", "through_next"
+        };
+
+        private static readonly HashSet<string> AllowedEdgeFilters = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "all", "axis_x", "axis_y", "axis_z", "circular"
+        };
+
         private static readonly HashSet<string> AllowedDirections = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "x", "y", "z"
@@ -371,9 +381,11 @@ namespace Vulcan.SolidWorksClient.Services
                     break;
                 case "fillet":
                     RequireNumber(p, "radius", errors, prefix, 0.01);
+                    RequireString(p, "edges", errors, prefix, AllowedEdgeFilters, false);
                     break;
                 case "chamfer":
                     RequireNumber(p, "distance", errors, prefix, 0.01);
+                    RequireString(p, "edges", errors, prefix, AllowedEdgeFilters, false);
                     break;
                 case "linear_pattern":
                     ValidateLinearPattern(p, prefix, errors);
@@ -447,21 +459,48 @@ namespace Vulcan.SolidWorksClient.Services
             RequireString(p, "plane", errors, prefix);
             ValidateShape(p, errors, prefix);
 
-            if (type == "extrude")
+            if (type != "revolve")
             {
-                RequireNumber(p, "depth", errors, prefix, 0.01);
-                RequireNumber(p, "draft_angle", errors, prefix, -89, 89, false);
-                return;
-            }
-
-            if (type == "cut" || type == "hole")
-            {
+                string endCondition = RequireString(
+                    p, "end_condition", errors, prefix, AllowedEndConditions, false);
+                if (!string.IsNullOrEmpty(endCondition))
+                {
+                    endCondition = endCondition.ToLowerInvariant();
+                }
                 RequireBool(p, "through_all", errors, prefix);
                 bool throughAll = GetBool(p, "through_all", false);
-                if (!throughAll)
+                string effectiveEnd = string.IsNullOrEmpty(endCondition)
+                    ? (throughAll ? "through_all" : "blind")
+                    : endCondition;
+                if (!string.IsNullOrEmpty(endCondition)
+                    && throughAll
+                    && endCondition != "through_all")
+                {
+                    errors.Add(prefix + "end_condition 与 through_all 冲突");
+                }
+                if (type == "extrude"
+                    && (effectiveEnd == "through_all" || effectiveEnd == "through_next"))
+                {
+                    errors.Add(prefix + "extrude 仅支持 blind 或 mid_plane 终止条件");
+                }
+
+                if (effectiveEnd == "blind" || effectiveEnd == "mid_plane")
                 {
                     RequireNumber(p, "depth", errors, prefix, 0.01);
                 }
+                if (HasValue(p, "depth2"))
+                {
+                    RequireNumber(p, "depth2", errors, prefix, 0.01, double.MaxValue, false);
+                    if (effectiveEnd == "mid_plane")
+                    {
+                        errors.Add(prefix + "end_condition=mid_plane 时不能同时提供 depth2");
+                    }
+                    else if (effectiveEnd != "blind")
+                    {
+                        errors.Add(prefix + "depth2 仅用于 blind 终止条件");
+                    }
+                }
+
                 RequireNumber(p, "center_x", errors, prefix, double.MinValue, double.MaxValue, false);
                 RequireNumber(p, "center_y", errors, prefix, double.MinValue, double.MaxValue, false);
                 RequireNumber(p, "draft_angle", errors, prefix, -89, 89, false);

@@ -163,6 +163,28 @@ namespace Vulcan.Client.Tests
                 }
                 throw new Exception("expected rejection");
             });
+            Run("valid mid-plane extrude", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "depth", 20.0, "end_condition", "mid_plane")), 0));
+            Run("mid-plane extrude requires depth", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "end_condition", "mid_plane")), 1));
+            Run("valid two-sided blind extrude", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "depth", 10.0, "depth2", 20.0)), 0));
+            Run("depth2 rejected with mid-plane", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "depth", 10.0, "depth2", 20.0, "end_condition", "mid_plane")), 1));
+            Run("extrude rejects through_all", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "depth", 20.0, "through_all", true)), 1));
+            Run("extrude rejects through_next", () =>
+                ExpectErrors(Feature("extrude", P("plane", "前视基准面", "shape", "rectangle", "length", 50.0, "width", 50.0, "depth", 20.0, "end_condition", "through_next")), 1));
+            Run("through-next cut needs no depth", () =>
+                ExpectErrors(Feature("cut", P("plane", "前视基准面", "shape", "circle", "diameter", 10.0, "end_condition", "through_next", "center_x", 10.0, "center_y", 10.0)), 0));
+            Run("end_condition conflicts with through_all", () =>
+                ExpectErrors(Feature("cut", P("plane", "前视基准面", "shape", "circle", "diameter", 10.0, "through_all", true, "end_condition", "mid_plane", "depth", 10.0, "center_x", 10.0, "center_y", 10.0)), 1));
+            Run("fillet axis edge filter", () =>
+                ExpectErrors(Feature("fillet", P("radius", 3.0, "edges", "axis_z")), 0));
+            Run("fillet rejects unknown edge filter", () =>
+                ExpectErrors(Feature("fillet", P("radius", 3.0, "edges", "diagonal")), 1));
+            Run("chamfer circular edges", () =>
+                ExpectErrors(Feature("chamfer", P("distance", 2.0, "edges", "circular")), 0));
             Run("valid note", () =>
                 ExpectErrors(Feature("note", P("text", "Vulcan", "x", 20.0, "y", 20.0, "height", 5.0)), 0));
             Run("note text length limit", () =>

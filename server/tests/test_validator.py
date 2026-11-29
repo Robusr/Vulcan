@@ -530,3 +530,88 @@ def test_valid_insert_component():
 def test_insert_component_requires_cad_file():
     feature = {"feature_type": "insert_component", "params": {"path": "C:/models/base.step"}}
     assert any("sldprt" in error for error in validate_feature(feature))
+
+
+def test_extrude_mid_plane():
+    feature = plate_feature()
+    feature["params"]["end_condition"] = "mid_plane"
+    assert validate_feature(feature) == []
+
+
+def test_extrude_mid_plane_requires_depth():
+    feature = plate_feature()
+    feature["params"]["end_condition"] = "mid_plane"
+    del feature["params"]["depth"]
+    assert any("depth" in error for error in validate_feature(feature))
+
+
+def test_extrude_two_sided_blind():
+    feature = plate_feature()
+    feature["params"]["depth2"] = 30
+    assert validate_feature(feature) == []
+
+
+def test_depth2_rejected_for_mid_plane():
+    feature = plate_feature()
+    feature["params"]["end_condition"] = "mid_plane"
+    feature["params"]["depth2"] = 30
+    assert any("depth2" in error for error in validate_feature(feature))
+
+
+def test_cut_through_next_without_depth():
+    feature = {
+        "feature_type": "cut",
+        "params": {
+            "plane": "前视基准面",
+            "shape": "circle",
+            "diameter": 10,
+            "end_condition": "through_next",
+            "center_x": 10,
+            "center_y": 10,
+        },
+    }
+    assert validate_feature(feature) == []
+
+
+def test_conflicting_end_condition_and_through_all():
+    feature = {
+        "feature_type": "cut",
+        "params": {
+            "plane": "前视基准面",
+            "shape": "circle",
+            "diameter": 10,
+            "through_all": True,
+            "end_condition": "mid_plane",
+            "depth": 10,
+            "center_x": 10,
+            "center_y": 10,
+        },
+    }
+    assert any("冲突" in error for error in validate_feature(feature))
+
+
+def test_fillet_edge_filter():
+    feature = {"feature_type": "fillet", "params": {"radius": 3, "edges": "axis_z"}}
+    assert validate_feature(feature) == []
+
+
+def test_fillet_rejects_unknown_edge_filter():
+    feature = {"feature_type": "fillet", "params": {"radius": 3, "edges": "diagonal"}}
+    assert any("edges" in error for error in validate_feature(feature))
+
+
+def test_chamfer_circular_edges():
+    feature = {"feature_type": "chamfer", "params": {"distance": 2, "edges": "circular"}}
+    assert validate_feature(feature) == []
+
+
+def test_extrude_rejects_through_all():
+    feature = plate_feature()
+    feature["params"]["through_all"] = True
+    assert any("extrude" in error for error in validate_feature(feature))
+
+
+def test_extrude_rejects_through_next():
+    feature = plate_feature()
+    feature["params"]["end_condition"] = "through_next"
+    assert any("extrude" in error for error in validate_feature(feature))
