@@ -6,7 +6,7 @@ import re
 import requests
 
 from config import Config
-from prompts import get_system_prompt
+from prompts import get_context_prompt, get_revision_prompt, get_system_prompt
 from services.language import detect_language
 from services.providers import get_provider
 from utils.exceptions import APIConnectionError, LLMResponseError
@@ -39,7 +39,18 @@ class LLMClient:
         self.base_url = Config.QINIU_BASE_URL
         self.model = Config.QINIU_MODEL
 
-    def _resolve(self, api_key, base_url, model, language, provider, user_input):
+    def _resolve(
+        self,
+        api_key,
+        base_url,
+        model,
+        language,
+        provider,
+        user_input,
+        revision=False,
+        has_context=False,
+        language_hint=None,
+    ):
         effective_provider = provider or getattr(Config, "LLM_PROVIDER", "openai")
         adapter = get_provider(effective_provider)
         if adapter is None:
@@ -52,8 +63,12 @@ class LLMClient:
             requested_base_url = ""
         effective_base_url = (requested_base_url or self.base_url or "").rstrip("/")
         effective_model = (model or "").strip() or self.model
-        effective_language = language or detect_language(user_input)
+        effective_language = language or detect_language(language_hint or user_input)
         system_prompt = get_system_prompt(effective_language)
+        if revision:
+            system_prompt += "\n\n" + get_revision_prompt(effective_language)
+        if has_context:
+            system_prompt += "\n\n" + get_context_prompt(effective_language)
 
         if not effective_api_key or not effective_base_url:
             raise APIConnectionError(
@@ -83,9 +98,22 @@ class LLMClient:
         model=None,
         language=None,
         provider=None,
+        revision=False,
+        has_context=False,
+        language_hint=None,
     ):
         """Call the provider and return a parsed JSON feature tree."""
-        resolved = self._resolve(api_key, base_url, model, language, provider, user_input)
+        resolved = self._resolve(
+            api_key,
+            base_url,
+            model,
+            language,
+            provider,
+            user_input,
+            revision=revision,
+            has_context=has_context,
+            language_hint=language_hint,
+        )
         adapter = resolved["adapter"]
         url = adapter.endpoint(resolved["base_url"])
         payload = adapter.payload(
@@ -135,9 +163,22 @@ class LLMClient:
         model=None,
         language=None,
         provider=None,
+        revision=False,
+        has_context=False,
+        language_hint=None,
     ):
         """Yield text deltas from the provider for the same request."""
-        resolved = self._resolve(api_key, base_url, model, language, provider, user_input)
+        resolved = self._resolve(
+            api_key,
+            base_url,
+            model,
+            language,
+            provider,
+            user_input,
+            revision=revision,
+            has_context=has_context,
+            language_hint=language_hint,
+        )
         adapter = resolved["adapter"]
         url = adapter.endpoint(resolved["base_url"])
         payload = adapter.payload(

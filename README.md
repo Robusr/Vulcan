@@ -118,6 +118,10 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | API-first execution | Native feature APIs first. Extrusion and through-cut failures fall back to a keyboard-driven native panel; blind cuts stop instead, so a failed cut cannot silently cut through the part. |
 | Bring your own key | Set the provider key, base URL, and model in the add-in settings dialog. The key is DPAPI-encrypted on your machine and sent only to your Vulcan server, for the duration of a request. |
 | Editable preview | Every response opens in an editable JSON preview. Nothing reaches SolidWorks until you review and confirm the feature tree. |
+| Iterative revision | Continue with a follow-up instruction in the preview window; the server receives the current tree and returns a complete revised tree, never a delta. |
+| Document context | Units, bounding box, existing feature names, and the current selection travel with the request so the model can resolve references such as "this part" or "the selected face". |
+| Self-repair | A rejected model output is retried once with the validator errors fed back; the response reports how many repairs ran. |
+| Run history and rollback | The last 50 runs are stored locally. A past tree can be replayed, and the features created by a run can be removed in one rollback action. |
 | CommandManager tools | Eight commands on the Vulcan AI tab and toolbar (pane, both examples, settings, connection test, status, logs, about), task pane quick actions, and a status window with live health and the last run. |
 | Quiet install and uninstall | The installer self-elevates, registers the x64 add-in with `RegAsm`, and uninstalls cleanly without leaving a stale registration behind. |
 
@@ -178,12 +182,12 @@ The add-in registers a `Vulcan AI` CommandManager tab for parts, assemblies, and
   <sub>Request lifecycle. Seven stages across three lanes; the model call dominates latency, and confirmation is the last gate before COM.</sub>
 </p>
 
-1. **Request.** The add-in sends `{ "prompt": "..." }` to the Flask server.
+1. **Request.** The add-in sends `{ "prompt": "..." }` to the Flask server. When a document is open, it also sends a read-only `context` snapshot: units, bounding box, existing feature names, and the current selection.
 2. **Prompt assembly.** The server prepends the versioned SolidWorks domain prompt to the user text.
 3. **Model call.** Any OpenAI-compatible endpoint returns a JSON feature tree. The default request uses `temperature 0.05`, `top_p 0.95`, `max_tokens 2048`, and a 30-second timeout. The client uses the SSE endpoint and shows streamed progress; if streaming fails, it retries the non-streaming endpoint. The Anthropic adapter sends only `max_tokens`, because current Claude models reject `temperature` and `top_p`.
 4. **Recovery.** The server strips markdown code fences, then extracts the first `{` through the last `}` before parsing.
-5. **Validation.** Flask checks the envelope and validates feature parameters. The C# client deserializes the envelope into typed model classes, then reads parameters from a dictionary and applies modeler defaults.
-6. **Preview and edit.** The add-in opens the feature tree in an editable JSON window; nothing is written until you confirm.
+5. **Validation.** Flask checks the envelope and validates feature parameters. If validation fails, the server retries once with the errors and the previous output fed back to the model (`MAX_REPAIR_ATTEMPTS`). The C# client deserializes the envelope into typed model classes, then reads parameters from a dictionary and applies modeler defaults.
+6. **Preview, edit, and refine.** The add-in opens the feature tree in an editable JSON window; nothing is written until you confirm. A follow-up instruction in the same window sends `current_tree` and replaces the preview with the complete revised tree.
 7. **Execution.** `SwModeler` draws the sketch, selects it, and calls the native feature APIs, including `FeatureExtrusion3`, `FeatureCut4`, `FeatureRevolve`, `FeatureFillet3`, and `InsertFeatureChamfer`. Extrusion and through-cut failures use a keyboard-driven fallback to the native SolidWorks feature panel. A blind cut that fails at the API stops the run instead of falling back, because a simulated cut could go through the part.
 
 The model call dominates latency. Everything else is local and usually measured in milliseconds.
@@ -593,7 +597,7 @@ Silent uninstall:
 
 ## Testing
 
-The server suite uses Flask's test client and a mocked LLM client. The client has a dependency-free validator test runner, and the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.
+The server suite uses Flask's test client and a mocked LLM client, including revision, document-context, and auto-repair cases. The client has a dependency-free runner that checks the validator, request serialization (revision tree, context), history counting, and modeling sequencing; the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.
 
 ```bash
 cd server
@@ -607,7 +611,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-An optional SolidWorks smoke run exercises the real modeler. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
+An optional SolidWorks smoke run exercises the real modeler, including document-context capture and one-step rollback. It requires SolidWorks 2025 on the machine, closes the documents it creates, and restores the prompt preferences it changes:
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -633,6 +637,9 @@ VULCAN_RATE_LIMIT_MAX_KEYS="10000"
 VULCAN_TRUST_PROXY="false"
 VULCAN_ALLOW_CUSTOM_LLM_BASE_URL="true"
 MAX_PROMPT_LENGTH="4000"
+MAX_TREE_LENGTH="32768"
+MAX_CONTEXT_LENGTH="8192"
+MAX_REPAIR_ATTEMPTS="1"
 LLM_TIMEOUT="30"
 LOG_LEVEL="INFO"
 LOG_FILE="vulcan_server.log"
@@ -657,6 +664,9 @@ The `QINIU_*` names are historical: the first deployment used Qiniu Cloud. They 
 | `MAX_LLM_API_KEY_LENGTH` | `512` | Maximum accepted BYOK key length |
 | `MAX_LLM_BASE_URL_LENGTH` | `512` | Maximum accepted custom base URL length |
 | `MAX_PROMPT_LENGTH` | `4000` | Maximum prompt length in characters |
+| `MAX_TREE_LENGTH` | `32768` | Maximum characters in a revision `current_tree` |
+| `MAX_CONTEXT_LENGTH` | `8192` | Maximum characters in the document `context` |
+| `MAX_REPAIR_ATTEMPTS` | `1` | Retries for a rejected model output; `0` disables self-repair |
 | `LLM_TIMEOUT` | `30` | Upstream request timeout in seconds |
 | `LOG_LEVEL` | `INFO` | Log level; prompts are logged by length only at INFO |
 | `LOG_FILE` | `vulcan_server.log` | Rotating log file |
@@ -703,8 +713,9 @@ Non-loopback hosts must use HTTPS unless `VULCAN_ALLOW_INSECURE=true` is set for
 ### Tuning
 
 - `temperature 0.05`, `top_p 0.95`, `max_tokens 2048` in [`providers.py`](server/services/providers.py) control the model call.
+- `MAX_REPAIR_ATTEMPTS = 1` in [`config.py`](server/config.py) controls how many times a rejected output is fed back. `0` disables auto-repair.
 - `LLM_TIMEOUT = 30` in [`config.py`](server/config.py) controls the server-side request timeout.
-- `ApiClient` uses a 60-second client timeout so the server can wait out a slow model response. Keep it above `LLM_TIMEOUT`.
+- `ApiClient` uses a 120-second client timeout so the server can wait out a slow model response plus one repair attempt. Keep it above `(MAX_REPAIR_ATTEMPTS + 1) * LLM_TIMEOUT`.
 
 ## API reference
 
@@ -730,6 +741,33 @@ Request:
 |---|---|---|---|
 | `prompt` | string | yes | Natural-language request; prompts longer than `MAX_PROMPT_LENGTH` are rejected |
 | `language` | string | no | `zh`, `en`, or `fr`; detected from the prompt when omitted |
+| `current_tree` | object | no | Enables revision mode. The current valid feature tree; the server returns a complete revised tree. Limited by `MAX_TREE_LENGTH` and validated with the same rules as a model response. |
+| `context` | object | no | Read-only document snapshot: `document_type`, `document_name`, `units`, `body_count`, `feature_count`, `bbox_mm`, `features`, and `selection`. Unknown keys are dropped; limited by `MAX_CONTEXT_LENGTH`. |
+
+A revision request adds the current tree and, optionally, the document context:
+
+```json
+{
+  "prompt": "把四个孔改成直径 12mm，离边 15mm",
+  "current_tree": {
+    "features": [
+      {
+        "feature_type": "extrude",
+        "params": { "plane": "前视基准面", "shape": "rectangle", "length": 200, "width": 100, "depth": 20 }
+      }
+    ]
+  },
+  "context": {
+    "document_type": "part",
+    "units": "mm",
+    "body_count": 1,
+    "feature_count": 5,
+    "bbox_mm": [0, 0, 0, 200, 100, 20],
+    "features": [{ "name": "Boss-Extrude1", "type": "Extrusion" }],
+    "selection": [{ "type": "face", "normal": [0, 0, 1], "radius_mm": 5 }]
+  }
+}
+```
 
 Success — `200 OK` with the feature tree:
 
@@ -763,7 +801,7 @@ Errors use a small envelope:
 
 | Status | Condition |
 |---|---|
-| `400` | Missing, non-string, too long, or empty `prompt`, no valid feature envelope, or invalid feature parameters |
+| `400` | Missing, non-string, too long, or empty `prompt`; no valid feature envelope; invalid feature parameters; or an invalid or oversized `current_tree` / `context` |
 | `401` | `VULCAN_API_TOKEN` is set and the bearer token is missing or wrong |
 | `429` | The per-IP rate limit was exceeded |
 | `503` | The LLM provider is unreachable or the request timed out |
@@ -787,10 +825,13 @@ Same request body and headers as `/api/v1/generate`. The response is `text/event
 | Event | Payload |
 |---|---|
 | `delta` | `{"type":"delta","text":"..."}` for each provider text chunk |
-| `result` | `{"type":"result","data":{...}}` with the validated feature tree |
+| `status` | `{"type":"status","message":"...","attempt":1}` while the server is repairing a rejected output |
+| `result` | `{"type":"result","data":{...},"meta":{"repair_attempts":0}}` with the validated feature tree |
 | `error` | `{"type":"error","message":"...","status":400}` when the request or model output is invalid |
 
-The server accumulates the text, parses the JSON, and applies the same envelope and feature validation as the non-streaming endpoint.
+The server accumulates the text, parses the JSON, and applies the same envelope and feature validation as the non-streaming endpoint. A non-streaming response reports repairs with the `X-Vulcan-Repair-Attempts` header.
+
+**Privacy.** The optional document context is sent to the configured model provider. It contains the document name, units, bounding box, top-level feature names, and selected-object geometry; it never contains file contents.
 
 **Security.** The server supports an optional bearer token and per-IP rate limiting. It does not terminate TLS and has no user accounts. Keep `HOST=127.0.0.1` or put it behind a TLS reverse proxy, set `VULCAN_API_TOKEN`, and never enable Flask debug mode in production.
 
@@ -880,6 +921,16 @@ Server logs are written to `vulcan_server.log` in the working directory, rotated
 
 Release notes are kept in the README so the documented behavior and the shipped code stay in one place.
 
+### Unreleased
+
+- Added iterative revision: the preview window accepts follow-up instructions and sends `current_tree`; the server returns and validates the complete revised tree.
+- Generate and revision requests can carry a document context (units, bounding box, feature names, selection) for reference resolution.
+- The server retries a rejected model output once with the validator errors (`MAX_REPAIR_ATTEMPTS`), reports `X-Vulcan-Repair-Attempts`, and streams a `status` event.
+- Added local run history (last 50) with replay, prompt reuse, JSON copy, and per-run status.
+- Added one-step rollback of the last generation by removing the features the run created, in reverse order. It does not rely on SolidWorks API undo, which faults on grouped feature creation in SolidWorks 2025. **修改本次结果** rolls back and reopens the preview.
+- The prompt contract is now `PROMPT_VERSION = "3.1.0"` with native revision and context addenda.
+- The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
+
 ### 1.3.0
 
 - Added native `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft`, and `rib` features.
@@ -929,6 +980,10 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - [x] A mocked COM layer for client CI.
 - [x] A task-pane UI instead of a modal panel.
 - [x] Assembly-level operations and drawing annotations.
+- [x] Iterative revision from the preview with the current feature tree.
+- [x] Document-aware generation (units, bounding box, feature names, selection).
+- [x] Automatic repair of rejected model output.
+- [x] Local run history, replay, and one-step rollback.
 
 All planned roadmap items are complete. New work is tracked in GitHub issues.
 

@@ -1,5 +1,6 @@
 from .prompt_en import SYSTEM_PROMPT_EN
 from .prompt_fr import SYSTEM_PROMPT_FR
+from .revision import get_context_prompt, get_revision_prompt
 from .system_prompt import PROMPT_VERSION
 from .system_prompt import SYSTEM_PROMPT as SYSTEM_PROMPT_ZH
 
@@ -25,5 +26,7 @@ __all__ = [
     "SYSTEM_PROMPT_FR",
     "SYSTEM_PROMPT_ZH",
     "SYSTEM_PROMPTS",
+    "get_context_prompt",
+    "get_revision_prompt",
     "get_system_prompt",
 ]

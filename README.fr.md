@@ -118,6 +118,10 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 | Exécution API d’abord | API natives prioritaires ; en cas d’échec d’extrusion ou de coupe traversante, repli clavier dans le panneau natif. Une coupe borgne échouée arrête l’exécution pour ne pas traverser la pièce. |
 | Clé personnelle | Renseignez la clé du fournisseur, l’URL de base et le modèle dans la boîte de dialogue de réglages. La clé est chiffrée par Windows DPAPI sur votre machine et n’est transmise qu’à votre serveur Vulcan, le temps d’une requête. |
 | Aperçu éditable | Chaque réponse s’ouvre dans un aperçu JSON éditable. Rien n’atteint SolidWorks avant votre validation. |
+| Révision itérative | Continuez avec une instruction de suivi dans la fenêtre d’aperçu ; le serveur reçoit l’arbre courant et renvoie un arbre complet révisé, jamais un delta. |
+| Contexte du document | Les unités, la boîte englobante, les noms des fonctions existantes et la sélection courante accompagnent la requête pour résoudre « cette pièce » ou « la face sélectionnée ». |
+| Auto-réparation | Une sortie rejetée est renvoyée une fois au modèle avec les erreurs de validation ; la réponse indique le nombre de réparations. |
+| Historique et retour arrière | Les 50 dernières exécutions sont stockées localement. Un arbre passé peut être rejoué et les fonctions créées par une exécution peuvent être supprimées en une seule action. |
 | Outils CommandManager | Huit commandes dans l’onglet et la barre d’outils Vulcan AI (volet, deux exemples, réglages, test de connexion, état, journaux, à propos), des actions rapides dans le volet et une fenêtre d’état avec la santé en direct et la dernière exécution. |
 | Installation silencieuse | L’installateur demande l’élévation, enregistre l’add-in x64 avec `RegAsm` et se désinstalle proprement. |
 
@@ -178,12 +182,12 @@ Le module complémentaire enregistre un onglet `Vulcan AI` pour les pièces, les
   <sub>Cycle de requête. Sept étapes sur trois couloirs ; l’appel au modèle domine la latence et la confirmation est la dernière barrière avant COM.</sub>
 </p>
 
-1. **Requête.** L’add-in envoie `{ "prompt": "..." }` au serveur Flask.
+1. **Requête.** L’add-in envoie `{ "prompt": "..." }` au serveur Flask. Lorsqu’un document est ouvert, il joint aussi un instantané `context` en lecture seule : unités, boîte englobante, noms des fonctions existantes et sélection courante.
 2. **Assemblage du prompt.** Le serveur préfixe le texte utilisateur avec le prompt métier versionné.
 3. **Appel du modèle.** Un point d’accès compatible OpenAI renvoie un arbre de fonctions JSON. La requête par défaut utilise `temperature 0.05`, `top_p 0.95`, `max_tokens 2048` et un délai de 30 secondes. Le client utilise l’endpoint SSE et affiche la progression ; si le flux échoue, il réessaie sans streaming. L’adaptateur Anthropic n’envoie que `max_tokens`, car les modèles Claude actuels refusent `temperature` et `top_p`.
 4. **Récupération.** Le serveur retire les balises de code Markdown, puis extrait du premier `{` au dernier `}` avant l’analyse.
-5. **Validation.** Flask vérifie l’enveloppe et valide les paramètres des fonctions. Le client C# désérialise l’enveloppe en classes typées, puis lit les paramètres dans un dictionnaire et applique les valeurs par défaut du modeleur.
-6. **Aperçu et édition.** L’add-in ouvre l’arbre dans une fenêtre JSON éditable ; rien n’est écrit avant confirmation.
+5. **Validation.** Flask vérifie l’enveloppe et valide les paramètres des fonctions. Si la validation échoue, le serveur renvoie une fois les erreurs et la sortie précédente au modèle (`MAX_REPAIR_ATTEMPTS`). Le client C# désérialise l’enveloppe en classes typées, puis lit les paramètres dans un dictionnaire et applique les valeurs par défaut du modeleur.
+6. **Aperçu, édition et révision.** L’add-in ouvre l’arbre dans une fenêtre JSON éditable ; rien n’est écrit avant confirmation. Une instruction de suivi dans la même fenêtre envoie `current_tree` et remplace l’aperçu par l’arbre complet révisé.
 7. **Exécution.** `SwModeler` dessine l’esquisse, la sélectionne et appelle les API natives, notamment `FeatureExtrusion3`, `FeatureCut4`, `FeatureRevolve`, `FeatureFillet3` et `InsertFeatureChamfer`. En cas d’échec d’extrusion ou de coupe traversante, un repli clavier ouvre le panneau natif de SolidWorks ; une coupe borgne échouée arrête l’exécution en conservant l’esquisse.
 
 L’appel au modèle domine la latence. Tout le reste est local et se mesure généralement en millisecondes.
@@ -593,7 +597,7 @@ Désinstallation silencieuse :
 
 ## Tests
 
-La suite serveur utilise le client de test Flask et un client LLM simulé. Le client dispose d’un lanceur de tests de validation sans dépendance ; les workflows GitHub Actions couvrent la compilation et les deux suites de tests, tandis que l’installateur est construit localement avec `build_installer.ps1`.
+La suite serveur utilise le client de test Flask et un client LLM simulé, y compris les cas de révision, de contexte de document et d’auto-réparation. Le client dispose d’un lanceur sans dépendance qui vérifie le validateur, la sérialisation des requêtes (arbre de révision, contexte), le comptage de l’historique et le séquencement de modélisation ; les workflows GitHub Actions couvrent la compilation et les deux suites de tests, tandis que l’installateur est construit localement avec `build_installer.ps1`.
 
 ```bash
 cd server
@@ -607,7 +611,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
+Une exécution de fumée SolidWorks optionnelle utilise le vrai modeleur, y compris la capture du contexte du document et le retour arrière en une étape. Elle nécessite SolidWorks 2025, ferme les documents qu’elle crée et restaure les préférences de boîte de dialogue qu’elle modifie :
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -633,6 +637,9 @@ VULCAN_RATE_LIMIT_MAX_KEYS="10000"
 VULCAN_TRUST_PROXY="false"
 VULCAN_ALLOW_CUSTOM_LLM_BASE_URL="true"
 MAX_PROMPT_LENGTH="4000"
+MAX_TREE_LENGTH="32768"
+MAX_CONTEXT_LENGTH="8192"
+MAX_REPAIR_ATTEMPTS="1"
 LLM_TIMEOUT="30"
 LOG_LEVEL="INFO"
 LOG_FILE="vulcan_server.log"
@@ -657,6 +664,9 @@ Les noms `QINIU_*` sont historiques : le premier déploiement utilisait Qiniu Cl
 | `MAX_LLM_API_KEY_LENGTH` | `512` | Longueur maximale acceptée pour une clé BYOK |
 | `MAX_LLM_BASE_URL_LENGTH` | `512` | Longueur maximale acceptée pour une URL de base personnalisée |
 | `MAX_PROMPT_LENGTH` | `4000` | Longueur maximale du prompt en caractères |
+| `MAX_TREE_LENGTH` | `32768` | Nombre maximal de caractères pour `current_tree` en mode révision |
+| `MAX_CONTEXT_LENGTH` | `8192` | Nombre maximal de caractères pour le `context` du document |
+| `MAX_REPAIR_ATTEMPTS` | `1` | Nombre de nouvelles tentatives pour une sortie rejetée ; `0` désactive l’auto-réparation |
 | `LLM_TIMEOUT` | `30` | Délai d’expiration de l’appel au fournisseur en secondes |
 | `LOG_LEVEL` | `INFO` | Niveau de journalisation ; les prompts ne sont journalisés qu’en longueur à INFO |
 | `LOG_FILE` | `vulcan_server.log` | Fichier de journal avec rotation |
@@ -703,8 +713,9 @@ Les hôtes non locaux doivent utiliser HTTPS, sauf si `VULCAN_ALLOW_INSECURE=tru
 ### Réglages
 
 - `temperature 0.05`, `top_p 0.95`, `max_tokens 2048` dans [`providers.py`](server/services/providers.py) contrôlent l’appel au modèle.
+- `MAX_REPAIR_ATTEMPTS = 1` dans [`config.py`](server/config.py) contrôle le nombre de renvois d’une sortie rejetée. `0` désactive l’auto-réparation.
 - `LLM_TIMEOUT = 30` dans [`config.py`](server/config.py) contrôle le délai côté serveur.
-- `ApiClient` utilise un délai client de 60 secondes pour laisser le serveur attendre une réponse lente du modèle. Gardez-le au-dessus de `LLM_TIMEOUT`.
+- `ApiClient` utilise un délai client de 120 secondes pour laisser le serveur attendre une réponse lente du modèle et une tentative de réparation. Gardez-le au-dessus de `(MAX_REPAIR_ATTEMPTS + 1) * LLM_TIMEOUT`.
 
 ## Référence API
 
@@ -730,6 +741,33 @@ Requête :
 |---|---|---|---|
 | `prompt` | string | oui | Demande en langage naturel ; au-delà de `MAX_PROMPT_LENGTH`, la requête est refusée |
 | `language` | string | non | `zh`, `en` ou `fr` ; détecté depuis le prompt s’il est omis |
+| `current_tree` | object | non | Active le mode révision. Arbre de fonctions valide courant ; le serveur renvoie un arbre complet révisé. Limité par `MAX_TREE_LENGTH` et validé selon les mêmes règles qu’une réponse du modèle. |
+| `context` | object | non | Instantané du document en lecture seule : `document_type`, `document_name`, `units`, `body_count`, `feature_count`, `bbox_mm`, `features` et `selection`. Les clés inconnues sont ignorées ; limité par `MAX_CONTEXT_LENGTH`. |
+
+Une requête de révision ajoute l’arbre courant et, éventuellement, le contexte du document :
+
+```json
+{
+  "prompt": "把四个孔改成直径 12mm，离边 15mm",
+  "current_tree": {
+    "features": [
+      {
+        "feature_type": "extrude",
+        "params": { "plane": "前视基准面", "shape": "rectangle", "length": 200, "width": 100, "depth": 20 }
+      }
+    ]
+  },
+  "context": {
+    "document_type": "part",
+    "units": "mm",
+    "body_count": 1,
+    "feature_count": 5,
+    "bbox_mm": [0, 0, 0, 200, 100, 20],
+    "features": [{ "name": "Boss-Extrude1", "type": "Extrusion" }],
+    "selection": [{ "type": "face", "normal": [0, 0, 1], "radius_mm": 5 }]
+  }
+}
+```
 
 Succès — `200 OK` avec l’arbre de fonctions :
 
@@ -763,7 +801,7 @@ Les erreurs utilisent une petite enveloppe :
 
 | Statut | Condition |
 |---|---|
-| `400` | `prompt` absent, non textuel, trop long ou vide, aucune enveloppe de fonctions valide, ou paramètres de fonction invalides |
+| `400` | `prompt` absent, non textuel, trop long ou vide ; aucune enveloppe de fonctions valide ; paramètres de fonction invalides ; ou `current_tree` / `context` invalide ou trop volumineux |
 | `401` | `VULCAN_API_TOKEN` est défini et le jeton Bearer est absent ou incorrect |
 | `429` | La limite par IP est dépassée |
 | `503` | Le fournisseur LLM est injoignable ou la requête a expiré |
@@ -787,10 +825,13 @@ Même corps de requête et mêmes en-têtes que `/api/v1/generate`. La réponse 
 | Événement | Charge utile |
 |---|---|
 | `delta` | `{"type":"delta","text":"..."}` pour chaque fragment du fournisseur |
-| `result` | `{"type":"result","data":{...}}` avec l’arbre de fonctions validé |
+| `status` | `{"type":"status","message":"...","attempt":1}` pendant que le serveur répare une sortie rejetée |
+| `result` | `{"type":"result","data":{...},"meta":{"repair_attempts":0}}` avec l’arbre de fonctions validé |
 | `error` | `{"type":"error","message":"...","status":400}` si la requête ou la sortie est invalide |
 
-Le serveur accumule le texte, analyse le JSON et applique la même validation que l’endpoint non streamé.
+Le serveur accumule le texte, analyse le JSON et applique la même validation que l’endpoint non streamé. Une réponse non streamée signale les réparations via l’en-tête `X-Vulcan-Repair-Attempts`.
+
+**Confidentialité.** Le contexte de document optionnel est envoyé au fournisseur de modèle configuré. Il contient le nom du document, les unités, la boîte englobante, les noms des fonctions de premier niveau et la géométrie des objets sélectionnés ; il ne contient jamais le contenu des fichiers.
 
 **Sécurité.** Le serveur prend en charge un jeton Bearer optionnel et une limitation par IP. Il ne termine pas TLS et n’a pas de comptes utilisateurs. Gardez `HOST=127.0.0.1` ou placez-le derrière un proxy inverse TLS, définissez `VULCAN_API_TOKEN`, et n’activez jamais le mode debug Flask en production.
 
@@ -880,6 +921,16 @@ Les journaux serveur sont écrits dans `vulcan_server.log` dans le répertoire d
 
 Les notes de version restent dans le README pour que le comportement documenté et le code livré restent cohérents.
 
+### Unreleased
+
+- Ajout de la révision itérative : la fenêtre d’aperçu accepte des instructions de suivi et envoie `current_tree` ; le serveur renvoie et valide l’arbre complet révisé.
+- Les requêtes de génération et de révision peuvent joindre un contexte de document (unités, boîte englobante, noms de fonctions, sélection) pour résoudre les références.
+- Le serveur renvoie une fois au modèle une sortie rejetée avec les erreurs de validation (`MAX_REPAIR_ATTEMPTS`), expose `X-Vulcan-Repair-Attempts` et émet un événement `status` en flux.
+- Ajout d’un historique local (50 dernières exécutions) avec rejeu, réutilisation du prompt, copie JSON et statut par exécution.
+- Retour arrière en une étape de la dernière génération en supprimant dans l’ordre inverse les fonctions créées. Il ne dépend pas de l’API undo de SolidWorks, qui déclenche une erreur `RPC_E_SERVERFAULT` sur la création groupée de fonctions dans SolidWorks 2025. **修改本次结果** effectue le retour arrière puis rouvre l’aperçu.
+- Le contrat du prompt passe à `PROMPT_VERSION = "3.1.0"` avec des ajouts natifs pour la révision et le contexte.
+- Le volet et le panneau modal peuvent annuler une requête en cours ; la génération et la révision indiquent si le serveur a réparé sa sortie.
+
 ### 1.3.0
 
 - Ajout des fonctions natives `linear_pattern`, `circular_pattern`, `mirror`, `shell`, `draft`, `sweep`, `loft` et `rib`.
@@ -929,6 +980,10 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - [x] Couche COM simulée pour la CI client.
 - [x] Interface en volet des tâches au lieu d’un panneau modal.
 - [x] Opérations au niveau assemblage et annotations de mise en plan.
+- [x] Révision itérative depuis l’aperçu avec l’arbre de fonctions courant.
+- [x] Génération consciente du document (unités, boîte englobante, noms de fonctions, sélection).
+- [x] Réparation automatique des sorties rejetées.
+- [x] Historique local, rejeu et retour arrière en une étape.
 
 Tous les éléments prévus de la feuille de route sont terminés. Les nouveaux travaux sont suivis dans les issues GitHub.
 

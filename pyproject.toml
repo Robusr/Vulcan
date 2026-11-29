@@ -11,6 +11,7 @@ known-first-party = ["app", "config", "prompts", "services", "utils"]
 
 [tool.ruff.lint.per-file-ignores]
 "server/prompts/system_prompt.py" = ["E501"]
+"server/prompts/revision.py" = ["E501"]
 
 [tool.black]
 line-length = 100

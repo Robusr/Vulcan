@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using Vulcan.SolidWorksClient.Models;
 using Vulcan.SolidWorksClient.Services;
 
@@ -167,7 +168,85 @@ namespace Vulcan.Client.Tests
                 ExpectErrors(Feature("insert_component", P("path", "C:/models/base.sldprt", "fixed", true)), 0));
             Run("insert component requires CAD file", () =>
                 ExpectErrors(Feature("insert_component", P("path", "C:/models/base.step")), 1));
-            Run("client timeout exceeds server timeout", () => ExpectApiTimeout(60));
+            Run("client timeout allows a repair retry", () => ExpectApiTimeout(120));
+            Run("request omits empty revision fields", () =>
+            {
+                JObject request = JObject.Parse(ApiRequestBuilder.Build("a plate"));
+                Expect((string)request["prompt"] == "a plate", "prompt");
+                Expect(request["current_tree"] == null, "no current_tree");
+                Expect(request["context"] == null, "no context");
+            });
+            Run("request carries the current tree", () =>
+            {
+                JObject request = JObject.Parse(
+                    ApiRequestBuilder.Build("make the holes 12mm", Plate()));
+                Expect(request["current_tree"] != null, "current_tree");
+                Expect((string)request["current_tree"]["feature_type"] == "extrude", "tree type");
+                Expect(request["context"] == null, "no context");
+            });
+            Run("request carries document context", () =>
+            {
+                var context = new DocumentContext
+                {
+                    document_type = "part",
+                    units = "mm",
+                    body_count = 1,
+                    feature_count = 2,
+                    bbox_mm = new[] { 0.0, 0.0, 0.0, 200.0, 100.0, 20.0 },
+                    features = new List<ContextFeature>
+                    {
+                        new ContextFeature { name = "Boss-Extrude1", type = "Extrusion" }
+                    },
+                    selection = new List<SelectionItem>
+                    {
+                        new SelectionItem
+                        {
+                            type = "face",
+                            normal = new[] { 0.0, 0.0, 1.0 },
+                            point = new[] { 10.0, 20.0, 30.0 }
+                        }
+                    }
+                };
+
+                JObject request = JObject.Parse(
+                    ApiRequestBuilder.Build("add a hole", Multi(), context));
+                Expect(request["current_tree"] != null, "current_tree");
+                Expect((string)request["context"]["document_type"] == "part", "document type");
+                Expect((int)request["context"]["body_count"] == 1, "body count");
+                Expect(request["context"]["features"][0]["name"] != null, "feature name");
+                Expect(request["context"]["selection"][0]["normal"] != null, "normal");
+                Expect(request["context"]["selection"][0]["radius_mm"] == null, "null radius omitted");
+            });
+            Run("history feature count", () =>
+            {
+                Expect(RunHistoryStore.CountFeatures(Plate()) == 1, "single");
+                Expect(RunHistoryStore.CountFeatures(Multi()) == 4, "multi");
+                Expect(RunHistoryStore.CountFeatures(null) == 0, "null");
+            });
+            Run("oversized context is trimmed", () =>
+            {
+                var context = new DocumentContext
+                {
+                    document_type = "part",
+                    units = "mm",
+                    feature_count = 100,
+                    features = new List<ContextFeature>()
+                };
+                for (int i = 0; i < 100; i++)
+                {
+                    context.features.Add(new ContextFeature
+                    {
+                        name = new string('x', 120) + i,
+                        type = "Extrusion"
+                    });
+                }
+
+                string json = ApiRequestBuilder.Build("edit", Plate(), context);
+                Expect(json.Length < 12000, "request stays bounded");
+                JObject request = JObject.Parse(json);
+                Expect(request["context"] != null, "context kept");
+                Expect(((JArray)request["context"]["features"]).Count < 100, "features trimmed");
+            });
 
             Console.WriteLine(
                 _failures == 0

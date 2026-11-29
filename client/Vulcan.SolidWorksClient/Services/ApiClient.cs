@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -17,6 +18,11 @@ namespace Vulcan.SolidWorksClient.Services
         private const string DefaultBaseUrl = "http://127.0.0.1:5000";
         private readonly HttpClient _httpClient;
         private readonly string _baseUrl;
+
+        /// <summary>
+        /// Number of automatic repair attempts the server reported for the last request.
+        /// </summary>
+        public int LastRepairAttempts { get; private set; }
 
         public ApiClient(string baseUrl = null, string apiToken = null)
         {
@@ -52,9 +58,10 @@ namespace Vulcan.SolidWorksClient.Services
                     "非本机服务端必须使用 HTTPS。若在可信局域网内测试，请设置 VULCAN_ALLOW_INSECURE=true。");
             }
 
+            // Allows the original model call plus one automatic repair attempt.
             _httpClient = new HttpClient
             {
-                Timeout = TimeSpan.FromSeconds(60)
+                Timeout = TimeSpan.FromSeconds(120)
             };
             _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
             if (!string.IsNullOrWhiteSpace(token))
@@ -84,18 +91,22 @@ namespace Vulcan.SolidWorksClient.Services
         /// <summary>
         /// 调用生成接口，获取建模参数。
         /// </summary>
-        public async Task<ModelData> GenerateModelAsync(string userPrompt)
+        public async Task<ModelData> GenerateModelAsync(
+            string userPrompt,
+            ModelData currentTree = null,
+            DocumentContext context = null)
         {
+            LastRepairAttempts = 0;
             try
             {
                 Logger.Info($"正在调用后端接口，prompt 长度：{userPrompt?.Length ?? 0}");
 
-                var request = new ApiRequest { prompt = userPrompt };
-                string jsonContent = JsonConvert.SerializeObject(request);
+                string jsonContent = ApiRequestBuilder.Build(userPrompt, currentTree, context);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
                 var response = await _httpClient.PostAsync($"{_baseUrl}/api/v1/generate", content);
                 string responseContent = await response.Content.ReadAsStringAsync();
+                CaptureRepairHeader(response);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -144,13 +155,15 @@ namespace Vulcan.SolidWorksClient.Services
         public async Task<ModelData> GenerateModelStreamAsync(
             string userPrompt,
             IProgress<string> progress,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            ModelData currentTree = null,
+            DocumentContext context = null)
         {
+            LastRepairAttempts = 0;
             try
             {
                 Logger.Info($"正在流式调用后端接口，prompt 长度：{userPrompt?.Length ?? 0}");
-                var request = new ApiRequest { prompt = userPrompt };
-                string jsonContent = JsonConvert.SerializeObject(request);
+                string jsonContent = ApiRequestBuilder.Build(userPrompt, currentTree, context);
                 using (var content = new StringContent(jsonContent, Encoding.UTF8, "application/json"))
                 using (var message = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/api/v1/generate/stream"))
                 {
@@ -162,7 +175,7 @@ namespace Vulcan.SolidWorksClient.Services
                             response.StatusCode == HttpStatusCode.MethodNotAllowed)
                         {
                             Logger.Info("服务端不支持流式接口，回退到普通请求");
-                            return await GenerateModelAsync(userPrompt);
+                            return await GenerateModelAsync(userPrompt, currentTree, context);
                         }
 
                         if (!response.IsSuccessStatusCode)
@@ -206,8 +219,21 @@ namespace Vulcan.SolidWorksClient.Services
                                         progress.Report($"正在生成参数... 已接收 {received} 字符");
                                     }
                                 }
+                                else if (type == "status")
+                                {
+                                    string status = (string)evt["message"];
+                                    if (progress != null && !string.IsNullOrWhiteSpace(status))
+                                    {
+                                        progress.Report(status);
+                                    }
+                                }
                                 else if (type == "result")
                                 {
+                                    JToken meta = evt["meta"];
+                                    if (meta != null && meta["repair_attempts"] != null)
+                                    {
+                                        LastRepairAttempts = meta["repair_attempts"].Value<int>();
+                                    }
                                     var data = evt["data"] == null
                                         ? null
                                         : evt["data"].ToObject<ModelData>();
@@ -232,6 +258,11 @@ namespace Vulcan.SolidWorksClient.Services
             }
             catch (TaskCanceledException timeoutEx)
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    Logger.Info("用户取消了流式请求");
+                    throw new OperationCanceledException(cancellationToken);
+                }
                 string errorMsg = "后端接口请求超时，请检查后端服务是否启动";
                 Logger.Error(errorMsg, timeoutEx);
                 throw new Exception(errorMsg);
@@ -246,6 +277,29 @@ namespace Vulcan.SolidWorksClient.Services
             {
                 Logger.Error($"流式接口调用失败：{ex.Message}", ex);
                 throw;
+            }
+        }
+
+        private void CaptureRepairHeader(HttpResponseMessage response)
+        {
+            LastRepairAttempts = 0;
+            if (response == null)
+            {
+                return;
+            }
+
+            IEnumerable<string> values;
+            if (response.Headers.TryGetValues("X-Vulcan-Repair-Attempts", out values))
+            {
+                foreach (string value in values)
+                {
+                    int attempts;
+                    if (int.TryParse(value, out attempts))
+                    {
+                        LastRepairAttempts = attempts;
+                        return;
+                    }
+                }
             }
         }
 

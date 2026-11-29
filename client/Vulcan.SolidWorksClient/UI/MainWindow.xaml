@@ -171,6 +171,26 @@
                         Content="圆角示例"
                         Style="{StaticResource ChipButton}"
                         Tag="给当前零件的所有边添加 3mm 圆角" />
+                    <Button
+                        x:Name="HistoryBtn"
+                        AutomationProperties.Name="历史"
+                        Click="HistoryBtn_Click"
+                        Content="历史"
+                        Style="{StaticResource ChipButton}" />
+                    <Button
+                        x:Name="ModifyRunBtn"
+                        AutomationProperties.Name="修改本次结果"
+                        Click="ModifyRunBtn_Click"
+                        Content="修改本次结果"
+                        Style="{StaticResource ChipButton}"
+                        Visibility="Collapsed" />
+                    <Button
+                        x:Name="UndoRunBtn"
+                        AutomationProperties.Name="回滚本次生成"
+                        Click="UndoRunBtn_Click"
+                        Content="回滚本次生成"
+                        Style="{StaticResource ChipButton}"
+                        Visibility="Collapsed" />
                 </WrapPanel>
 
                 <Grid Grid.Row="6">
@@ -242,7 +262,7 @@
             <TextBlock
                 Grid.Column="1"
                 Style="{StaticResource CaptionText}"
-                Text="Vulcan 1.2.1" />
+                Text="Vulcan 1.3.0" />
         </Grid>
     </Grid>
 </Window>

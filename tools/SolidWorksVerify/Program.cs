@@ -46,6 +46,7 @@ namespace SwVerify
                 failures += RunScenario(template, "counterbore", Counterbore(), "沉孔");
                 failures += RunScenario(template, "countersink", Countersink(), "埋头孔");
                 failures += RunScenario(template, "hole-array", HoleArray(), "孔阵列");
+                failures += RunRollback(template);
                 string drawingTemplate = ResolveTemplate("*.drwdot");
                 if (drawingTemplate != null)
                 {
@@ -215,6 +216,104 @@ namespace SwVerify
                     }
                 }
             }
+        }
+
+        private static int RunRollback(string template)
+        {
+            Console.WriteLine("=== SCENARIO rollback ===");
+            ModelDoc2 doc = null;
+            try
+            {
+                doc = _swApp.NewDocument(template, 0, 0, 0) as ModelDoc2;
+                if (doc == null)
+                {
+                    PrintErrors("rollback");
+                    Console.WriteLine("FAIL rollback: NewDocument returned null");
+                    return 1;
+                }
+
+                var modeler = new SwModeler(_swApp);
+                int before = CountFeatures(doc);
+                modeler.ExecuteModeling(Plate(), "rollback smoke");
+                int afterRun = CountFeatures(doc);
+
+                if (!modeler.HasRollbackRun())
+                {
+                    Console.WriteLine("FAIL rollback: no rollback record");
+                    return 1;
+                }
+
+                DocumentContext context = modeler.CaptureDocumentContext();
+                if (context == null
+                    || context.document_type != "part"
+                    || context.body_count < 1
+                    || context.feature_count <= 0)
+                {
+                    Console.WriteLine(
+                        "FAIL rollback: unexpected context "
+                        + (context == null
+                            ? "<null>"
+                            : context.document_type + "/" + context.body_count + "/" + context.feature_count));
+                    return 1;
+                }
+
+                int undone;
+                string message;
+                if (!modeler.TryRollbackLastRun(out undone, out message))
+                {
+                    Console.WriteLine("FAIL rollback: " + message);
+                    return 1;
+                }
+
+                int afterUndo = CountFeatures(doc);
+                if (afterUndo != before || undone <= 0)
+                {
+                    Console.WriteLine(
+                        "FAIL rollback: before=" + before
+                        + " afterRun=" + afterRun
+                        + " afterUndo=" + afterUndo
+                        + " undone=" + undone);
+                    return 1;
+                }
+
+                Console.WriteLine(
+                    "  context: " + context.feature_count + " features, "
+                    + context.body_count + " bodies, units=" + context.units);
+                Console.WriteLine("  rollback: removed " + undone + " features");
+                Console.WriteLine("PASS rollback");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FAIL rollback: " + ex.Message);
+                return 1;
+            }
+            finally
+            {
+                if (doc != null)
+                {
+                    try
+                    {
+                        _swApp.QuitDoc(doc.GetTitle());
+                    }
+                    catch (Exception closeEx)
+                    {
+                        Console.WriteLine("close failed: " + closeEx.Message);
+                    }
+                }
+            }
+        }
+
+        private static int CountFeatures(ModelDoc2 doc)
+        {
+            int count = 0;
+            Feature feature = doc.FirstFeature() as Feature;
+            while (feature != null)
+            {
+                count++;
+                feature = feature.GetNextFeature() as Feature;
+            }
+            return count;
         }
 
         private static void Inspect(ModelDoc2 doc)

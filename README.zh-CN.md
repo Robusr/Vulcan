@@ -118,6 +118,10 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | API 优先执行 | 优先调用原生特征 API；拉伸和贯穿切除失败时，使用键盘驱动的原生面板兜底；盲切失败则中止本次运行，避免模拟深度切穿零件。 |
 | 自带密钥 | 在插件设置对话框中填写提供商密钥、Base URL 和模型。密钥用 Windows DPAPI 在本机加密，仅在一次请求期间发送到你自己的 Vulcan 服务端。 |
 | 可编辑预览 | 每份响应都会打开可编辑的 JSON 预览，确认之前不会写入 SolidWorks。 |
+| 多轮修改 | 在预览窗口继续输入修改指令；服务端接收当前特征树并返回完整的修改后树，而不是增量。 |
+| 文档上下文 | 单位、包围盒、现有特征名和当前选中对象随请求发送，让模型理解“这个零件”“选中的面”等指代。 |
+| 自动修正 | 模型输出未通过校验时，把错误和上一次输出回灌给模型重试一次，并在响应中报告修正次数。 |
+| 运行历史与回滚 | 本机保存最近 50 次运行，可重放历史特征树；一次运行创建的特征可通过一个回滚动作全部移除。 |
 | CommandManager 工具 | Vulcan AI 标签页与工具栏提供 8 个命令（面板、两个示例、设置、连接测试、状态、日志、关于），任务窗格提供快捷操作，状态窗口显示实时健康与最近运行。 |
 | 静默安装与卸载 | 安装包自动提权，静默调用 `RegAsm` 注册 x64 插件，卸载时干净移除注册。 |
 
@@ -178,12 +182,12 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
   <sub>请求生命周期。七个阶段分布在三条泳道；模型调用占据主要延迟，人工确认是进入 COM 之前的最后一道闸门。</sub>
 </p>
 
-1. **请求。** 插件把 `{ "prompt": "..." }` 发送到 Flask 服务端。
+1. **请求。** 插件把 `{ "prompt": "..." }` 发送到 Flask 服务端。若当前打开了文档，还会附带只读的 `context` 快照：单位、包围盒、现有特征名和当前选中对象。
 2. **提示词组装。** 服务端在用户文本前拼接版本化的 SolidWorks 领域提示词。
 3. **模型调用。** 任意 OpenAI 兼容端点返回 JSON 特征树。默认参数为 `temperature 0.05`、`top_p 0.95`、`max_tokens 2048`，超时 30 秒。客户端优先使用 SSE 端点并显示流式进度；流式失败时回退到非流式端点。Anthropic 适配器只发送 `max_tokens`，因为当前 Claude 模型不接受 `temperature` 与 `top_p`。
 4. **恢复。** 服务端去除 Markdown 代码围栏，再截取第一个 `{` 到最后一个 `}` 后解析。
-5. **校验。** Flask 检查响应信封并校验特征参数；C# 客户端把信封反序列化为类型化模型类，再从参数字典读取参数并应用建模器默认值。
-6. **预览与编辑。** 插件打开可编辑的 JSON 窗口；确认之前不会写入文档。
+5. **校验。** Flask 检查响应信封并校验特征参数；校验失败时，服务端会把错误和上一次输出回灌给模型重试一次（`MAX_REPAIR_ATTEMPTS`）。C# 客户端把信封反序列化为类型化模型类，再从参数字典读取参数并应用建模器默认值。
+6. **预览、编辑与修改。** 插件打开可编辑的 JSON 窗口；确认之前不会写入文档。在同一窗口继续输入修改指令时，客户端发送 `current_tree`，并用服务端返回的完整修改后树替换预览。
 7. **执行。** `SwModeler` 绘制草图、选中草图，并调用原生特征 API，包括 `FeatureExtrusion3`、`FeatureCut4`、`FeatureRevolve`、`FeatureFillet3` 和 `InsertFeatureChamfer`。拉伸或贯穿切除失败时，键盘驱动的兜底方案会打开 SolidWorks 原生特征面板；盲切失败则中止本次运行，保留草图而不写入切除。
 
 模型调用占据绝大部分延迟；其余步骤都在本地，通常在毫秒级。
@@ -593,7 +597,7 @@ Vulcan-Setup-1.3.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 ## 测试
 
-服务端测试使用 Flask 测试客户端和模拟的大模型客户端。客户端带有无额外依赖的校验器测试程序；GitHub Actions 工作流覆盖构建与两套测试，安装包通过 `build_installer.ps1` 在本地构建。
+服务端测试使用 Flask 测试客户端和模拟的大模型客户端，覆盖多轮修改、文档上下文与自动修正。客户端带有无额外依赖的测试程序，检查校验器、请求序列化（修改特征树、上下文）、历史计数与建模顺序；GitHub Actions 工作流覆盖构建与两套测试，安装包通过 `build_installer.ps1` 在本地构建。
 
 ```bash
 cd server
@@ -607,7 +611,7 @@ msbuild client\tests\Vulcan.Client.Tests\Vulcan.Client.Tests.csproj /p:Configura
 client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 ```
 
-可选的 SolidWorks 冒烟验证会运行真实建模器。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
+可选的 SolidWorks 冒烟验证会运行真实建模器，并验证文档上下文捕获与一键回滚。它要求本机安装 SolidWorks 2025，会自动关闭自己创建的文档，并恢复修改过的提示偏好：
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -633,6 +637,9 @@ VULCAN_RATE_LIMIT_MAX_KEYS="10000"
 VULCAN_TRUST_PROXY="false"
 VULCAN_ALLOW_CUSTOM_LLM_BASE_URL="true"
 MAX_PROMPT_LENGTH="4000"
+MAX_TREE_LENGTH="32768"
+MAX_CONTEXT_LENGTH="8192"
+MAX_REPAIR_ATTEMPTS="1"
 LLM_TIMEOUT="30"
 LOG_LEVEL="INFO"
 LOG_FILE="vulcan_server.log"
@@ -657,6 +664,9 @@ LOG_FILE="vulcan_server.log"
 | `MAX_LLM_API_KEY_LENGTH` | `512` | 允许的 BYOK 密钥最大长度 |
 | `MAX_LLM_BASE_URL_LENGTH` | `512` | 允许的自定义 Base URL 最大长度 |
 | `MAX_PROMPT_LENGTH` | `4000` | 提示词最大字符数 |
+| `MAX_TREE_LENGTH` | `32768` | 修改请求中 `current_tree` 的最大字符数 |
+| `MAX_CONTEXT_LENGTH` | `8192` | 文档 `context` 的最大字符数 |
+| `MAX_REPAIR_ATTEMPTS` | `1` | 模型输出未通过校验时的重试次数；`0` 表示关闭自动修正 |
 | `LLM_TIMEOUT` | `30` | 上游请求超时秒数 |
 | `LOG_LEVEL` | `INFO` | 日志级别；INFO 只记录提示词长度 |
 | `LOG_FILE` | `vulcan_server.log` | 轮转日志文件 |
@@ -703,8 +713,9 @@ setx VULCAN_API_TOKEN "your-shared-token"
 ### 参数调节
 
 - [`providers.py`](server/services/providers.py) 中的 `temperature 0.05`、`top_p 0.95`、`max_tokens 2048` 控制模型调用。
+- [`config.py`](server/config.py) 中的 `MAX_REPAIR_ATTEMPTS = 1` 控制校验失败后的回灌重试次数；设为 `0` 可关闭自动修正。
 - [`config.py`](server/config.py) 中的 `LLM_TIMEOUT = 30` 控制服务端请求超时。
-- `ApiClient` 使用 60 秒客户端超时，确保服务端能等完较慢的模型响应。请保持它大于 `LLM_TIMEOUT`。
+- `ApiClient` 使用 120 秒客户端超时，确保服务端能等完较慢的模型响应和一次自动修正。请保持它大于 `(MAX_REPAIR_ATTEMPTS + 1) * LLM_TIMEOUT`。
 
 ## API 参考
 
@@ -730,6 +741,33 @@ setx VULCAN_API_TOKEN "your-shared-token"
 |---|---|---|---|
 | `prompt` | string | 是 | 自然语言需求；超过 `MAX_PROMPT_LENGTH` 会被拒绝 |
 | `language` | string | 否 | `zh`、`en` 或 `fr`；省略时从提示词自动识别 |
+| `current_tree` | object | 否 | 开启修改模式。当前有效的特征树；服务端返回完整的修改后树。受 `MAX_TREE_LENGTH` 限制，并按模型响应的同一规则校验。 |
+| `context` | object | 否 | 只读文档快照：`document_type`、`document_name`、`units`、`body_count`、`feature_count`、`bbox_mm`、`features` 和 `selection`。未知字段会被丢弃，受 `MAX_CONTEXT_LENGTH` 限制。 |
+
+修改请求会附带当前特征树，并可选附带文档上下文：
+
+```json
+{
+  "prompt": "把四个孔改成直径 12mm，离边 15mm",
+  "current_tree": {
+    "features": [
+      {
+        "feature_type": "extrude",
+        "params": { "plane": "前视基准面", "shape": "rectangle", "length": 200, "width": 100, "depth": 20 }
+      }
+    ]
+  },
+  "context": {
+    "document_type": "part",
+    "units": "mm",
+    "body_count": 1,
+    "feature_count": 5,
+    "bbox_mm": [0, 0, 0, 200, 100, 20],
+    "features": [{ "name": "Boss-Extrude1", "type": "Extrusion" }],
+    "selection": [{ "type": "face", "normal": [0, 0, 1], "radius_mm": 5 }]
+  }
+}
+```
 
 成功——`200 OK`，返回特征树：
 
@@ -763,7 +801,7 @@ setx VULCAN_API_TOKEN "your-shared-token"
 
 | 状态码 | 触发条件 |
 |---|---|
-| `400` | 缺少、非字符串、过长或为空的 `prompt`，没有有效的特征信封，或特征参数无效 |
+| `400` | 缺少、非字符串、过长或为空的 `prompt`；没有有效的特征信封；特征参数无效；或 `current_tree` / `context` 无效或超长 |
 | `401` | 设置了 `VULCAN_API_TOKEN`，但 Bearer Token 缺失或错误 |
 | `429` | 超过每 IP 限流 |
 | `503` | 大模型提供商不可达，或请求超时 |
@@ -787,10 +825,13 @@ setx VULCAN_API_TOKEN "your-shared-token"
 | 事件 | 负载 |
 |---|---|
 | `delta` | `{"type":"delta","text":"..."}`，每个提供商的文本片段 |
-| `result` | `{"type":"result","data":{...}}`，校验通过的特征树 |
+| `status` | `{"type":"status","message":"...","attempt":1}`，服务端正在自动修正未通过校验的输出时 |
+| `result` | `{"type":"result","data":{...},"meta":{"repair_attempts":0}}`，校验通过的特征树 |
 | `error` | `{"type":"error","message":"...","status":400}`，请求或模型输出无效时 |
 
-服务端会累积文本、解析 JSON，并执行与非流式端点相同的包络和特征校验。
+服务端会累积文本、解析 JSON，并执行与非流式端点相同的包络和特征校验。非流式响应通过 `X-Vulcan-Repair-Attempts` 响应头报告修正次数。
+
+**隐私提示。** 可选的文档上下文会发送给所配置的模型提供商。它包含文档名、单位、包围盒、顶层特征名和选中对象的几何信息，不包含文件内容。
 
 **安全提示。** 服务端支持可选的 Bearer Token 和每 IP 限流，但不终止 TLS，也没有用户账户。请保持 `HOST=127.0.0.1`，或放在 TLS 反向代理之后，设置 `VULCAN_API_TOKEN`，并且不要在生产环境开启 Flask 调试模式。
 
@@ -880,6 +921,16 @@ Vulcan/
 
 README 保留版本说明，让文档描述与已发布代码保持一致。
 
+### Unreleased
+
+- 新增多轮修改：预览窗口可以继续输入指令并发送 `current_tree`，服务端返回并校验完整的修改后特征树。
+- 生成与修改请求可以附带文档上下文（单位、包围盒、特征名、选中对象），用于解析指代。
+- 服务端在校验失败时把错误回灌给模型重试一次（`MAX_REPAIR_ATTEMPTS`），通过 `X-Vulcan-Repair-Attempts` 响应头报告次数，并在流式响应中发送 `status` 事件。
+- 新增本机运行历史（最近 50 次），支持重放、复用需求、复制 JSON 和查看每次运行状态。
+- 新增一键回滚最近一次生成：按创建顺序反向删除本次生成的特征。回滚不依赖 SolidWorks API undo；在 SolidWorks 2025 上，对分组创建的特征调用 API undo 会触发 `RPC_E_SERVERFAULT`。**修改本次结果**会先回滚再重新打开预览。
+- 提示词契约升级为 `PROMPT_VERSION = "3.1.0"`，包含原生修改模式与文档上下文补充提示。
+- 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
+
 ### 1.3.0
 
 - 新增原生 `linear_pattern`、`circular_pattern`、`mirror`、`shell`、`draft`、`sweep`、`loft`、`rib` 特征。
@@ -929,6 +980,10 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - [x] 可在 CI 中运行的 COM 抽象层。
 - [x] 用任务窗格替代模态面板。
 - [x] 装配体级操作与工程图标注。
+- [x] 在预览中基于当前特征树进行多轮修改。
+- [x] 文档感知生成（单位、包围盒、特征名、选中对象）。
+- [x] 模型输出未通过校验时自动修正。
+- [x] 本机运行历史、重放与一键回滚。
 
 路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
 

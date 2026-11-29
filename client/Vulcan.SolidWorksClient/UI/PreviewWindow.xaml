@@ -33,6 +33,8 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="10" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="16" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -105,10 +107,19 @@
                             HorizontalAlignment="Right"
                             Orientation="Horizontal">
                             <Button
+                                x:Name="UndoRevisionBtn"
+                                Margin="0,0,4,0"
+                                Click="UndoRevisionBtn_Click"
+                                Content="撤销修改"
+                                IsEnabled="False"
+                                Style="{StaticResource DarkToolbarButton}" />
+                            <Button
+                                x:Name="FormatBtn"
                                 Content="格式化"
                                 Click="FormatBtn_Click"
                                 Style="{StaticResource DarkToolbarButton}" />
                             <Button
+                                x:Name="ResetBtn"
                                 Content="恢复原始"
                                 Click="ResetBtn_Click"
                                 Style="{StaticResource DarkToolbarButton}" />
@@ -140,8 +151,49 @@
         </Border>
 
         <Border
-            x:Name="ValidationBanner"
             Grid.Row="4"
+            Padding="12,10"
+            Style="{StaticResource CardBorder}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="RevisionTextBox"
+                    Height="34"
+                    AutomationProperties.Name="继续修改"
+                    FontSize="12.5"
+                    Style="{StaticResource RoundedTextBox}"
+                    VerticalContentAlignment="Center" />
+                <Button
+                    x:Name="ReviseBtn"
+                    Grid.Column="1"
+                    MinHeight="34"
+                    Margin="8,0,0,0"
+                    Padding="14,0"
+                    Click="ReviseBtn_Click"
+                    Content="应用修改"
+                    FontSize="12.5"
+                    Style="{StaticResource PrimaryButton}" />
+                <TextBlock
+                    x:Name="RevisionHint"
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Margin="0,6,0,0"
+                    Style="{StaticResource CaptionText}"
+                    Text="继续修改：例如把孔径改成 12mm、再加两条加强筋。"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <Border
+            x:Name="ValidationBanner"
+            Grid.Row="6"
             Background="{StaticResource ErrorBgBrush}"
             BorderBrush="{StaticResource ErrorBorderBrush}"
             Style="{StaticResource StatusBanner}"
@@ -164,7 +216,7 @@
             </StackPanel>
         </Border>
 
-        <Grid Grid.Row="6">
+        <Grid Grid.Row="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -177,6 +229,7 @@
                 Grid.Column="1"
                 Orientation="Horizontal">
                 <Button
+                    x:Name="CancelBtn"
                     Margin="0,0,10,0"
                     Click="CancelBtn_Click"
                     Content="取消"

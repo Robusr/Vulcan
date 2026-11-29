@@ -11,6 +11,16 @@ namespace Vulcan.SolidWorksClient.Models
         /// 用户输入的自然语言建模prompt
         /// </summary>
         public string prompt { get; set; }
+
+        /// <summary>
+        /// 增量修改模式：当前特征树（完整替换语义）
+        /// </summary>
+        public ModelData current_tree { get; set; }
+
+        /// <summary>
+        /// 可选文档上下文：单位、包围盒、现有特征、选中对象
+        /// </summary>
+        public DocumentContext context { get; set; }
     }
 
     /// <summary>

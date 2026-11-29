@@ -46,7 +46,9 @@ def client():
 def test_app_forwards_byok_headers(client, monkeypatch):
     captured = {}
 
-    def fake_call(prompt, api_key=None, base_url=None, model=None, language=None, provider=None):
+    def fake_call(
+        prompt, api_key=None, base_url=None, model=None, language=None, provider=None, **kwargs
+    ):
         captured.update(
             prompt=prompt,
             api_key=api_key,
@@ -81,7 +83,9 @@ def test_app_forwards_byok_headers(client, monkeypatch):
 def test_app_without_byok_headers_passes_none(client, monkeypatch):
     captured = {}
 
-    def fake_call(prompt, api_key=None, base_url=None, model=None, language=None, provider=None):
+    def fake_call(
+        prompt, api_key=None, base_url=None, model=None, language=None, provider=None, **kwargs
+    ):
         captured.update(
             api_key=api_key,
             base_url=base_url,

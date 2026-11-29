@@ -105,3 +105,26 @@ def test_language_is_detected_from_the_prompt(client):
 
     body = mock.last_request.json()
     assert "你是" in body["messages"][0]["content"]
+
+
+def test_language_hint_ignores_the_feature_tree_language(client):
+    with requests_mock.Mocker() as mock:
+        mock.post(CHAT_URL, json=payload('{"feature_type":"extrude"}'))
+        client.call_model(
+            "修改：把孔改成 12mm\n\nCURRENT_FEATURE_TREE:\n{}",
+            language_hint="make the holes 12mm",
+            revision=True,
+        )
+
+    body = mock.last_request.json()
+    assert "You are" in body["messages"][0]["content"]
+    assert "CURRENT_FEATURE_TREE" in body["messages"][0]["content"]
+
+
+def test_context_prompt_is_appended(client):
+    with requests_mock.Mocker() as mock:
+        mock.post(CHAT_URL, json=payload('{"feature_type":"extrude"}'))
+        client.call_model("add a hole", has_context=True)
+
+    body = mock.last_request.json()
+    assert "DOCUMENT_CONTEXT" in body["messages"][0]["content"]

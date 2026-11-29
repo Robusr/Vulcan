@@ -1,7 +1,7 @@
 # Vulcan — System prompts for SolidWorks AI modeling
 # Version-tagged to track prompt iteration experiments.
 
-PROMPT_VERSION = "3.0.0"
+PROMPT_VERSION = "3.1.0"
 
 SYSTEM_PROMPT = """
 你是专业的SolidWorks AI建模助手Vulcan AI，用户输入自然语言建模需求，你必须严格按照以下规则输出，违反规则的输出视为无效：

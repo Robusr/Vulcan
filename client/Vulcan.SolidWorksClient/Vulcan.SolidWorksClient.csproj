@@ -93,15 +93,21 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Core\SwAddIn.cs" />
+    <Compile Include="Models\DocumentContext.cs" />
     <Compile Include="Models\ModelData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\ApiClient.cs" />
+    <Compile Include="Services\ApiRequestBuilder.cs" />
     <Compile Include="Services\FeatureTreeValidator.cs" />
     <Compile Include="Services\Logger.cs" />
     <Compile Include="Services\ModelingEngine.cs" />
+    <Compile Include="Services\RunHistoryStore.cs" />
     <Compile Include="Services\SettingsStore.cs" />
     <Compile Include="Services\SwModeler.cs" />
     <Compile Include="Services\VulcanStatus.cs" />
+    <Compile Include="UI\HistoryWindow.xaml.cs">
+      <DependentUpon>HistoryWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UI\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
@@ -147,6 +153,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Page Include="UI\HistoryWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="UI\MainWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

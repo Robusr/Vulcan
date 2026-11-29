@@ -1,0 +1,186 @@
+<Window
+    x:Class="Vulcan.SolidWorksClient.UI.HistoryWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="运行历史"
+    Width="780"
+    Height="560"
+    MinWidth="620"
+    MinHeight="420"
+    Background="{DynamicResource PageBrush}"
+    FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"
+    ResizeMode="CanResize"
+    SnapsToDevicePixels="True"
+    UseLayoutRounding="True"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Vulcan.SolidWorksClient;component/UI/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="12,9" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border
+                                x:Name="bd"
+                                Padding="{TemplateBinding Padding}"
+                                Background="Transparent"
+                                CornerRadius="8">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#F2F2F4" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="16" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock
+                    FontSize="20"
+                    FontWeight="Bold"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    Text="运行历史" />
+                <TextBlock
+                    Margin="0,6,0,0"
+                    Style="{StaticResource MutedText}"
+                    Text="最近 50 次生成保存在本机，可重新预览、继续修改或复用需求。" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Top"
+                Click="ClearBtn_Click"
+                Content="清空历史"
+                Style="{StaticResource SecondaryButton}" />
+        </Grid>
+
+        <Border
+            Grid.Row="2"
+            Padding="6"
+            Style="{StaticResource CardBorder}">
+            <Grid>
+                <ListBox
+                    x:Name="HistoryList"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    SelectionChanged="HistoryList_SelectionChanged"
+                    MouseDoubleClick="HistoryList_MouseDoubleClick"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                        Text="{Binding Title}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Margin="0,3,0,0"
+                                        Style="{StaticResource CaptionText}"
+                                        Text="{Binding Detail}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{Binding StatusBrush}"
+                                    Text="{Binding Status}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock
+                    x:Name="EmptyText"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Style="{StaticResource MutedText}"
+                    Text="还没有运行记录。生成一次模型后，这里会出现可复用的特征树。"
+                    TextAlignment="Center"
+                    Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                x:Name="HintText"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionText}"
+                Text="选择一条记录。" />
+            <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="CopyBtn"
+                    Margin="0,0,8,0"
+                    Click="CopyBtn_Click"
+                    Content="复制 JSON"
+                    IsEnabled="False"
+                    Style="{StaticResource SecondaryButton}" />
+                <Button
+                    x:Name="ReuseBtn"
+                    Margin="0,0,8,0"
+                    Click="ReuseBtn_Click"
+                    Content="仅复用需求"
+                    IsEnabled="False"
+                    Style="{StaticResource SecondaryButton}" />
+                <Button
+                    x:Name="LoadBtn"
+                    Width="140"
+                    Click="LoadBtn_Click"
+                    Content="载入到预览"
+                    IsEnabled="False"
+                    Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock
+            Grid.Row="6"
+            Style="{StaticResource CaptionText}"
+            Text="载入到预览会写入当前活动文档；如需从头重建，请先新建零件。确认 JSON 后才会写入 SolidWorks。" />
+    </Grid>
+</Window>
