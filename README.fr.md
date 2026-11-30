@@ -90,11 +90,11 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-generate-flow.gif" alt="Workflow actuel de Vulcan : choisir l’exemple de cylindre dans l’onglet Vulcan AI, générer l’arbre de fonctions, vérifier le JSON éditable et créer une extrusion native dans SolidWorks" width="100%">
+  <img src="docs/assets/ui-workflow.gif" alt="Volet de tâches Vulcan avec exemples de fonctions, état occupé et statut de réussite coloré" width="42%">
 </p>
 
 <p align="center">
-  <sub>Workflow actuel dans SolidWorks 2025 : choisissez un exemple dans l’onglet Vulcan AI, générez l’arbre de fonctions, vérifiez le JSON éditable, puis laissez l’add-in créer des fonctions natives. Capturé depuis l’add-in installé.</sub>
+  <sub>Le volet de tâches rafraîchi : exemples de fonctions, outils rapides, progression occupée et statut coloré. Le volet est rendu depuis les contrôles WPF de production ; la galerie ci-dessous utilise de vraies exécutions SolidWorks 2025.</sub>
 </p>
 
 
@@ -132,6 +132,29 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 | Historique et retour arrière | Les 50 dernières exécutions sont stockées localement. Un arbre passé peut être rejoué et les fonctions créées par une exécution peuvent être supprimées en une seule action. |
 | Outils CommandManager | Huit commandes dans l’onglet et la barre d’outils Vulcan AI (volet, deux exemples, réglages, test de connexion, état, journaux, à propos), des actions rapides dans le volet et une fenêtre d’état avec la santé en direct et la dernière exécution. |
 | Installation silencieuse | L’installateur demande l’élévation, enregistre l’add-in x64 avec `RegAsm` et se désinstalle proprement. |
+
+## Galerie de fonctions
+
+Chaque GIF est assemblé à partir de captures réelles de SolidWorks 2025 produites par `SwVerify` ; chaque image montre un modèle terminé et son arbre de fonctions natif.
+
+<p align="center">
+  <img src="docs/assets/feature-basic.gif" alt="Modélisation de base : cylindre, plaque à quatre trous, extrusions plan médian et double, coupes, lumière, polygone, révolution, ellipse, balayage, lamage, fraisure et tableau de trous" width="49%">
+  <img src="docs/assets/feature-edit-rollback.gif" alt="Édition et retour arrière : cote pilotante, diamètre de trou, plans décalés, vérification et retour arrière" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-freeform-holes.gif" alt="Esquisse libre en polyligne extrudée par seed, trous de passage ISO 273 et forets de taraudage" width="49%">
+  <img src="docs/assets/feature-configurations.gif" alt="Configurations pilotées par cotes L80, W40 et H12" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-drawing-sheetmetal.gif" alt="Annotation de mise en plan, vue standard localisée et fond de tôle" width="49%">
+  <img src="docs/assets/feature-finishing-assembly.gif" alt="Congé sélectif, chanfrein d’arête circulaire et insertion de composant" width="49%">
+</p>
+
+<p align="center">
+  <sub>Modélisation de base, édition et retour arrière, esquisses libres et trous standard, configurations, mise en plan et tôlerie, finition et assemblage.</sub>
+</p>
 
 ## Architecture du système
 
@@ -172,12 +195,21 @@ Le module complémentaire enregistre un onglet `Vulcan AI` pour les pièces, les
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-task-pane.png" alt="Volet de tâches Vulcan ancré : actions rapides pour les exemples, le test de connexion, l’état et les journaux, ainsi que le prompt et le bouton de génération" width="36%">
+  <img src="docs/assets/ui-task-pane.png" alt="Volet de tâches Vulcan rafraîchi : exemples de fonctions, outils rapides, prompt, bouton de génération et bannière d’état colorée" width="36%">
   <img src="docs/assets/ui-status-window.png" alt="Fenêtre d’état Vulcan : adresse du serveur, fournisseur, santé de la connexion, dernière action, nombre de fonctions et heure de mise à jour" width="54%">
 </p>
 
 <p align="center">
-  <sub>Le volet garde les exemples et les contrôles de santé à portée de clic ; la fenêtre d’état enregistre la dernière action, le nombre de fonctions et les erreurs.</sub>
+  <sub>Le volet garde les exemples de fonctions et les contrôles de santé à portée de clic ; la fenêtre d’état enregistre la dernière action, le nombre de fonctions et les erreurs.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/ui-preview.png" alt="Aperçu JSON éditable avec validation, champ de révision et actions exécuter/annuler" width="49%">
+  <img src="docs/assets/ui-result.png" alt="Fenêtre de résultat avec instantané, contrôles géométriques, boîte englobante, volume et avertissements" width="49%">
+</p>
+
+<p align="center">
+  <sub>L’aperçu garde le JSON éditable et le valide avant exécution ; la fenêtre de résultat montre l’instantané, les contrôles et les avertissements.</sub>
 </p>
 
 ## Cycle d’une requête
@@ -695,6 +727,18 @@ msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platf
 tools\SolidWorksVerify\bin\SwVerify.exe
 ```
 
+Ajoutez `--capture <dir>` pour enregistrer une capture SolidWorks par scénario. La suite couvre **33 scénarios**, dont la vue de mise en plan et le fond de tôle. Le LLM de démonstration et les scripts de médias reproduisent les visuels sans clé API :
+
+```bat
+python tools\demo_llm.py --port 5055
+set QINIU_API_KEY=demo
+set QINIU_BASE_URL=http://127.0.0.1:5055/v1
+set QINIU_MODEL=vulcan-demo
+python server\app.py
+python tools\build_feature_gifs.py --captures <capture-dir> --out docs\assets
+tools\UiShot\bin\Debug\net48\UiShot.exe <ui-frames-dir> docs\assets
+```
+
 ## Configuration
 
 ### Environnement serveur
@@ -1024,6 +1068,8 @@ Les notes de version restent dans le README pour que le comportement documenté 
 - Ajout des vues de mise en plan : `drawing_view` insère une vue standard d’une pièce/assemblage enregistré et résout les noms de vues localisés.
 - Ajout des fonds de tôle : `base_flange` utilise un profil fermé, une épaisseur et un rayon de pliage ; SolidWorks génère la tôlerie et le développé.
 - Le contrat du prompt passe à `PROMPT_VERSION = "3.7.0"` avec des ajouts natifs pour la révision, le contexte, les conditions de fin, les filtres d’arêtes, l’édition de cotes, les esquisses, les trous standard, les configurations, les vues et les fonds de tôle.
+- Le volet de tâches propose désormais des exemples pour les trous standard, les esquisses libres, les familles, la tôlerie et les vues, avec bannière d’état colorée, progression occupée, action d’effacement et raccourci Ctrl+Entrée.
+- Ajout d’un LLM de démonstration déterministe, d’une galerie de six GIF issus de vraies exécutions SolidWorks, de captures du volet/de l’aperçu/du résultat et de scripts de médias reproductibles.
 - Le volet et le panneau modal peuvent annuler une requête en cours ; la génération et la révision indiquent si le serveur a réparé sa sortie.
 - Client refactorisé autour d’un `ModelingWorkflow` partagé et modeleur de 3 300 lignes découpé en classes partielles ciblées ; côté serveur, l’analyse des requêtes et la génération sont sorties de `app.py`.
 

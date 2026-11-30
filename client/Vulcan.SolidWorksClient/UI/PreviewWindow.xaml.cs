@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -28,6 +28,13 @@ namespace Vulcan.SolidWorksClient.UI
 
         public ModelData Result { get; private set; }
 
+        private static readonly JsonSerializerSettings DisplayJsonSettings =
+            new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                Formatting = Formatting.Indented
+            };
+
         public PreviewWindow(ModelData modelData, string prompt, SwModeler swModeler = null)
         {
             InitializeComponent();
@@ -42,7 +49,7 @@ namespace Vulcan.SolidWorksClient.UI
             };
             _validationTimer.Tick += ValidationTimer_Tick;
 
-            _originalJson = JsonConvert.SerializeObject(modelData, Formatting.Indented);
+            _originalJson = JsonConvert.SerializeObject(modelData, DisplayJsonSettings);
             JsonEditor.Text = _originalJson;
 
             UpdatePromptText();
@@ -261,7 +268,7 @@ namespace Vulcan.SolidWorksClient.UI
                 }
                 UndoRevisionBtn.IsEnabled = true;
 
-                JsonEditor.Text = JsonConvert.SerializeObject(revised, Formatting.Indented);
+                JsonEditor.Text = JsonConvert.SerializeObject(revised, DisplayJsonSettings);
                 _revisionCount++;
                 UpdatePromptText();
                 RevisionTextBox.Clear();

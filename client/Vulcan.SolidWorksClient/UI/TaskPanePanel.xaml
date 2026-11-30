@@ -18,7 +18,8 @@
 
     <ScrollViewer
         HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+        VerticalScrollBarVisibility="Auto"
+        PreviewKeyDown="Panel_PreviewKeyDown">
         <StackPanel Margin="10">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -72,27 +73,65 @@
                     ToolTip="配置服务端和模型提供商" />
             </Grid>
 
-            <WrapPanel Margin="0,10,0,0">
+            <TextBlock
+                Margin="0,12,0,6"
+                Style="{StaticResource FieldLabel}"
+                Text="功能示例" />
+            <WrapPanel>
                 <Button
                     Margin="0,0,6,6"
                     Click="CylinderExample_Click"
-                    Content="圆柱示例"
-                    Style="{StaticResource ChipButton}" />
+                    Content="圆柱"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="直径 50、高度 100 的圆柱" />
                 <Button
                     Margin="0,0,6,6"
                     Click="PlateExample_Click"
-                    Content="安装板示例"
-                    Style="{StaticResource ChipButton}" />
+                    Content="安装板"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="200×100×20 安装板，四角通孔" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="StandardHolesExample_Click"
+                    Content="标准孔"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="M8 标准间隙孔阵列" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="FreeformExample_Click"
+                    Content="自由草图"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="闭合折线轮廓 + 拉伸" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="ConfigurationsExample_Click"
+                    Content="零件族"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="尺寸驱动配置 L80 / W40 / H12" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="SheetMetalExample_Click"
+                    Content="钣金"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="100×60、厚度 2mm 的钣金基体法兰" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="DrawingViewExample_Click"
+                    Content="工程图视图"
+                    Style="{StaticResource ChipButton}"
+                    ToolTip="在工程图中插入模型标准视图" />
+            </WrapPanel>
+
+            <TextBlock
+                Margin="0,6,0,6"
+                Style="{StaticResource FieldLabel}"
+                Text="工具" />
+            <WrapPanel>
                 <Button
                     x:Name="HistoryBtn"
                     Margin="0,0,6,6"
                     Click="HistoryBtn_Click"
                     Content="历史"
-                    Style="{StaticResource ChipButton}" />
-                <Button
-                    Margin="0,0,6,6"
-                    Click="TestConnection_Click"
-                    Content="测试连接"
                     Style="{StaticResource ChipButton}" />
                 <Button
                     Margin="0,0,6,6"
@@ -104,6 +143,14 @@
                     Click="Logs_Click"
                     Content="日志"
                     Style="{StaticResource ChipButton}" />
+                <Button
+                    Margin="0,0,6,6"
+                    Click="TestConnection_Click"
+                    Content="测试连接"
+                    Style="{StaticResource ChipButton}" />
+            </WrapPanel>
+
+            <WrapPanel Margin="0,2,0,0">
                 <Button
                     x:Name="ResultBtn"
                     Margin="0,0,6,6"
@@ -127,37 +174,85 @@
                     Visibility="Collapsed" />
             </WrapPanel>
 
-            <TextBlock
-                Margin="0,12,0,6"
-                Style="{StaticResource FieldLabel}"
-                Text="建模需求" />
+            <Grid Margin="0,10,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Style="{StaticResource FieldLabel}"
+                    Text="建模需求" />
+                <Button
+                    x:Name="ClearBtn"
+                    Grid.Column="1"
+                    Padding="6,1"
+                    Click="ClearBtn_Click"
+                    Content="清空"
+                    FontSize="10.5"
+                    Foreground="{StaticResource TextMutedBrush}"
+                    Style="{StaticResource ChipButton}" />
+            </Grid>
 
             <TextBox
                 x:Name="PromptTextBox"
-                Height="170"
+                Height="150"
                 AcceptsReturn="True"
                 AutomationProperties.Name="建模需求"
                 Background="{StaticResource CardBrush}"
                 FontSize="12.5"
+                MaxLength="4000"
                 Style="{StaticResource RoundedTextBox}"
                 TextWrapping="Wrap"
                 VerticalContentAlignment="Top"
                 VerticalScrollBarVisibility="Auto" />
 
-            <Button
-                x:Name="GenerateBtn"
-                Margin="0,10,0,0"
-                MinHeight="36"
-                Click="GenerateBtn_Click"
-                Content="开始生成"
-                Style="{StaticResource PrimaryButton}" />
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button
+                    x:Name="GenerateBtn"
+                    Grid.ColumnSpan="2"
+                    MinHeight="36"
+                    Click="GenerateBtn_Click"
+                    Content="开始生成"
+                    Style="{StaticResource PrimaryButton}"
+                    ToolTip="快捷键：Ctrl+Enter" />
+            </Grid>
 
-            <TextBlock
-                x:Name="StatusText"
+            <ProgressBar
+                x:Name="BusyBar"
+                Height="3"
                 Margin="0,8,0,0"
-                Style="{StaticResource CaptionText}"
-                Text="就绪"
-                TextWrapping="Wrap" />
+                Background="{StaticResource BorderBrush}"
+                Foreground="{StaticResource AccentBrush}"
+                IsIndeterminate="True"
+                Visibility="Collapsed" />
+
+            <Border
+                x:Name="StatusBanner"
+                Margin="0,8,0,0"
+                Background="{StaticResource PageBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                Style="{StaticResource StatusBanner}">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse
+                        x:Name="StatusDot"
+                        Width="6"
+                        Height="6"
+                        Margin="0,2,7,0"
+                        VerticalAlignment="Center"
+                        Fill="{StaticResource TextMutedBrush}" />
+                    <TextBlock
+                        x:Name="StatusText"
+                        AutomationProperties.LiveSetting="Polite"
+                        FontSize="11.5"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        Text="就绪"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

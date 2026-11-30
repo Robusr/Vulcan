@@ -17,7 +17,15 @@ namespace Vulcan.SolidWorksClient.UI
         public TaskPaneView(SwModeler modeler)
         {
             _panel = new TaskPanePanel();
-            _panel.Initialize(modeler);
+            try
+            {
+                _panel.Initialize(modeler);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("任务面板初始化失败", ex);
+                _panel.SetStatus("面板初始化失败：" + ex.Message);
+            }
 
             _host = new ElementHost
             {

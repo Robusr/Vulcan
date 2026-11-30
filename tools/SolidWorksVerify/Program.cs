@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
 using Vulcan.SolidWorksClient.Models;
@@ -12,13 +17,21 @@ namespace SwVerify
     internal static class Program
     {
         private static ISldWorks _swApp;
+        private static string _captureDir;
 
         [STAThread]
-        private static int Main()
+        private static int Main(string[] args)
         {
+            SetProcessDPIAware();
             Console.OutputEncoding = Encoding.UTF8;
             var log = new StringBuilder();
             int failures = 0;
+            int captureIndex = Array.IndexOf(args, "--capture");
+            if (captureIndex >= 0 && captureIndex + 1 < args.Length)
+            {
+                _captureDir = args[captureIndex + 1];
+                System.IO.Directory.CreateDirectory(_captureDir);
+            }
 
             try
             {
@@ -185,6 +198,69 @@ namespace SwVerify
             }
         }
 
+        private static void CaptureScreen(string name)
+        {
+            if (string.IsNullOrEmpty(_captureDir))
+            {
+                return;
+            }
+            try
+            {
+                ModelDoc2 doc = _swApp.ActiveDoc as ModelDoc2;
+                if (doc != null)
+                {
+                    doc.ViewZoomtofit2();
+                }
+                Process process = Process.GetProcessesByName("SLDWORKS")
+                    .FirstOrDefault(p => p.MainWindowHandle != IntPtr.Zero);
+                if (process == null)
+                {
+                    return;
+                }
+                SetForegroundWindow(process.MainWindowHandle);
+                Thread.Sleep(350);
+                RECT rect;
+                if (!GetWindowRect(process.MainWindowHandle, out rect))
+                {
+                    return;
+                }
+                int width = Math.Max(1, rect.Right - rect.Left);
+                int height = Math.Max(1, rect.Bottom - rect.Top);
+                using (var bitmap = new Bitmap(width, height))
+                using (Graphics graphics = Graphics.FromImage(bitmap))
+                {
+                    graphics.CopyFromScreen(rect.Left, rect.Top, 0, 0, new Size(width, height));
+                    string safe = string.Join("_", name.Split(System.IO.Path.GetInvalidFileNameChars()));
+                    bitmap.Save(
+                        System.IO.Path.Combine(_captureDir, safe + ".png"),
+                        ImageFormat.Png);
+                }
+                Console.WriteLine("  captured " + name);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("  capture failed: " + ex.Message);
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
         private static string ResolvePartTemplate()
         {
             string[] candidates =
@@ -254,6 +330,7 @@ namespace SwVerify
                 modeler.ExecuteModeling(data, prompt);
 
                 Inspect(doc);
+                CaptureScreen(name);
                 Console.WriteLine("PASS " + name);
                 return 0;
             }
@@ -321,6 +398,7 @@ namespace SwVerify
                     }
                 };
                 modeler.ExecuteModeling(edit, "change the hole to 12 mm");
+                CaptureScreen("RunFeatureEdit");
 
                 DocumentContext afterContext = modeler.CaptureDocumentContext();
                 ContextDimension changed = afterContext == null
@@ -406,6 +484,7 @@ namespace SwVerify
                 var modeler = new SwModeler(_swApp);
                 int before = CountFeatures(doc);
                 modeler.ExecuteModeling(OffsetExtrude(), "offset rollback smoke");
+                CaptureScreen("RunOffsetRollback");
                 if (!modeler.HasRollbackRun())
                 {
                     Console.WriteLine("FAIL offset-rollback: no rollback record");
@@ -467,6 +546,7 @@ namespace SwVerify
 
                 var modeler = new SwModeler(_swApp);
                 modeler.ExecuteModeling(Plate(), "runtime verification smoke");
+                CaptureScreen("RunRuntimeVerification");
                 RunResult result = modeler.CaptureRunResult();
                 if (result == null)
                 {
@@ -537,6 +617,7 @@ namespace SwVerify
                 var modeler = new SwModeler(_swApp);
                 int before = CountFeatures(doc);
                 modeler.ExecuteModeling(Plate(), "rollback smoke");
+                CaptureScreen("RunRollback");
                 int afterRun = CountFeatures(doc);
 
                 if (!modeler.HasRollbackRun())
@@ -671,6 +752,7 @@ namespace SwVerify
                     return 1;
                 }
 
+                CaptureScreen(name);
                 Console.WriteLine("PASS " + name);
                 return 0;
             }
@@ -841,6 +923,7 @@ namespace SwVerify
                 }
 
                 new SwModeler(_swApp).ExecuteModeling(Cylinder(), "验证尺寸驱动");
+                CaptureScreen("RunParametricEdit");
 
                 Feature sketchFeature = null;
                 Feature feature = doc.FirstFeature() as Feature;
@@ -1183,6 +1266,7 @@ namespace SwVerify
 
                 var modeler = new SwModeler(_swApp);
                 modeler.ExecuteModeling(ConfigurationsModel(), "configurations smoke");
+                CaptureScreen("RunConfigurations");
 
                 string[] created = doc.GetConfigurationNames() as string[];
                 if (created == null
@@ -1321,6 +1405,7 @@ namespace SwVerify
 
                 var modeler = new SwModeler(_swApp);
                 modeler.ExecuteModeling(data, "standard hole smoke");
+                CaptureScreen("RunStandardHole");
                 double? diameter = LastSketchDimensionMm(doc);
                 Console.WriteLine(
                     "  hole diameter: "
@@ -1536,6 +1621,7 @@ namespace SwVerify
                 new SwModeler(_swApp).ExecuteModeling(
                     Feature("note", P("text", "Vulcan annotation", "x", 20.0, "y", 20.0, "height", 5.0)),
                     "工程图注释");
+                CaptureScreen("drawing-note");
 
                 int after = SheetAnnotationCount(doc);
                 Console.WriteLine("  sheet annotations: " + baseline + " -> " + after);
@@ -1603,6 +1689,7 @@ namespace SwVerify
                 var assembly = assemblyDoc as AssemblyDoc;
                 int components = assembly == null ? -1 : assembly.GetComponentCount(false);
                 Console.WriteLine("  components: " + components);
+                CaptureScreen("assembly-insert");
                 bool ok = components >= 1;
                 Console.WriteLine(ok ? "PASS assembly-insert" : "FAIL assembly-insert: no component");
                 return ok ? 0 : 1;
@@ -1680,6 +1767,7 @@ namespace SwVerify
                         "y", 100.0,
                         "scale", 1.0)),
                     "工程图视图");
+                CaptureScreen("drawing-view");
 
                 var views = DrawingViews(drawing);
                 View modelView = null;

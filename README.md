@@ -90,11 +90,11 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-generate-flow.gif" alt="Current Vulcan workflow: pick the cylinder example in the Vulcan AI tab, generate the feature tree, review the editable JSON, and build a native SolidWorks extrusion" width="100%">
+  <img src="docs/assets/ui-workflow.gif" alt="Vulcan task pane with feature examples, a busy state, and a colored success status" width="42%">
 </p>
 
 <p align="center">
-  <sub>Current workflow in SolidWorks 2025: pick an example from the Vulcan AI tab, generate the feature tree, review the editable JSON, then build native features. Captured from the installed add-in.</sub>
+  <sub>The refreshed task pane: feature examples, quick tools, busy progress, and colored status. The panel is rendered from the production WPF controls; the feature gallery below uses real SolidWorks 2025 runs.</sub>
 </p>
 
 
@@ -132,6 +132,29 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 | Run history and rollback | The last 50 runs are stored locally. A past tree can be replayed, and the features created by a run can be removed in one rollback action. |
 | CommandManager tools | Eight commands on the Vulcan AI tab and toolbar (pane, both examples, settings, connection test, status, logs, about), task pane quick actions, and a status window with live health and the last run. |
 | Quiet install and uninstall | The installer self-elevates, registers the x64 add-in with `RegAsm`, and uninstalls cleanly without leaving a stale registration behind. |
+
+## Feature gallery
+
+Every GIF below is assembled from real SolidWorks 2025 captures produced by the `SwVerify` harness; each frame is a completed model with its native feature tree.
+
+<p align="center">
+  <img src="docs/assets/feature-basic.gif" alt="Core modeling: cylinder, plate with four holes, mid-plane and two-sided extrudes, cuts, slot, polygon, revolve, ellipse, sweep, counterbore, countersink, and hole array" width="49%">
+  <img src="docs/assets/feature-edit-rollback.gif" alt="Editing and rollback: driving dimension edit, hole diameter edit, offset planes, runtime verification, and one-step rollback" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-freeform-holes.gif" alt="Freeform polyline sketch extruded by seed, and ISO 273 clearance and tap-drill holes" width="49%">
+  <img src="docs/assets/feature-configurations.gif" alt="Dimension-driven configurations L80, W40, and H12" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-drawing-sheetmetal.gif" alt="Drawing annotation, localized standard drawing view, and sheet metal base flange" width="49%">
+  <img src="docs/assets/feature-finishing-assembly.gif" alt="Selective fillet, circular-edge chamfer, and assembly component insert" width="49%">
+</p>
+
+<p align="center">
+  <sub>Core modeling, editing and rollback, freeform and standard holes, configurations, drawing and sheet metal, finishing and assembly. Each group is a separate GIF so it can be read or embedded independently.</sub>
+</p>
 
 ## System architecture
 
@@ -172,12 +195,21 @@ The add-in registers a `Vulcan AI` CommandManager tab for parts, assemblies, and
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-task-pane.png" alt="Docked Vulcan task pane with quick actions for examples, connection test, status, and logs, plus the prompt and generate button" width="36%">
+  <img src="docs/assets/ui-task-pane.png" alt="Refreshed Vulcan task pane with feature examples, quick tools, prompt, generate button, and colored status banner" width="36%">
   <img src="docs/assets/ui-status-window.png" alt="Vulcan status window showing server address, provider, connection health, last action, feature count, and update time" width="54%">
 </p>
 
 <p align="center">
-  <sub>The docked task pane keeps examples and health checks one click away; the status window records the last action, feature count, and errors.</sub>
+  <sub>The docked task pane keeps feature examples and health checks one click away; the status window records the last action, feature count, and errors.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/ui-preview.png" alt="Editable JSON preview with validation, revision input, and execute/cancel actions" width="49%">
+  <img src="docs/assets/ui-result.png" alt="Run result window with a snapshot, geometry checks, bounding box, volume, and warnings" width="49%">
+</p>
+
+<p align="center">
+  <sub>The preview window keeps the JSON editable and validates it before execution; the result window shows the snapshot, geometry checks, and warnings after a run.</sub>
 </p>
 
 ## Request lifecycle
@@ -695,6 +727,18 @@ msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platf
 tools\SolidWorksVerify\bin\SwVerify.exe
 ```
 
+Pass `--capture <dir>` to save one SolidWorks screenshot per scenario. The current suite covers **33 scenarios**, including the new drawing view and sheet metal base flange. The deterministic demo LLM and media helpers reproduce the README media without an API key:
+
+```bat
+python tools\demo_llm.py --port 5055
+set QINIU_API_KEY=demo
+set QINIU_BASE_URL=http://127.0.0.1:5055/v1
+set QINIU_MODEL=vulcan-demo
+python server\app.py
+python tools\build_feature_gifs.py --captures <capture-dir> --out docs\assets
+tools\UiShot\bin\Debug\net48\UiShot.exe <ui-frames-dir> docs\assets
+```
+
 ## Configuration
 
 ### Server environment
@@ -1024,6 +1068,8 @@ Release notes are kept in the README so the documented behavior and the shipped 
 - Added drawing views: `drawing_view` inserts a standard view of a saved part or assembly and resolves localized view names from the model.
 - Added sheet metal base flanges: `base_flange` uses a closed profile, thickness, and bend radius, and lets SolidWorks generate the sheet-metal and flat-pattern features.
 - The prompt contract is now `PROMPT_VERSION = "3.7.0"` with native revision, context, termination, edge-filter, dimension-edit, sketch, standard-hole, configuration, drawing-view, and base-flange guidance.
+- Refreshed the task pane with feature examples for standard holes, freeform sketches, part families, sheet metal, and drawing views; added a colored status banner, busy progress bar, clear action, and Ctrl+Enter shortcut.
+- Added a deterministic demo LLM, a six-GIF feature gallery from real SolidWorks runs, refreshed task-pane/preview/result screenshots, and reproducible media scripts.
 - The task-pane and modal panels can cancel an in-flight request; generation and revision show when the server repaired its own output.
 - Refactored the client around a shared `ModelingWorkflow` and split the 3,300-line modeler into focused partial files; split server request parsing and generation out of `app.py`.
 

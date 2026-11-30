@@ -90,11 +90,11 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-generate-flow.gif" alt="Vulcan 当前工作流：在 Vulcan AI 标签页选择圆柱示例、生成特征树、检查可编辑 JSON，并在 SolidWorks 中写入原生拉伸特征" width="100%">
+  <img src="docs/assets/ui-workflow.gif" alt="Vulcan 任务面板：功能示例、忙碌状态与彩色成功状态" width="42%">
 </p>
 
 <p align="center">
-  <sub>SolidWorks 2025 实际工作流：在 Vulcan AI 标签页选择示例 → 生成特征树 → 检查或编辑 JSON → 由插件写入原生特征。截取自已安装的插件。</sub>
+  <sub>刷新后的任务面板：功能示例、快捷工具、忙碌进度与彩色状态。面板由生产 WPF 控件渲染；下方功能画廊使用真实 SolidWorks 2025 运行结果。</sub>
 </p>
 
 
@@ -132,6 +132,29 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 | 运行历史与回滚 | 本机保存最近 50 次运行，可重放历史特征树；一次运行创建的特征可通过一个回滚动作全部移除。 |
 | CommandManager 工具 | Vulcan AI 标签页与工具栏提供 8 个命令（面板、两个示例、设置、连接测试、状态、日志、关于），任务窗格提供快捷操作，状态窗口显示实时健康与最近运行。 |
 | 静默安装与卸载 | 安装包自动提权，静默调用 `RegAsm` 注册 x64 插件，卸载时干净移除注册。 |
+
+## 功能画廊
+
+以下 GIF 全部由 `SwVerify` 在真实 SolidWorks 2025 中逐场景截取，每帧都显示完成的模型与原生特征树。
+
+<p align="center">
+  <img src="docs/assets/feature-basic.gif" alt="基础建模：圆柱、四孔安装板、中面/双向拉伸、切除、槽、多边形、旋转、椭圆、扫掠、沉孔、埋头孔与孔阵列" width="49%">
+  <img src="docs/assets/feature-edit-rollback.gif" alt="编辑与回滚：驱动尺寸、孔径修改、偏移基准面、运行时验证与一键回滚" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-freeform-holes.gif" alt="自由折线草图经 seed 拉伸，以及 ISO 273 间隙孔与底孔" width="49%">
+  <img src="docs/assets/feature-configurations.gif" alt="尺寸驱动配置 L80、W40、H12" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/feature-drawing-sheetmetal.gif" alt="工程图注释、本地化标准视图与钣金基体法兰" width="49%">
+  <img src="docs/assets/feature-finishing-assembly.gif" alt="选择性圆角、圆形边倒角与装配体插入" width="49%">
+</p>
+
+<p align="center">
+  <sub>基础建模、编辑与回滚、自由草图与标准孔、配置、工程图与钣金、收尾与装配。每组独立成 GIF，便于单独引用。</sub>
+</p>
 
 ## 系统架构
 
@@ -172,12 +195,21 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-task-pane.png" alt="停靠式 Vulcan 任务窗格：示例、连接测试、运行状态、日志快捷操作，以及提示词与生成按钮" width="36%">
+  <img src="docs/assets/ui-task-pane.png" alt="刷新后的 Vulcan 任务窗格：功能示例、快捷工具、提示词、生成按钮与彩色状态横幅" width="36%">
   <img src="docs/assets/ui-status-window.png" alt="Vulcan 状态窗口：服务端地址、提供商、连接状态、最近操作、特征数量与更新时间" width="54%">
 </p>
 
 <p align="center">
-  <sub>任务窗格让示例与健康检查触手可及；状态窗口记录最近操作、特征数量与错误。</sub>
+  <sub>任务窗格让功能示例与健康检查触手可及；状态窗口记录最近操作、特征数量与错误。</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/ui-preview.png" alt="可编辑 JSON 预览：校验、修改输入与执行/取消" width="49%">
+  <img src="docs/assets/ui-result.png" alt="运行结果窗口：快照、几何检查、包围盒、体积与提示" width="49%">
+</p>
+
+<p align="center">
+  <sub>预览窗口保持 JSON 可编辑并在执行前校验；结果窗口展示快照、几何检查与提示。</sub>
 </p>
 
 ## 请求生命周期
@@ -695,6 +727,18 @@ msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platf
 tools\SolidWorksVerify\bin\SwVerify.exe
 ```
 
+加 `--capture <dir>` 可为每个场景保存一张 SolidWorks 截图；当前套件覆盖 **33 个场景**，包括工程图视图与钣金基体法兰。确定性演示 LLM 与媒体脚本无需 API Key 即可复现 README 素材：
+
+```bat
+python tools\demo_llm.py --port 5055
+set QINIU_API_KEY=demo
+set QINIU_BASE_URL=http://127.0.0.1:5055/v1
+set QINIU_MODEL=vulcan-demo
+python server\app.py
+python tools\build_feature_gifs.py --captures <capture-dir> --out docs\assets
+tools\UiShot\bin\Debug\net48\UiShot.exe <ui-frames-dir> docs\assets
+```
+
 ## 配置说明
 
 ### 服务端环境变量
@@ -1024,6 +1068,8 @@ README 保留版本说明，让文档描述与已发布代码保持一致。
 - 新增工程图视图：`drawing_view` 插入已保存零件/装配体的标准视图，并从模型读取本地化视图名。
 - 新增钣金基体法兰：`base_flange` 使用闭合轮廓、厚度和折弯半径，并由 SolidWorks 生成钣金与平板型式特征。
 - 提示词契约升级为 `PROMPT_VERSION = "3.7.0"`，包含原生的修改、上下文、终止条件、边筛选、尺寸编辑、自由草图、标准孔、配置、工程图视图和钣金基体法兰提示。
+- 任务面板新增标准孔、自由草图、零件族、钣金与工程图视图示例，并加入彩色状态横幅、忙碌进度、清空与 Ctrl+Enter 快捷键。
+- 新增确定性演示 LLM、由真实 SolidWorks 运行生成的六组功能 GIF、任务面板/预览/结果截图，以及可复现的媒体脚本。
 - 任务窗格与模态面板支持取消进行中的请求；生成与修改会提示服务端是否自动修正过输出。
 - 客户端围绕共享的 `ModelingWorkflow` 重构，并把 3300 行建模器拆分为职责明确的 partial 文件；服务端把请求解析与生成从 `app.py` 拆分到独立服务。
 

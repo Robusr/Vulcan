@@ -166,9 +166,39 @@
                         Style="{StaticResource ChipButton}"
                         Tag="在前视基准面拉伸 200×100×20 的安装板，四角各打一个直径 10mm 的通孔" />
                     <Button
+                        AutomationProperties.Name="标准孔示例"
+                        Click="ExampleChip_Click"
+                        Content="标准孔"
+                        Style="{StaticResource ChipButton}"
+                        Tag="用 M8 标准间隙孔做一块 120×80×10 的板，四角各一个孔" />
+                    <Button
+                        AutomationProperties.Name="自由草图示例"
+                        Click="ExampleChip_Click"
+                        Content="自由草图"
+                        Style="{StaticResource ChipButton}"
+                        Tag="在前视基准面画一个闭合折线轮廓，并拉伸 20mm" />
+                    <Button
+                        AutomationProperties.Name="零件族示例"
+                        Click="ExampleChip_Click"
+                        Content="零件族"
+                        Style="{StaticResource ChipButton}"
+                        Tag="做一块 100×60×20 的板，中心打一个 d8 通孔，并生成 L80、W40、H12 三个配置" />
+                    <Button
+                        AutomationProperties.Name="钣金示例"
+                        Click="ExampleChip_Click"
+                        Content="钣金"
+                        Style="{StaticResource ChipButton}"
+                        Tag="在前视基准面用 100×60 的矩形创建厚度 2mm、折弯半径 1mm 的钣金基体法兰" />
+                    <Button
+                        AutomationProperties.Name="工程图视图示例"
+                        Click="ExampleChip_Click"
+                        Content="工程图视图"
+                        Style="{StaticResource ChipButton}"
+                        Tag="在当前工程图插入 C:\Users\Robus\AppData\Local\Temp\vulcan_demo_part.sldprt 的前视图" />
+                    <Button
                         AutomationProperties.Name="圆角示例"
                         Click="ExampleChip_Click"
-                        Content="圆角示例"
+                        Content="圆角"
                         Style="{StaticResource ChipButton}"
                         Tag="给当前零件的所有边添加 3mm 圆角" />
                     <Button
