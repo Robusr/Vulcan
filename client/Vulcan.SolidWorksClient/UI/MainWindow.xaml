@@ -299,7 +299,7 @@
             <TextBlock
                 Grid.Column="1"
                 Style="{StaticResource CaptionText}"
-                Text="Vulcan 1.3.0" />
+                Text="Vulcan 1.4.0" />
         </Grid>
     </Grid>
 </Window>

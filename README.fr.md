@@ -565,7 +565,7 @@ La réponse est l’arbre de fonctions lui-même, sans enveloppe supplémentaire
 
 ### 5. Installer ou compiler le client
 
-**Option A — installateur précompilé.** Les installateurs précompilés peuvent être diffusés via GitHub Releases, ou construits localement. Compilez `Release | x64`, puis exécutez `build_installer.ps1` depuis `client\Vulcan.SolidWorksClient` ; il prépare le payload dans `dist/` et produit `Vulcan Setup/Output/Vulcan-Setup-1.3.0.exe`. L’installateur demande l’élévation, enregistre l’add-in x64 avec `RegAsm` en silence et ne laisse aucune fenêtre de console ouverte. Une fois l’installation terminée, lancez SolidWorks et configurez le client : cliquez sur **设置** dans le volet ou dans l’onglet Vulcan AI, puis saisissez l’URL du serveur, un éventuel jeton partagé et, si vous voulez utiliser votre propre clé, la clé API, l’URL de base et le modèle du fournisseur. Les réglages sont stockés dans `%APPDATA%\Vulcan\settings.json`, les secrets étant chiffrés par Windows DPAPI.
+**Option A — installateur précompilé.** Les installateurs précompilés peuvent être diffusés via GitHub Releases, ou construits localement. Compilez `Release | x64`, puis exécutez `build_installer.ps1` depuis `client\Vulcan.SolidWorksClient` ; il prépare le payload dans `dist/` et produit `Vulcan Setup/Output/Vulcan-Setup-1.4.0.exe`. L’installateur demande l’élévation, enregistre l’add-in x64 avec `RegAsm` en silence et ne laisse aucune fenêtre de console ouverte. Une fois l’installation terminée, lancez SolidWorks et configurez le client : cliquez sur **设置** dans le volet ou dans l’onglet Vulcan AI, puis saisissez l’URL du serveur, un éventuel jeton partagé et, si vous voulez utiliser votre propre clé, la clé API, l’URL de base et le modèle du fournisseur. Les réglages sont stockés dans `%APPDATA%\Vulcan\settings.json`, les secrets étant chiffrés par Windows DPAPI.
 
 **Option B — compilation depuis les sources.**
 
@@ -601,9 +601,9 @@ Cette section décrit chaque élément manipulé, de l’installateur à l’arb
 
 ### 1. Installation
 
-1. Lancez `Vulcan-Setup-1.3.0.exe`. Acceptez l’élévation administrateur, lisez la page GPLv3 et conservez le dossier par défaut `{autopf}\Vulcan`.
+1. Lancez `Vulcan-Setup-1.4.0.exe`. Acceptez l’élévation administrateur, lisez la page GPLv3 et conservez le dossier par défaut `{autopf}\Vulcan`.
 2. L’installateur copie l’add-in, ses dépendances, les icônes et `install.bat` / `uninstall.bat`, puis exécute `install.bat /quiet` pour enregistrer l’add-in x64 avec `RegAsm`.
-3. Vous pouvez aussi extraire `Vulcan-1.3.0-portable.zip` et lancer `install.bat` en administrateur.
+3. Vous pouvez aussi extraire `Vulcan-1.4.0-portable.zip` et lancer `install.bat` en administrateur.
 4. Redémarrez SolidWorks.
 
 ### 2. Ouvrir le panneau
@@ -671,7 +671,7 @@ Le modeleur crée des fonctions natives (ici `凸台-拉伸1` et son esquisse), 
   <img src="docs/assets/vulcan-install.gif" alt="Assistant d’installation Vulcan : accueil, licence GPLv3, dossier cible et fin" width="100%">
 </p>
 
-1. Lancez `Vulcan-Setup-1.3.0.exe` et acceptez l’élévation administrateur.
+1. Lancez `Vulcan-Setup-1.4.0.exe` et acceptez l’élévation administrateur.
 2. Acceptez la licence GPLv3 et conservez le dossier `{autopf}\Vulcan`, ou choisissez-en un autre.
 3. L’installateur copie l’add-in, ses dépendances et les icônes, puis exécute `install.bat /quiet` pour l’enregistrer avec `RegAsm`.
 4. Redémarrez SolidWorks ; l’onglet, la barre d’outils et le volet `Vulcan AI` sont disponibles.
@@ -679,10 +679,10 @@ Le modeleur crée des fonctions natives (ici `凸台-拉伸1` et son esquisse), 
 Installation silencieuse :
 
 ```bat
-Vulcan-Setup-1.3.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Vulcan-Setup-1.4.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
-Variante portable : extrayez `Vulcan-1.3.0-portable.zip` et lancez `install.bat` en administrateur.
+Variante portable : extrayez `Vulcan-1.4.0-portable.zip` et lancez `install.bat` en administrateur.
 
 ### Mise à niveau
 
@@ -1051,7 +1051,7 @@ Les journaux serveur sont écrits dans `vulcan_server.log` dans le répertoire d
 
 Les notes de version restent dans le README pour que le comportement documenté et le code livré restent cohérents.
 
-### Unreleased
+### 1.4.0
 
 - Ajout de la révision itérative : la fenêtre d’aperçu accepte des instructions de suivi et envoie `current_tree` ; le serveur renvoie et valide l’arbre complet révisé.
 - Les requêtes de génération et de révision peuvent joindre un contexte de document (unités, boîte englobante, noms de fonctions, sélection) pour résoudre les références.
