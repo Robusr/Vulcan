@@ -1,0 +1,109 @@
+site_name: Vulcan
+site_description: Natural-language SolidWorks modeling with a typed JSON contract.
+site_url: https://robusr.github.io/Vulcan/
+repo_url: https://github.com/Robusr/Vulcan
+repo_name: Robusr/Vulcan
+edit_uri: edit/main/docs/
+docs_dir: docs
+use_directory_urls: false
+site_dir: site
+copyright: GPLv3 · Built by Robusr
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: red
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: red
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - English:
+      - Overview: en/index.md
+      - Getting started: en/getting-started.md
+      - Architecture: en/architecture.md
+      - JSON contract: en/contract.md
+      - Configuration: en/configuration.md
+      - API reference: en/api.md
+      - Development: en/development.md
+      - Troubleshooting: en/troubleshooting.md
+      - Limitations: en/limitations.md
+      - Demo and media: en/media.md
+      - Upgrade: en/upgrade.md
+      - Release: en/release.md
+      - Changelog: en/changelog.md
+  - 简体中文:
+      - 概览: zh-CN/index.md
+      - 上手与安装: zh-CN/getting-started.md
+      - 架构与设计: zh-CN/architecture.md
+      - JSON 契约: zh-CN/contract.md
+      - 配置: zh-CN/configuration.md
+      - API 参考: zh-CN/api.md
+      - 开发与测试: zh-CN/development.md
+      - 故障排除: zh-CN/troubleshooting.md
+      - 已知限制: zh-CN/limitations.md
+      - 演示与媒体: zh-CN/media.md
+      - 升级指南: zh-CN/upgrade.md
+      - 发布检查清单: zh-CN/release.md
+      - 版本说明: zh-CN/changelog.md
+  - Français:
+      - Vue d’ensemble: fr/index.md
+      - Prise en main: fr/getting-started.md
+      - Architecture: fr/architecture.md
+      - Contrat JSON: fr/contract.md
+      - Configuration: fr/configuration.md
+      - Référence API: fr/api.md
+      - Développement: fr/development.md
+      - Dépannage: fr/troubleshooting.md
+      - Limites: fr/limitations.md
+      - Démo et médias: fr/media.md
+      - Mise à niveau: fr/upgrade.md
+      - Publication: fr/release.md
+      - Notes de version: fr/changelog.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+extra_css:
+  - assets/portal.css

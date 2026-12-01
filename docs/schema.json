@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robusr.github.io/Vulcan/schema.json",
+  "title": "Vulcan feature tree",
+  "description": "Machine-readable envelope for the Vulcan JSON contract. The server and client validators remain the source of truth for feature-specific parameter rules.",
+  "oneOf": [
+    { "$ref": "#/$defs/SingleFeature" },
+    { "$ref": "#/$defs/Tree" }
+  ],
+  "$defs": {
+    "FeatureType": {
+      "type": "string",
+      "enum": [
+        "extrude", "cut", "hole", "revolve", "fillet", "chamfer",
+        "linear_pattern", "circular_pattern", "mirror", "shell", "draft",
+        "sweep", "loft", "rib", "counterbore", "countersink", "hole_array",
+        "note", "insert_component", "edit_dimension", "sketch",
+        "drawing_view", "base_flange"
+      ]
+    },
+    "Params": {
+      "type": "object",
+      "description": "Feature-specific parameters in millimetres. See docs/contract.md and the validators for required fields.",
+      "additionalProperties": true
+    },
+    "Feature": {
+      "type": "object",
+      "required": ["feature_type", "params"],
+      "properties": {
+        "feature_type": { "$ref": "#/$defs/FeatureType" },
+        "name": { "type": "string", "maxLength": 260 },
+        "params": { "$ref": "#/$defs/Params" }
+      },
+      "additionalProperties": true
+    },
+    "SingleFeature": {
+      "allOf": [
+        { "$ref": "#/$defs/Feature" },
+        {
+          "properties": {
+            "configurations": { "$ref": "#/$defs/Configurations" }
+          }
+        }
+      ]
+    },
+    "Tree": {
+      "type": "object",
+      "required": ["features"],
+      "properties": {
+        "model_name": { "type": "string", "maxLength": 260 },
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/Feature" }
+        },
+        "configurations": { "$ref": "#/$defs/Configurations" }
+      },
+      "additionalProperties": true
+    },
+    "Configurations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "overrides"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "overrides": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "propertyNames": {
+              "pattern": "^[^.].*\\..+[^.]$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

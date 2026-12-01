@@ -26,4 +26,4 @@ Please do not open a public issue for security problems. Report them privately t
 
 ## Related documentation
 
-See [README.md](README.md) for deployment and configuration guidance, and [server/.env.example](server/.env.example) for the full environment template.
+See [docs/en/configuration.md](docs/en/configuration.md) and [docs/en/architecture.md](docs/en/architecture.md) for deployment guidance, and [server/.env.example](server/.env.example) for the full environment template.

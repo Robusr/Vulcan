@@ -48,3 +48,4 @@ client/Vulcan.SolidWorksClient/Vulcan Setup/{pf}/
 
 # Local test/build output
 /dist/
+site/
