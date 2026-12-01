@@ -1,8 +1,5 @@
 # Upgrade guide
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/upgrade.md">简体中文</a> · <a href="../fr/upgrade.md">Français</a></p>
-
-
 ## 1.3 to 1.4
 
 Vulcan 1.4 keeps the same top-level JSON envelope: a single feature object or a `features` array. New fields are optional, so existing prompts and saved trees continue to validate.

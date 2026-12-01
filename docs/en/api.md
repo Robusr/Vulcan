@@ -1,7 +1,5 @@
 # API reference
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/api.md">简体中文</a> · <a href="../fr/api.md">Français</a></p>
-
 Machine-readable specification: [openapi.yaml](https://github.com/Robusr/Vulcan/blob/main/docs/openapi.yaml).
 
 

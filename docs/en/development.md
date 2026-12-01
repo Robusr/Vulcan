@@ -1,8 +1,5 @@
 # Development and testing
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/development.md">简体中文</a> · <a href="../fr/development.md">Français</a></p>
-
-
 ## Testing
 
 The server suite uses Flask's test client and a mocked LLM client, including revision, document-context, and auto-repair cases. The client has a dependency-free runner that checks the validator, request serialization (revision tree, context), the shared workflow, history counting, and modeling sequencing; the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.

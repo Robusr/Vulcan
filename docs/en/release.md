@@ -1,8 +1,5 @@
 # Release checklist
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/release.md">简体中文</a> · <a href="../fr/release.md">Français</a></p>
-
-
 Use this checklist for every local or GitHub release.
 
 ## 1. Prepare the version

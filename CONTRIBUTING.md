@@ -25,7 +25,7 @@ python -m pytest server\tests -q
 
 ## Documentation
 
-- `README*.md` are landing pages; detailed guides live under `docs/en`, `docs/zh-CN`, and `docs/fr`.
+- `README*.md` are landing pages; detailed guides live under `docs/en`, `docs/zh`, and `docs/fr`.
 - Keep the three language versions structurally aligned. Add a docs entry in all three indexes when adding a page.
 - Run `python scripts/check_docs.py` before opening a pull request.
 - Keep media in `docs/assets`; document capture commands in `docs/*/media.md`.

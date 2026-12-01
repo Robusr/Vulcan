@@ -1,8 +1,5 @@
 # Troubleshooting
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/troubleshooting.md">简体中文</a> · <a href="../fr/troubleshooting.md">Français</a></p>
-
-
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `Vulcan AI` tab does not appear | The add-in is not registered, or the build is x86 | Build the x64 Release configuration, run `install.bat` or `RegAsm` as administrator, restart SolidWorks |

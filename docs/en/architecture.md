@@ -1,7 +1,5 @@
 # Architecture and design
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/architecture.md">简体中文</a> · <a href="../fr/architecture.md">Français</a></p>
-
 The README shows the deployed components; this page covers the request lifecycle, design decisions, and prompt engineering.
 
 

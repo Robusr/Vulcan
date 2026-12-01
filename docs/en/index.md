@@ -1,9 +1,5 @@
 # Vulcan documentation
 
-<p align="center">**English** · <a href="../zh-CN/index.md">简体中文</a> · <a href="../fr/index.md">Français</a></p>
-
-<p align="center"><a href="../index.md">← Home</a></p>
-
 The README is the landing page; the detailed guides live here.
 
 | Guide | Contents |

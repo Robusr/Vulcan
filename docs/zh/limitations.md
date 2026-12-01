@@ -1,8 +1,5 @@
 # 已知限制与当前范围
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/limitations.md">English</a> · <a href="../fr/limitations.md">Français</a></p>
-
-
 Vulcan 只执行类型化契约覆盖的特征。1.4.0 的边界如下：
 
 - **标准孔是几何，不是装饰螺纹。** 间隙孔使用 ISO 273 尺寸；螺纹孔使用粗牙底孔直径。暂不创建装饰螺纹注释。

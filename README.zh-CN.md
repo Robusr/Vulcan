@@ -296,16 +296,16 @@ Créez une base de 200 x 100 x 20 mm sur le plan de face, avec un trou traversan
 
 ## 文档
 
-详细指南位于 [`docs/zh-CN/`](docs/zh-CN/index.md)：
+详细指南位于 [`docs/zh/`](docs/zh/index.md)：
 
-- [上手与安装](docs/zh-CN/getting-started.md)：安装、配置客户端并运行第一个模型
-- [架构与设计](docs/zh-CN/architecture.md)：部署、请求生命周期与设计取舍
-- [JSON 契约](docs/zh-CN/contract.md)：信封、特征模式、坐标与单位
-- [配置说明](docs/zh-CN/configuration.md)与 [API 参考](docs/zh-CN/api.md)
-- [开发与测试](docs/zh-CN/development.md)、[故障排除](docs/zh-CN/troubleshooting.md)与[已知限制](docs/zh-CN/limitations.md)
-- [演示与媒体工具](docs/zh-CN/media.md)与[发布检查清单](docs/zh-CN/release.md)
+- [上手与安装](docs/zh/getting-started.md)：安装、配置客户端并运行第一个模型
+- [架构与设计](docs/zh/architecture.md)：部署、请求生命周期与设计取舍
+- [JSON 契约](docs/zh/contract.md)：信封、特征模式、坐标与单位
+- [配置说明](docs/zh/configuration.md)与 [API 参考](docs/zh/api.md)
+- [开发与测试](docs/zh/development.md)、[故障排除](docs/zh/troubleshooting.md)与[已知限制](docs/zh/limitations.md)
+- [演示与媒体工具](docs/zh/media.md)与[发布检查清单](docs/zh/release.md)
 
-版本历史：[docs/zh-CN/changelog.md](docs/zh-CN/changelog.md)。
+版本历史：[docs/zh/changelog.md](docs/zh/changelog.md)。
 
 ## 路线图
 

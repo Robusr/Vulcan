@@ -1,8 +1,5 @@
 # Configuration
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/configuration.md">简体中文</a> · <a href="../fr/configuration.md">Français</a></p>
-
-
 ## Settings
 
 ### Server environment

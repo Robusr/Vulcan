@@ -1,8 +1,5 @@
 # Démo et outils média
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/media.md">English</a> · <a href="../zh-CN/media.md">简体中文</a></p>
-
-
 Les médias du README sont reproductibles sans clé de fournisseur.
 
 ## Deterministic demo LLM

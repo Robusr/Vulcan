@@ -1,8 +1,5 @@
 # 发布检查清单
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/release.md">English</a> · <a href="../fr/release.md">Français</a></p>
-
-
 本地或 GitHub 发布都按此清单执行。
 
 ## 1. Prepare the version

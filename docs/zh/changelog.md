@@ -1,15 +1,12 @@
 # 版本说明
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/changelog.md">English</a> · <a href="../fr/changelog.md">Français</a></p>
-
-
 版本历史。打包与打 tag 见[发布检查清单](release.md)。
 
 ## 版本
 
 ### 1.4.0
 
-- 文档拆分为 `docs/en`、`docs/zh-CN`、`docs/fr` 三语站点，新增门户、JSON Schema、OpenAPI、CHANGELOG、贡献指南、升级指南与文档链接检查器。
+- 文档拆分为 `docs/en`、`docs/zh`、`docs/fr` 三语站点，新增门户、JSON Schema、OpenAPI、CHANGELOG、贡献指南、升级指南与文档链接检查器。
 - 修复 SolidWorks 2025 插件注册：安装脚本会写入版本化 `InprocServer32` 子键的 `CodeBase`，并清理旧版本子键，避免 SolidWorks 继续绑定旧程序集。
 - 新增多轮修改：预览窗口可以继续输入指令并发送 `current_tree`，服务端返回并校验完整的修改后特征树。
 - 生成与修改请求可以附带文档上下文（单位、包围盒、特征名、选中对象），用于解析指代。

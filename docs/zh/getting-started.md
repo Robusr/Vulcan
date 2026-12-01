@@ -1,7 +1,5 @@
 # 上手与安装
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/getting-started.md">English</a> · <a href="../fr/getting-started.md">Français</a></p>
-
 五分钟快速开始见 README；本页覆盖完整操作演练与安装/升级路径。
 
 

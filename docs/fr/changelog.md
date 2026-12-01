@@ -1,15 +1,12 @@
 # Notes de version
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/changelog.md">English</a> · <a href="../zh-CN/changelog.md">简体中文</a></p>
-
-
 Historique des versions. Voir la [liste de publication](release.md) pour le packaging et le tag.
 
 ## Versions
 
 ### 1.4.0
 
-- Documentation scindée en un site trilingue `docs/en`, `docs/zh-CN` et `docs/fr` avec portail, JSON Schema, OpenAPI, CHANGELOG, guide de contribution, guide de mise à niveau et vérificateur de liens.
+- Documentation scindée en un site trilingue `docs/en`, `docs/zh` et `docs/fr` avec portail, JSON Schema, OpenAPI, CHANGELOG, guide de contribution, guide de mise à niveau et vérificateur de liens.
 - Correction de l’enregistrement de l’add-in sous SolidWorks 2025 : l’installateur écrit désormais le `CodeBase` de la sous-clé versionnée `InprocServer32` et supprime les anciennes sous-clés, qui forçaient SolidWorks à charger un ancien assembly.
 - Ajout de la révision itérative : la fenêtre d’aperçu accepte des instructions de suivi et envoie `current_tree` ; le serveur renvoie et valide l’arbre complet révisé.
 - Les requêtes de génération et de révision peuvent joindre un contexte de document (unités, boîte englobante, noms de fonctions, sélection) pour résoudre les références.

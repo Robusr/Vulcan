@@ -1,7 +1,5 @@
 # Contrat JSON
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/contract.md">English</a> · <a href="../zh-CN/contract.md">简体中文</a></p>
-
 Schéma lisible par machine : [schema.json](https://github.com/Robusr/Vulcan/blob/main/docs/schema.json).
 
 

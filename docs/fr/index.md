@@ -1,9 +1,5 @@
 # Documentation Vulcan
 
-<p align="center"><a href="../en/index.md">English</a> · <a href="../zh-CN/index.md">简体中文</a> · **Français**</p>
-
-<p align="center"><a href="../index.md">← Accueil</a></p>
-
 Le README est la page d’accueil ; les guides détaillés sont ici.
 
 | Guide | Contenu |

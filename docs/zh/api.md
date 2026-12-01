@@ -1,7 +1,5 @@
 # API 参考
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/api.md">English</a> · <a href="../fr/api.md">Français</a></p>
-
 机器可读规范：[openapi.yaml](https://github.com/Robusr/Vulcan/blob/main/docs/openapi.yaml)。
 
 

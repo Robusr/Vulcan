@@ -1,8 +1,5 @@
 # Liste de publication
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/release.md">English</a> · <a href="../zh-CN/release.md">简体中文</a></p>
-
-
 Utilisez cette liste pour chaque publication locale ou GitHub.
 
 ## 1. Prepare the version

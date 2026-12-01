@@ -1,8 +1,5 @@
 # 配置说明
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/configuration.md">English</a> · <a href="../fr/configuration.md">Français</a></p>
-
-
 ## 设置
 
 ### 服务端环境变量

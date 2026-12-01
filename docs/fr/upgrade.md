@@ -1,8 +1,5 @@
 # Guide de mise à niveau
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/upgrade.md">English</a> · <a href="../zh-CN/upgrade.md">简体中文</a></p>
-
-
 ## 1.3 vers 1.4
 
 Vulcan 1.4 conserve la même enveloppe JSON racine : un objet fonction unique ou un tableau `features`. Les nouveaux champs sont facultatifs ; les prompts et arbres enregistrés restent valides.

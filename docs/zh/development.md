@@ -1,8 +1,5 @@
 # 开发与测试
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/development.md">English</a> · <a href="../fr/development.md">Français</a></p>
-
-
 ## 测试
 
 服务端测试使用 Flask 测试客户端和模拟的大模型客户端，覆盖多轮修改、文档上下文与自动修正。客户端带有无额外依赖的测试程序，检查校验器、请求序列化（修改特征树、上下文）、共享工作流、历史计数与建模顺序；GitHub Actions 工作流覆盖构建与两套测试，安装包通过 `build_installer.ps1` 在本地构建。

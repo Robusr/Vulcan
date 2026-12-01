@@ -1,8 +1,5 @@
 # Demo and media tooling
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/media.md">简体中文</a> · <a href="../fr/media.md">Français</a></p>
-
-
 The README media is reproducible without a provider key.
 
 ## Deterministic demo LLM

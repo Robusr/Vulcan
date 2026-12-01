@@ -1,8 +1,5 @@
 # Limitations and current scope
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/limitations.md">简体中文</a> · <a href="../fr/limitations.md">Français</a></p>
-
-
 Vulcan executes only features covered by the typed contract. The following limits are intentional for 1.4.0:
 
 - **Standard holes are geometry, not cosmetic threads.** Clearance holes use ISO 273 sizes; tapped holes use the coarse tap-drill diameter. Cosmetic thread annotations are not created.

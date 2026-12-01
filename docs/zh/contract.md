@@ -1,7 +1,5 @@
 # JSON 契约
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/contract.md">English</a> · <a href="../fr/contract.md">Français</a></p>
-
 机器可读 Schema：[schema.json](https://github.com/Robusr/Vulcan/blob/main/docs/schema.json)。
 
 

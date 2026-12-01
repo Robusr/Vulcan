@@ -15,7 +15,6 @@ theme:
   logo: assets/logo.svg
   favicon: assets/logo.svg
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.indexes
     - navigation.top
@@ -40,49 +39,19 @@ theme:
         name: Switch to light mode
 
 nav:
-  - Home: index.md
-  - English:
-      - Overview: en/index.md
-      - Getting started: en/getting-started.md
-      - Architecture: en/architecture.md
-      - JSON contract: en/contract.md
-      - Configuration: en/configuration.md
-      - API reference: en/api.md
-      - Development: en/development.md
-      - Troubleshooting: en/troubleshooting.md
-      - Limitations: en/limitations.md
-      - Demo and media: en/media.md
-      - Upgrade: en/upgrade.md
-      - Release: en/release.md
-      - Changelog: en/changelog.md
-  - 简体中文:
-      - 概览: zh-CN/index.md
-      - 上手与安装: zh-CN/getting-started.md
-      - 架构与设计: zh-CN/architecture.md
-      - JSON 契约: zh-CN/contract.md
-      - 配置: zh-CN/configuration.md
-      - API 参考: zh-CN/api.md
-      - 开发与测试: zh-CN/development.md
-      - 故障排除: zh-CN/troubleshooting.md
-      - 已知限制: zh-CN/limitations.md
-      - 演示与媒体: zh-CN/media.md
-      - 升级指南: zh-CN/upgrade.md
-      - 发布检查清单: zh-CN/release.md
-      - 版本说明: zh-CN/changelog.md
-  - Français:
-      - Vue d’ensemble: fr/index.md
-      - Prise en main: fr/getting-started.md
-      - Architecture: fr/architecture.md
-      - Contrat JSON: fr/contract.md
-      - Configuration: fr/configuration.md
-      - Référence API: fr/api.md
-      - Développement: fr/development.md
-      - Dépannage: fr/troubleshooting.md
-      - Limites: fr/limitations.md
-      - Démo et médias: fr/media.md
-      - Mise à niveau: fr/upgrade.md
-      - Publication: fr/release.md
-      - Notes de version: fr/changelog.md
+  - Overview: index.md
+  - Getting started: getting-started.md
+  - Architecture: architecture.md
+  - JSON contract: contract.md
+  - Configuration: configuration.md
+  - API reference: api.md
+  - Development: development.md
+  - Troubleshooting: troubleshooting.md
+  - Limitations: limitations.md
+  - Demo and media: media.md
+  - Upgrade: upgrade.md
+  - Release: release.md
+  - Changelog: changelog.md
 
 markdown_extensions:
   - admonition
@@ -108,6 +77,50 @@ plugins:
         - en
         - zh
         - fr
+  - i18n:
+      docs_structure: folder
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+          site_description: Natural-language SolidWorks modeling with a typed JSON contract.
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 用自然语言驱动 SolidWorks 建模，基于类型化的 JSON 契约。
+          nav_translations:
+            Overview: 概览
+            Getting started: 上手与安装
+            Architecture: 架构与设计
+            JSON contract: JSON 契约
+            Configuration: 配置
+            API reference: API 参考
+            Development: 开发与测试
+            Troubleshooting: 故障排除
+            Limitations: 已知限制
+            Demo and media: 演示与媒体
+            Upgrade: 升级指南
+            Release: 发布检查清单
+            Changelog: 版本说明
+        - locale: fr
+          name: Français
+          build: true
+          site_description: Modélisation SolidWorks en langage naturel avec un contrat JSON typé.
+          nav_translations:
+            Overview: Vue d’ensemble
+            Getting started: Prise en main
+            Architecture: Architecture
+            JSON contract: Contrat JSON
+            Configuration: Configuration
+            API reference: Référence API
+            Development: Développement
+            Troubleshooting: Dépannage
+            Limitations: Limites
+            Demo and media: Démo et médias
+            Upgrade: Mise à niveau
+            Release: Publication
+            Changelog: Notes de version
 
 extra_css:
   - assets/portal.css

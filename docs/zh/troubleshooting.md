@@ -1,8 +1,5 @@
 # 故障排除
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/troubleshooting.md">English</a> · <a href="../fr/troubleshooting.md">Français</a></p>
-
-
 | 现象 | 可能原因 | 处理方式 |
 |---|---|---|
 | `Vulcan AI` 标签页不出现 | 插件未注册，或构建为 x86 | 构建 x64 Release 配置，以管理员身份运行 `install.bat` 或 `RegAsm`，重启 SolidWorks |

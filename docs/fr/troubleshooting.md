@@ -1,8 +1,5 @@
 # Dépannage
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/troubleshooting.md">English</a> · <a href="../zh-CN/troubleshooting.md">简体中文</a></p>
-
-
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | L’onglet `Vulcan AI` n’apparaît pas | L’add-in n’est pas enregistré, ou la compilation cible x86 | Compilez la configuration x64 Release, exécutez `install.bat` ou `RegAsm` en administrateur, redémarrez SolidWorks |

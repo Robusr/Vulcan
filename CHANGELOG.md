@@ -6,7 +6,7 @@ Release history. See the [release checklist](docs/en/release.md) for packaging a
 
 ### 1.4.0
 
-- Split the documentation into a trilingual `docs/en`, `docs/zh-CN`, and `docs/fr` site with a portal, JSON Schema, OpenAPI spec, changelog, contributing guide, upgrade guide, and docs link checker.
+- Split the documentation into a trilingual `docs/en`, `docs/zh`, and `docs/fr` site with a portal, JSON Schema, OpenAPI spec, changelog, contributing guide, upgrade guide, and docs link checker.
 - Fixed add-in registration for SolidWorks 2025: the installer now writes the versioned `InprocServer32` `CodeBase` and removes stale version subkeys, which previously made SolidWorks bind to an older assembly.
 - Added iterative revision: the preview window accepts follow-up instructions and sends `current_tree`; the server returns and validates the complete revised tree.
 - Generate and revision requests can carry a document context (units, bounding box, feature names, selection) for reference resolution.

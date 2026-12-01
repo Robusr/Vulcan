@@ -1,7 +1,5 @@
 # Getting started
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Home</a> · <a href="../zh-CN/getting-started.md">简体中文</a> · <a href="../fr/getting-started.md">Français</a></p>
-
 The five-minute quick start is in the README; this page covers the full walkthrough and install/upgrade path.
 
 

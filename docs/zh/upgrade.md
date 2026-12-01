@@ -1,8 +1,5 @@
 # 升级指南
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/upgrade.md">English</a> · <a href="../fr/upgrade.md">Français</a></p>
-
-
 ## 1.3 到 1.4
 
 Vulcan 1.4 保持相同的顶层 JSON 信封：单特征对象或 `features` 数组。新增字段都是可选的，已有提示词和保存的特征树仍可校验通过。

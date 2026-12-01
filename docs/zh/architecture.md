@@ -1,7 +1,5 @@
 # 架构与设计
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/architecture.md">English</a> · <a href="../fr/architecture.md">Français</a></p>
-
 README 展示部署组件；本页介绍请求生命周期、设计取舍与提示词工程。
 
 

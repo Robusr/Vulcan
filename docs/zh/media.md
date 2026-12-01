@@ -1,8 +1,5 @@
 # 演示与媒体工具
 
-<p align="center"><a href="index.md">文档</a> · <a href="../index.md">文档首页</a> · <a href="../en/media.md">English</a> · <a href="../fr/media.md">Français</a></p>
-
-
 无需提供商密钥即可复现 README 素材。
 
 ## Deterministic demo LLM

@@ -1,7 +1,5 @@
 # Prise en main
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/getting-started.md">English</a> · <a href="../zh-CN/getting-started.md">简体中文</a></p>
-
 Le démarrage rapide de cinq minutes est dans le README ; cette page couvre le parcours complet et l’installation/mise à niveau.
 
 

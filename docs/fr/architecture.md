@@ -1,7 +1,5 @@
 # Architecture et conception
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/architecture.md">English</a> · <a href="../zh-CN/architecture.md">简体中文</a></p>
-
 Le README présente les composants déployés ; cette page couvre le cycle d’une requête, les décisions de conception et le prompt.
 
 

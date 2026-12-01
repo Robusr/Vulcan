@@ -1,8 +1,5 @@
 # Limites et périmètre actuel
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../index.md">Accueil</a> · <a href="../en/limitations.md">English</a> · <a href="../zh-CN/limitations.md">简体中文</a></p>
-
-
 Vulcan n’exécute que les fonctions couvertes par le contrat typé. Les limites suivantes sont assumées pour 1.4.0 :
 
 - **Les trous standard sont une géométrie, pas un filet cosmétique.** Les trous de passage suivent ISO 273 ; les trous taraudés utilisent le foret de taraudage courant. Les filets cosmétiques ne sont pas créés.

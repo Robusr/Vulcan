@@ -1,9 +1,5 @@
 # Vulcan 文档
 
-<p align="center"><a href="../en/index.md">English</a> · **简体中文** · <a href="../fr/index.md">Français</a></p>
-
-<p align="center"><a href="../index.md">← 首页</a></p>
-
 README 是落地页，详细指南按主题放在这里。
 
 | 指南 | 内容 |
