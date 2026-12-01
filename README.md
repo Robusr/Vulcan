@@ -94,7 +94,7 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 </p>
 
 <p align="center">
-  <sub>The refreshed task pane: feature examples, quick tools, busy progress, and colored status. The panel is rendered from the production WPF controls; the feature gallery below uses real SolidWorks 2025 runs.</sub>
+  <sub>The refreshed task pane: feature examples, quick tools, busy progress, and colored status. The task-pane, preview, result, and ribbon screenshots are captured from the running add-in in SolidWorks 2025; the feature gallery below uses real modeling runs.</sub>
 </p>
 
 
@@ -200,7 +200,7 @@ The add-in registers a `Vulcan AI` CommandManager tab for parts, assemblies, and
 </p>
 
 <p align="center">
-  <sub>The docked task pane keeps feature examples and health checks one click away; the status window records the last action, feature count, and errors.</sub>
+  <sub>The docked task pane keeps feature examples and health checks one click away; the status window records the last action, feature count, and errors. Captured from the installed add-in.</sub>
 </p>
 
 <p align="center">
@@ -209,7 +209,7 @@ The add-in registers a `Vulcan AI` CommandManager tab for parts, assemblies, and
 </p>
 
 <p align="center">
-  <sub>The preview window keeps the JSON editable and validates it before execution; the result window shows the snapshot, geometry checks, and warnings after a run.</sub>
+  <sub>The preview window keeps the JSON editable and validates it before execution; the result window shows the snapshot, geometry checks, and warnings after a run. Captured from the installed add-in.</sub>
 </p>
 
 ## Request lifecycle

@@ -94,7 +94,7 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 </p>
 
 <p align="center">
-  <sub>Le volet de tâches rafraîchi : exemples de fonctions, outils rapides, progression occupée et statut coloré. Le volet est rendu depuis les contrôles WPF de production ; la galerie ci-dessous utilise de vraies exécutions SolidWorks 2025.</sub>
+  <sub>Le volet de tâches rafraîchi : exemples de fonctions, outils rapides, progression occupée et statut coloré. Les captures du volet, de l’aperçu, du résultat et du ruban proviennent de l’add-in en cours d’exécution ; la galerie ci-dessous utilise de vraies exécutions SolidWorks 2025.</sub>
 </p>
 
 
@@ -200,7 +200,7 @@ Le module complémentaire enregistre un onglet `Vulcan AI` pour les pièces, les
 </p>
 
 <p align="center">
-  <sub>Le volet garde les exemples de fonctions et les contrôles de santé à portée de clic ; la fenêtre d’état enregistre la dernière action, le nombre de fonctions et les erreurs.</sub>
+  <sub>Le volet garde les exemples de fonctions et les contrôles de santé à portée de clic ; la fenêtre d’état enregistre la dernière action, le nombre de fonctions et les erreurs. Capturé depuis l’add-in installé.</sub>
 </p>
 
 <p align="center">
@@ -209,7 +209,7 @@ Le module complémentaire enregistre un onglet `Vulcan AI` pour les pièces, les
 </p>
 
 <p align="center">
-  <sub>L’aperçu garde le JSON éditable et le valide avant exécution ; la fenêtre de résultat montre l’instantané, les contrôles et les avertissements.</sub>
+  <sub>L’aperçu garde le JSON éditable et le valide avant exécution ; la fenêtre de résultat montre l’instantané, les contrôles et les avertissements. Capturé depuis l’add-in installé.</sub>
 </p>
 
 ## Cycle d’une requête
