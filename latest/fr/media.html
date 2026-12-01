@@ -836,7 +836,7 @@
 <h1 id="demo-et-outils-media">Démo et outils média<a class="headerlink" href="#demo-et-outils-media" title="Permanent link">&para;</a></h1>
 <p>Les médias du README sont reproductibles sans clé de fournisseur.</p>
 <h2 id="llm-de-demonstration-deterministe">LLM de démonstration déterministe<a class="headerlink" href="#llm-de-demonstration-deterministe" title="Permanent link">&para;</a></h2>
-<p><code>tools/demo_llm.py</code> est un faux serveur compatible OpenAI qui renvoie un arbre de fonctions fixe, choisi selon les mots-clés du prompt. Il prend en charge les réponses normales et le flux SSE.</p>
+<p><code>tools/demo_llm.py</code> est un serveur simulé compatible OpenAI qui renvoie un arbre de fonctions fixe, choisi selon les mots-clés du prompt. Il prend en charge les réponses normales et le flux SSE.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python tools\demo_llm.py --port 5055
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">set</span> <span class="nv">QINIU_API_KEY</span><span class="p">=</span>demo
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">set</span> <span class="nv">QINIU_BASE_URL</span><span class="p">=</span>http://127.0.0.1:5055/v1
