@@ -12,6 +12,7 @@ copyright: GPLv3 · Built by Robusr
 theme:
   name: material
   language: en
+  font: false
   logo: assets/logo.svg
   favicon: assets/logo.svg
   features:

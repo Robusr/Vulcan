@@ -6,7 +6,7 @@ The README shows the deployed components; this page covers the request lifecycle
 ## Request lifecycle
 
 <p align="center">
-  <img src="../assets/pipeline.svg" alt="Seven-stage request lifecycle across client, server, and model lanes, with latency and the confirmation gate" width="100%">
+  <img loading="lazy" src="../assets/pipeline.svg" alt="Seven-stage request lifecycle across client, server, and model lanes, with latency and the confirmation gate" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ The model call dominates latency. Everything else is local and usually measured 
 ## Design decisions
 
 <p align="center">
-  <img src="../assets/approach.svg" alt="Beta code-generation track versus the Rebuild JSON-contract track" width="100%">
+  <img loading="lazy" src="../assets/approach.svg" alt="Beta code-generation track versus the Rebuild JSON-contract track" width="100%">
 </p>
 
 <p align="center">

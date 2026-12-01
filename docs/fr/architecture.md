@@ -6,7 +6,7 @@ Le README présente les composants déployés ; cette page couvre le cycle d’u
 ## Cycle d’une requête
 
 <p align="center">
-  <img src="../assets/pipeline.svg" alt="Cycle de requête en sept étapes réparties entre client, serveur et modèle, avec latence et barrière de confirmation" width="100%">
+  <img loading="lazy" src="../assets/pipeline.svg" alt="Cycle de requête en sept étapes réparties entre client, serveur et modèle, avec latence et barrière de confirmation" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ L’appel au modèle domine la latence. Tout le reste est local et se mesure gé
 ## Décisions de conception
 
 <p align="center">
-  <img src="../assets/approach.svg" alt="Comparaison de la piste Beta avec génération de code et de la piste Rebuild avec contrat JSON" width="100%">
+  <img loading="lazy" src="../assets/approach.svg" alt="Comparaison de la piste Beta avec génération de code et de la piste Rebuild avec contrat JSON" width="100%">
 </p>
 
 <p align="center">

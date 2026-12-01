@@ -77,7 +77,7 @@ Le modeleur crée des fonctions natives (ici `凸台-拉伸1` et son esquisse), 
 ### Installation
 
 <p align="center">
-  <img src="../assets/vulcan-install.gif" alt="Assistant d’installation Vulcan : accueil, licence GPLv3, dossier cible et fin" width="100%">
+  <img loading="lazy" src="../assets/vulcan-install.gif" alt="Assistant d’installation Vulcan : accueil, licence GPLv3, dossier cible et fin" width="100%">
 </p>
 
 1. Lancez `Vulcan-Setup-1.4.0.exe` et acceptez l’élévation administrateur.
@@ -100,7 +100,7 @@ Lancez un installateur plus récent sur l’installation existante. Le dossier p
 ### Désinstallation
 
 <p align="center">
-  <img src="../assets/vulcan-uninstall.gif" alt="Boîte de confirmation du désinstalleur Vulcan" width="72%">
+  <img loading="lazy" src="../assets/vulcan-uninstall.gif" alt="Boîte de confirmation du désinstalleur Vulcan" width="72%">
 </p>
 
 1. Ouvrez **Paramètres → Applications → Applications installées**, trouvez **Vulcan AI For SolidWorks** et choisissez **Désinstaller**. Vous pouvez aussi lancer `C:\Program Files\Vulcan\unins000.exe`.

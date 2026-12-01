@@ -77,7 +77,7 @@ The modeler creates native features (for the example: `凸台-拉伸1` plus its 
 ### Install
 
 <p align="center">
-  <img src="../assets/vulcan-install.gif" alt="Vulcan installer: welcome page, GPLv3 license, destination folder, and completion" width="100%">
+  <img loading="lazy" src="../assets/vulcan-install.gif" alt="Vulcan installer: welcome page, GPLv3 license, destination folder, and completion" width="100%">
 </p>
 
 1. Run `Vulcan-Setup-1.4.0.exe` and approve the administrator prompt.
@@ -100,7 +100,7 @@ Run a newer installer over the existing installation. The installer keeps the pr
 ### Uninstall
 
 <p align="center">
-  <img src="../assets/vulcan-uninstall.gif" alt="Vulcan uninstaller confirmation dialog" width="72%">
+  <img loading="lazy" src="../assets/vulcan-uninstall.gif" alt="Vulcan uninstaller confirmation dialog" width="72%">
 </p>
 
 1. Open **Settings → Apps → Installed apps**, find **Vulcan AI For SolidWorks**, and choose **Uninstall**. You can also run `C:\Program Files\Vulcan\unins000.exe`.

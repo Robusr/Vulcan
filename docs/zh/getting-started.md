@@ -77,7 +77,7 @@
 ### 安装
 
 <p align="center">
-  <img src="../assets/vulcan-install.gif" alt="Vulcan 安装向导：欢迎页、GPLv3 许可、目标目录与完成页" width="100%">
+  <img loading="lazy" src="../assets/vulcan-install.gif" alt="Vulcan 安装向导：欢迎页、GPLv3 许可、目标目录与完成页" width="100%">
 </p>
 
 1. 运行 `Vulcan-Setup-1.4.0.exe`，在 UAC 提示中允许管理员权限。
@@ -100,7 +100,7 @@ Vulcan-Setup-1.4.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ### 卸载
 
 <p align="center">
-  <img src="../assets/vulcan-uninstall.gif" alt="Vulcan 卸载程序确认对话框" width="72%">
+  <img loading="lazy" src="../assets/vulcan-uninstall.gif" alt="Vulcan 卸载程序确认对话框" width="72%">
 </p>
 
 1. 打开 **设置 → 应用 → 已安装的应用**，找到 **Vulcan AI For SolidWorks** 并选择**卸载**；也可以运行 `C:\Program Files\Vulcan\unins000.exe`。

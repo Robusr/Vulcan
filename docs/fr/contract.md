@@ -6,7 +6,7 @@ Schéma lisible par machine : [schema.json](https://github.com/Robusr/Vulcan/blo
 ## Enveloppe et arbre de fonctions
 
 <p align="center">
-  <img src="../assets/contract.svg" alt="Arbre de fonctions JSON annoté : enveloppe, ordre, formes, unités et placement, et bibliothèque de fonctions" width="100%">
+  <img loading="lazy" src="../assets/contract.svg" alt="Arbre de fonctions JSON annoté : enveloppe, ordre, formes, unités et placement, et bibliothèque de fonctions" width="100%">
 </p>
 
 <p align="center">

@@ -6,7 +6,7 @@ README 展示部署组件；本页介绍请求生命周期、设计取舍与提�
 ## 请求生命周期
 
 <p align="center">
-  <img src="../assets/pipeline.svg" alt="跨客户端、服务端与模型三条泳道的七阶段请求生命周期，包含延迟与确认闸门" width="100%">
+  <img loading="lazy" src="../assets/pipeline.svg" alt="跨客户端、服务端与模型三条泳道的七阶段请求生命周期，包含延迟与确认闸门" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ README 展示部署组件；本页介绍请求生命周期、设计取舍与提�
 ## 设计取舍
 
 <p align="center">
-  <img src="../assets/approach.svg" alt="Beta 代码生成路线与 Rebuild JSON 契约路线的对比" width="100%">
+  <img loading="lazy" src="../assets/approach.svg" alt="Beta 代码生成路线与 Rebuild JSON 契约路线的对比" width="100%">
 </p>
 
 <p align="center">

@@ -4,7 +4,7 @@
 
 
 <p align="center">
-  <img src="../assets/contract.svg" alt="带注释的 JSON 特征树：信封、特征顺序、形状参数、单位与放置，以及特征库" width="100%">
+  <img loading="lazy" src="../assets/contract.svg" alt="带注释的 JSON 特征树：信封、特征顺序、形状参数、单位与放置，以及特征库" width="100%">
 </p>
 
 <p align="center">
