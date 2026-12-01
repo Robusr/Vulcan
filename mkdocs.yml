@@ -103,7 +103,11 @@ markdown_extensions:
       alternate_style: true
 
 plugins:
-  - search
+  - search:
+      lang:
+        - en
+        - zh
+        - fr
 
 extra_css:
   - assets/portal.css
