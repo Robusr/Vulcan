@@ -2,15 +2,15 @@
 
 Utilisez cette liste pour chaque publication locale ou GitHub.
 
-## 1. Prepare the version
+## 1. Préparer la version
 
-- Bump `AssemblyVersion`/`AssemblyFileVersion` in the client.
-- Bump `AppVersion`, `OutputBaseFilename`, and `VersionInfo*` in `Vulcan setup.iss`.
-- Update the main-window version label.
-- Update installer names in the three READMEs and the version in `CHANGELOG.md`.
-- Confirm the prompt version and the client/server test counts.
+- Incrémentez `AssemblyVersion`/`AssemblyFileVersion` du client.
+- Incrémentez `AppVersion`, `OutputBaseFilename` et `VersionInfo*` dans `Vulcan setup.iss`.
+- Mettez à jour l’étiquette de version de la fenêtre principale.
+- Mettez à jour les noms d’installateur dans les trois README et la version dans `CHANGELOG.md`.
+- Confirmez la version des prompts et le nombre de tests client/serveur.
 
-## 2. Verify
+## 2. Vérifier
 
 ```bat
 msbuild client\Vulcan.SolidWorksClient\Vulcan.SolidWorksClient.sln /p:Configuration=Release /p:Platform=x64
@@ -20,18 +20,18 @@ tools\SolidWorksVerify\bin\SwVerify.exe
 python scripts\check_docs.py
 ```
 
-## 3. Build artifacts
+## 3. Construire les artefacts
 
 ```bat
 cd client\Vulcan.SolidWorksClient
 powershell -ExecutionPolicy Bypass -File .\build_installer.ps1
 ```
 
-Create `Vulcan-<version>-portable.zip` from `client\Vulcan.SolidWorksClient\dist`.
+Créez `Vulcan-<version>-portable.zip` à partir de `client\Vulcan.SolidWorksClient\dist`.
 
-The installer must be rebuilt after any change to `packaging\install.bat`. It writes the versioned `InprocServer32` `CodeBase` and removes stale version subkeys; without this, SolidWorks 2025 can keep binding to an older assembly.
+L’installateur doit être reconstruit après toute modification de `packaging\install.bat`. Il écrit le `CodeBase` `InprocServer32` versionné et supprime les sous-clés de version obsolètes ; sans cela, SolidWorks 2025 peut continuer à charger un assembly plus ancien.
 
-## 4. Checksums and tag
+## 4. Empreintes et tag
 
 ```powershell
 Get-FileHash "client\Vulcan.SolidWorksClient\Vulcan Setup\Output\Vulcan-Setup-<version>.exe" -Algorithm SHA256
@@ -39,12 +39,12 @@ Get-FileHash "client\Vulcan.SolidWorksClient\Vulcan Setup\Output\Vulcan-<version
 git tag -a v<version> -m "Vulcan <version>"
 ```
 
-## 5. GitHub release (optional)
+## 5. Publication GitHub (facultative)
 
-Create the release as a **draft** first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules. Pushing the release tag also deploys that version's documentation to the docs site; the `latest` version tracks `main`.
+Créez d’abord la release en **brouillon**, téléversez les deux artefacts, vérifiez les empreintes des fichiers téléchargés, puis publiez. Ne supprimez pas une release publiée pour corriger un artefact : sous les règles de publication immuable, supprimer la release peut rendre son tag inutilisable. Pousser le tag de publication déploie aussi la documentation de cette version sur le site ; la version `latest` suit `main`.
 
-## 6. Post-release
+## 6. Après la publication
 
-- Confirm the README links point at the published assets.
-- Keep the installer and portable zip checksums in the release notes.
-- Record the prompt version, default model, and known limitations.
+- Vérifiez que les liens des README pointent vers les artefacts publiés.
+- Conservez les empreintes de l’installateur et du zip portable dans les notes de version.
+- Notez la version des prompts, le modèle par défaut et les limitations connues.

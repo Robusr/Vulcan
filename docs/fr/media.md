@@ -2,9 +2,9 @@
 
 Les médias du README sont reproductibles sans clé de fournisseur.
 
-## Deterministic demo LLM
+## LLM de démonstration déterministe
 
-`tools/demo_llm.py` is an OpenAI-compatible mock that returns a fixed feature tree chosen from keywords in the prompt. It supports normal and SSE streaming responses.
+`tools/demo_llm.py` est un faux serveur compatible OpenAI qui renvoie un arbre de fonctions fixe, choisi selon les mots-clés du prompt. Il prend en charge les réponses normales et le flux SSE.
 
 ```bat
 python tools\demo_llm.py --port 5055
@@ -14,9 +14,9 @@ set QINIU_MODEL=vulcan-demo
 python server\app.py
 ```
 
-## Real SolidWorks captures
+## Captures SolidWorks réelles
 
-`SwVerify --capture <dir>` saves one screenshot per scenario. The suite covers 33 scenarios.
+`SwVerify --capture <dir>` enregistre une capture par scénario. La suite couvre 33 scénarios.
 
 ```bat
 msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
@@ -24,19 +24,19 @@ tools\SolidWorksVerify\bin\SwVerify.exe --capture build\captures
 python tools\build_feature_gifs.py --captures build\captures --out docs\assets
 ```
 
-## UI screenshots and GIF
+## Captures d’interface et GIF
 
-`tools/UiShot` renders the production WPF controls into PNG frames. The current README UI images and workflow GIF are captured from the installed add-in; UiShot remains useful for deterministic UI regression shots.
+`tools/UiShot` rend les contrôles WPF de production en images PNG. Les images d’interface et le GIF de flux du README actuel proviennent de l’add-in installé ; UiShot reste utile pour des captures de régression d’interface déterministes.
 
 ```bat
 dotnet build tools\UiShot\UiShot.csproj
 tools\UiShot\bin\Debug\net48\UiShot.exe build\ui-frames docs\assets
 ```
 
-## Adding a feature demo
+## Ajouter une démo de fonction
 
-1. Add a deterministic prompt tree to `tools/demo_llm.py`.
-2. Add a task-pane example chip and, if the document type differs, its availability rule.
-3. Add a `SwVerify` scenario and a capture name.
-4. Regenerate the relevant capability GIF with `build_feature_gifs.py`.
-5. Update the feature gallery and captions in all three READMEs.
+1. Ajoutez un arbre de fonctions déterministe à `tools/demo_llm.py`.
+2. Ajoutez un exemple dans le volet des tâches et, si le type de document diffère, sa règle de disponibilité.
+3. Ajoutez un scénario `SwVerify` et un nom de capture.
+4. Régénérez le GIF de la capacité concernée avec `build_feature_gifs.py`.
+5. Mettez à jour la galerie de fonctions et les légendes des trois README.
