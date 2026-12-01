@@ -611,10 +611,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#deterministic-demo-llm" class="md-nav__link">
+  <a href="#llm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deterministic demo LLM
+        确定性演示 LLM
       
     </span>
   </a>
@@ -622,10 +622,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#real-solidworks-captures" class="md-nav__link">
+  <a href="#solidworks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Real SolidWorks captures
+        真实的 SolidWorks 截图
       
     </span>
   </a>
@@ -633,10 +633,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ui-screenshots-and-gif" class="md-nav__link">
+  <a href="#gif" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UI screenshots and GIF
+        界面截图与 GIF
       
     </span>
   </a>
@@ -644,10 +644,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#adding-a-feature-demo" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Adding a feature demo
+        新增功能演示
       
     </span>
   </a>
@@ -770,10 +770,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#deterministic-demo-llm" class="md-nav__link">
+  <a href="#llm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deterministic demo LLM
+        确定性演示 LLM
       
     </span>
   </a>
@@ -781,10 +781,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#real-solidworks-captures" class="md-nav__link">
+  <a href="#solidworks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Real SolidWorks captures
+        真实的 SolidWorks 截图
       
     </span>
   </a>
@@ -792,10 +792,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ui-screenshots-and-gif" class="md-nav__link">
+  <a href="#gif" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UI screenshots and GIF
+        界面截图与 GIF
       
     </span>
   </a>
@@ -803,10 +803,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#adding-a-feature-demo" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Adding a feature demo
+        新增功能演示
       
     </span>
   </a>
@@ -835,32 +835,32 @@
 
 <h1 id="_1">演示与媒体工具<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>无需提供商密钥即可复现 README 素材。</p>
-<h2 id="deterministic-demo-llm">Deterministic demo LLM<a class="headerlink" href="#deterministic-demo-llm" title="Permanent link">&para;</a></h2>
-<p><code>tools/demo_llm.py</code> is an OpenAI-compatible mock that returns a fixed feature tree chosen from keywords in the prompt. It supports normal and SSE streaming responses.</p>
+<h2 id="llm">确定性演示 LLM<a class="headerlink" href="#llm" title="Permanent link">&para;</a></h2>
+<p><code>tools/demo_llm.py</code> 是一个兼容 OpenAI 的模拟服务，会根据提示词中的关键词返回一棵固定的特征树，支持普通响应与 SSE 流式响应。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python tools\demo_llm.py --port 5055
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">set</span> <span class="nv">QINIU_API_KEY</span><span class="p">=</span>demo
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">set</span> <span class="nv">QINIU_BASE_URL</span><span class="p">=</span>http://127.0.0.1:5055/v1
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">set</span> <span class="nv">QINIU_MODEL</span><span class="p">=</span>vulcan-demo
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python server\app.py
 </code></pre></div>
-<h2 id="real-solidworks-captures">Real SolidWorks captures<a class="headerlink" href="#real-solidworks-captures" title="Permanent link">&para;</a></h2>
-<p><code>SwVerify --capture &lt;dir&gt;</code> saves one screenshot per scenario. The suite covers 33 scenarios.</p>
+<h2 id="solidworks">真实的 SolidWorks 截图<a class="headerlink" href="#solidworks" title="Permanent link">&para;</a></h2>
+<p><code>SwVerify --capture &lt;dir&gt;</code> 会为每个场景保存一张截图，测试集覆盖 33 个场景。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>msbuild tools\SolidWorksVerify\SwVerify.csproj /p:Configuration=Release /p:Platform=x64
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tools\SolidWorksVerify\bin\SwVerify.exe --capture build\captures
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python tools\build_feature_gifs.py --captures build\captures --out docs\assets
 </code></pre></div>
-<h2 id="ui-screenshots-and-gif">UI screenshots and GIF<a class="headerlink" href="#ui-screenshots-and-gif" title="Permanent link">&para;</a></h2>
-<p><code>tools/UiShot</code> renders the production WPF controls into PNG frames. The current README UI images and workflow GIF are captured from the installed add-in; UiShot remains useful for deterministic UI regression shots.</p>
+<h2 id="gif">界面截图与 GIF<a class="headerlink" href="#gif" title="Permanent link">&para;</a></h2>
+<p><code>tools/UiShot</code> 会把生产环境使用的 WPF 控件渲染成 PNG 帧。当前 README 的界面图片与工作流 GIF 截取自实际安装的插件；UiShot 仍适用于可复现的界面回归截图。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dotnet build tools\UiShot\UiShot.csproj
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>tools\UiShot\bin\Debug\net48\UiShot.exe build\ui-frames docs\assets
 </code></pre></div>
-<h2 id="adding-a-feature-demo">Adding a feature demo<a class="headerlink" href="#adding-a-feature-demo" title="Permanent link">&para;</a></h2>
+<h2 id="_2">新增功能演示<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Add a deterministic prompt tree to <code>tools/demo_llm.py</code>.</li>
-<li>Add a task-pane example chip and, if the document type differs, its availability rule.</li>
-<li>Add a <code>SwVerify</code> scenario and a capture name.</li>
-<li>Regenerate the relevant capability GIF with <code>build_feature_gifs.py</code>.</li>
-<li>Update the feature gallery and captions in all three READMEs.</li>
+<li>在 <code>tools/demo_llm.py</code> 中为提示词添加一棵确定性的特征树。</li>
+<li>在任务窗格中添加示例按钮；若文档类型不同，还要补充对应的可用性规则。</li>
+<li>添加一个 <code>SwVerify</code> 场景及截图名称。</li>
+<li>使用 <code>build_feature_gifs.py</code> 重新生成对应的功能 GIF。</li>
+<li>同步更新三份 README 中的功能画廊与图注。</li>
 </ol>
 
 

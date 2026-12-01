@@ -665,10 +665,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-prepare-the-version" class="md-nav__link">
+  <a href="#1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Prepare the version
+        1. 准备版本
       
     </span>
   </a>
@@ -676,10 +676,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-verify" class="md-nav__link">
+  <a href="#2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Verify
+        2. 验证
       
     </span>
   </a>
@@ -687,10 +687,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-artifacts" class="md-nav__link">
+  <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build artifacts
+        3. 构建产物
       
     </span>
   </a>
@@ -698,10 +698,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-checksums-and-tag" class="md-nav__link">
+  <a href="#4-tag" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Checksums and tag
+        4. 校验和与 tag
       
     </span>
   </a>
@@ -709,10 +709,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-github-release-optional" class="md-nav__link">
+  <a href="#5-github" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. GitHub release (optional)
+        5. GitHub 发布（可选）
       
     </span>
   </a>
@@ -720,10 +720,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-post-release" class="md-nav__link">
+  <a href="#6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Post-release
+        6. 发布之后
       
     </span>
   </a>
@@ -792,10 +792,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-prepare-the-version" class="md-nav__link">
+  <a href="#1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Prepare the version
+        1. 准备版本
       
     </span>
   </a>
@@ -803,10 +803,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-verify" class="md-nav__link">
+  <a href="#2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Verify
+        2. 验证
       
     </span>
   </a>
@@ -814,10 +814,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-artifacts" class="md-nav__link">
+  <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build artifacts
+        3. 构建产物
       
     </span>
   </a>
@@ -825,10 +825,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-checksums-and-tag" class="md-nav__link">
+  <a href="#4-tag" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Checksums and tag
+        4. 校验和与 tag
       
     </span>
   </a>
@@ -836,10 +836,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-github-release-optional" class="md-nav__link">
+  <a href="#5-github" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. GitHub release (optional)
+        5. GitHub 发布（可选）
       
     </span>
   </a>
@@ -847,10 +847,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-post-release" class="md-nav__link">
+  <a href="#6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Post-release
+        6. 发布之后
       
     </span>
   </a>
@@ -879,39 +879,39 @@
 
 <h1 id="_1">发布检查清单<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>本地或 GitHub 发布都按此清单执行。</p>
-<h2 id="1-prepare-the-version">1. Prepare the version<a class="headerlink" href="#1-prepare-the-version" title="Permanent link">&para;</a></h2>
+<h2 id="1">1. 准备版本<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Bump <code>AssemblyVersion</code>/<code>AssemblyFileVersion</code> in the client.</li>
-<li>Bump <code>AppVersion</code>, <code>OutputBaseFilename</code>, and <code>VersionInfo*</code> in <code>Vulcan setup.iss</code>.</li>
-<li>Update the main-window version label.</li>
-<li>Update installer names in the three READMEs and the version in <code>CHANGELOG.md</code>.</li>
-<li>Confirm the prompt version and the client/server test counts.</li>
+<li>提升客户端中的 <code>AssemblyVersion</code>/<code>AssemblyFileVersion</code>。</li>
+<li>提升 <code>Vulcan setup.iss</code> 中的 <code>AppVersion</code>、<code>OutputBaseFilename</code> 与 <code>VersionInfo*</code>。</li>
+<li>更新主窗口的版本标签。</li>
+<li>更新三份 README 中的安装包名称，以及 <code>CHANGELOG.md</code> 中的版本号。</li>
+<li>确认提示词版本以及客户端/服务端的测试用例数量。</li>
 </ul>
-<h2 id="2-verify">2. Verify<a class="headerlink" href="#2-verify" title="Permanent link">&para;</a></h2>
+<h2 id="2">2. 验证<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>msbuild client\Vulcan.SolidWorksClient\Vulcan.SolidWorksClient.sln /p:Configuration=Release /p:Platform=x64
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>client\tests\Vulcan.Client.Tests\bin\x64\Release\Vulcan.Client.Tests.exe
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python -m pytest server\tests -q
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>tools\SolidWorksVerify\bin\SwVerify.exe
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python scripts\check_docs.py
 </code></pre></div>
-<h2 id="3-build-artifacts">3. Build artifacts<a class="headerlink" href="#3-build-artifacts" title="Permanent link">&para;</a></h2>
+<h2 id="3">3. 构建产物<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">cd</span> client\Vulcan.SolidWorksClient
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>powershell -ExecutionPolicy Bypass -File .\build_installer.ps1
 </code></pre></div>
-<p>Create <code>Vulcan-&lt;version&gt;-portable.zip</code> from <code>client\Vulcan.SolidWorksClient\dist</code>.</p>
-<p>The installer must be rebuilt after any change to <code>packaging\install.bat</code>. It writes the versioned <code>InprocServer32</code> <code>CodeBase</code> and removes stale version subkeys; without this, SolidWorks 2025 can keep binding to an older assembly.</p>
-<h2 id="4-checksums-and-tag">4. Checksums and tag<a class="headerlink" href="#4-checksums-and-tag" title="Permanent link">&para;</a></h2>
+<p>从 <code>client\Vulcan.SolidWorksClient\dist</code> 生成 <code>Vulcan-&lt;version&gt;-portable.zip</code>。</p>
+<p>只要改动过 <code>packaging\install.bat</code>，就必须重新构建安装包。它会写入带版本号的 <code>InprocServer32</code> <code>CodeBase</code> 并清理过期的版本子键；否则 SolidWorks 2025 可能继续绑定旧版本的程序集。</p>
+<h2 id="4-tag">4. 校验和与 tag<a class="headerlink" href="#4-tag" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-FileHash</span> <span class="s2">"client\Vulcan.SolidWorksClient\Vulcan Setup\Output\Vulcan-Setup-&lt;version&gt;.exe"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-FileHash</span> <span class="s2">"client\Vulcan.SolidWorksClient\Vulcan Setup\Output\Vulcan-&lt;version&gt;-portable.zip"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">git</span> <span class="n">tag</span> <span class="n">-a</span> <span class="n">v</span><span class="p">&lt;</span><span class="n">version</span><span class="p">&gt;</span> <span class="n">-m</span> <span class="s2">"Vulcan &lt;version&gt;"</span>
 </code></pre></div>
-<h2 id="5-github-release-optional">5. GitHub release (optional)<a class="headerlink" href="#5-github-release-optional" title="Permanent link">&para;</a></h2>
-<p>Create the release as a <strong>draft</strong> first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules. Pushing the release tag also deploys that version's documentation to the docs site; the <code>latest</code> version tracks <code>main</code>.</p>
-<h2 id="6-post-release">6. Post-release<a class="headerlink" href="#6-post-release" title="Permanent link">&para;</a></h2>
+<h2 id="5-github">5. GitHub 发布（可选）<a class="headerlink" href="#5-github" title="Permanent link">&para;</a></h2>
+<p>先创建 <strong>草稿</strong> Release，上传两个资产，核对下载后的校验和，再正式发布。不要为了修正资产而删除已发布的 Release：在不可变发布规则下，删除 Release 会使对应 tag 永久不可用。推送发布 tag 也会把该版本的文档部署到文档站；<code>latest</code> 版本跟随 <code>main</code>。</p>
+<h2 id="6">6. 发布之后<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the README links point at the published assets.</li>
-<li>Keep the installer and portable zip checksums in the release notes.</li>
-<li>Record the prompt version, default model, and known limitations.</li>
+<li>确认 README 中的链接指向已发布的资产。</li>
+<li>在发布说明中保留安装包与便携包的校验和。</li>
+<li>记录提示词版本、默认模型与已知限制。</li>
 </ul>
 
 
