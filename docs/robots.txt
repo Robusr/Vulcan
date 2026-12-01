@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://robusr.github.io/Vulcan/sitemap.xml
+Sitemap: https://robusr.github.io/Vulcan/latest/sitemap.xml

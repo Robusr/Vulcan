@@ -126,3 +126,8 @@ plugins:
 
 extra_css:
   - assets/portal.css
+
+extra:
+  version:
+    provider: mike
+    default: latest

@@ -8,22 +8,24 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - ".github/workflows/pages.yml"
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
@@ -31,20 +33,30 @@ jobs:
           cache-dependency-path: requirements-docs.txt
       - name: Install documentation dependencies
         run: pip install -r requirements-docs.txt
-      - name: Build site
-        run: mkdocs build --strict
-      - uses: actions/configure-pages@v6
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Build and deploy versioned site
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="latest"
+          fi
+          mike deploy --push --allow-empty "${version}"
+          mike set-default --push --allow-empty latest
+      - name: Publish robots.txt at the site root
+        run: |
+          tmp="$(mktemp -d)"
+          git fetch origin gh-pages
+          git worktree add -B gh-pages "${tmp}" origin/gh-pages
+          cp docs/robots.txt "${tmp}/robots.txt"
+          git -C "${tmp}" add robots.txt
+          if git -C "${tmp}" diff --cached --quiet; then
+            echo "robots.txt is unchanged"
+          else
+            git -C "${tmp}" commit -m "docs: update robots.txt"
+            git -C "${tmp}" push origin gh-pages
+          fi
+          git worktree remove "${tmp}"
