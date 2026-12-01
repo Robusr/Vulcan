@@ -90,11 +90,11 @@ Ce README se concentre sur `client/` et `server/` à la racine. La piste beta es
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-workflow.gif" alt="Volet de tâches Vulcan avec exemples de fonctions, état occupé et statut de réussite coloré" width="42%">
+  <img src="docs/assets/ui-workflow.gif" alt="Flux réel de l’add-in Vulcan dans SolidWorks 2025 : prompt, génération en flux, aperçu, modèle natif, résultat et état" width="100%">
 </p>
 
 <p align="center">
-  <sub>Le volet de tâches rafraîchi : exemples de fonctions, outils rapides, progression occupée et statut coloré. Les captures du volet, de l’aperçu, du résultat et du ruban proviennent de l’add-in en cours d’exécution ; la galerie ci-dessous utilise de vraies exécutions SolidWorks 2025.</sub>
+  <sub>Flux réel de l’add-in dans SolidWorks 2025 : choisir un exemple, générer le JSON en flux avec un état occupé, vérifier l’aperçu, exécuter les fonctions natives, inspecter l’instantané du résultat et vérifier la santé du serveur. Les captures du volet, de l’aperçu, du résultat, de l’état et du ruban proviennent de l’add-in en cours d’exécution.</sub>
 </p>
 
 

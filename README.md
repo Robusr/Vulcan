@@ -90,11 +90,11 @@ This README focuses on `client/` and `server/`. The beta track is archived under
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-workflow.gif" alt="Vulcan task pane with feature examples, a busy state, and a colored success status" width="42%">
+  <img src="docs/assets/ui-workflow.gif" alt="Real Vulcan add-in workflow in SolidWorks 2025: prompt, streaming, preview, native model, result, and status" width="100%">
 </p>
 
 <p align="center">
-  <sub>The refreshed task pane: feature examples, quick tools, busy progress, and colored status. The task-pane, preview, result, and ribbon screenshots are captured from the running add-in in SolidWorks 2025; the feature gallery below uses real modeling runs.</sub>
+  <sub>Real add-in flow captured in SolidWorks 2025: pick a feature example, stream the JSON with a busy state, review the preview, execute native features, inspect the result snapshot, and check server health in the status window.</sub>
 </p>
 
 

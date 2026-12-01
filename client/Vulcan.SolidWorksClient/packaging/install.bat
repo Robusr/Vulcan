@@ -52,7 +52,7 @@ rem SolidWorks 2025 resolves the add-in through its versioned InprocServer32
 rem subkey, which RegAsm leaves without a CodeBase. Copy it there so the CLR
 rem can find the assembly after every version bump.
 echo [Vulcan] Patching versioned COM registration...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$dll='%~dp0Vulcan.SolidWorksClient.dll'; $ver=([Reflection.AssemblyName]::GetAssemblyName($dll)).Version.ToString(); $base='Registry::HKEY_CLASSES_ROOT\CLSID\{03D4BCE0-7A21-4660-82A1-4CEEF0FBD651}\InprocServer32'; $cb=(Get-ItemProperty -Path $base).CodeBase; if($cb){ New-Item -Path ($base+'\'+$ver) -Force; Set-ItemProperty -Path ($base+'\'+$ver) -Name CodeBase -Value $cb; Write-Host ('Patched CodeBase for '+$ver) } else { Write-Host 'Default CodeBase missing' }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$dll='%~dp0Vulcan.SolidWorksClient.dll'; $ver=([Reflection.AssemblyName]::GetAssemblyName($dll)).Version.ToString(); $base='Registry::HKEY_CLASSES_ROOT\CLSID\{03D4BCE0-7A21-4660-82A1-4CEEF0FBD651}\InprocServer32'; $cb=(Get-ItemProperty -Path $base).CodeBase; if($cb){ Get-ChildItem -Path $base | Where-Object { $_.PSChildName -match '^\d+\.\d+\.\d+\.\d+$' -and $_.PSChildName -ne $ver } | ForEach-Object { Remove-Item $_.PSPath -Recurse -Force }; New-Item -Path ($base+'\'+$ver) -Force | Out-Null; Set-ItemProperty -Path ($base+'\'+$ver) -Name CodeBase -Value $cb; Write-Host ('Patched CodeBase for '+$ver) } else { Write-Host 'Default CodeBase missing' }"
 
 echo [Vulcan] Add-in registered. Restart SolidWorks.
 if not "%QUIET%"=="1" pause

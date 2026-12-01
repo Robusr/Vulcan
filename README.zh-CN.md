@@ -90,11 +90,11 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-workflow.gif" alt="Vulcan 任务面板：功能示例、忙碌状态与彩色成功状态" width="42%">
+  <img src="docs/assets/ui-workflow.gif" alt="SolidWorks 2025 中的 Vulcan 实机流程：提示词、流式生成、预览、原生模型、结果与状态" width="100%">
 </p>
 
 <p align="center">
-  <sub>刷新后的任务面板：功能示例、快捷工具、忙碌进度与彩色状态。任务面板、预览、结果与功能区截图均截取自运行中的插件；下方功能画廊使用真实 SolidWorks 2025 建模结果。</sub>
+  <sub>SolidWorks 2025 中的实机插件流程：选择功能示例，流式生成 JSON 并显示忙碌状态，检查预览，执行原生特征，查看结果快照，并在状态窗口检查服务端健康。任务面板、预览、结果、状态与功能区截图均截取自运行中的插件。</sub>
 </p>
 
 
