@@ -46,17 +46,30 @@ jobs:
           fi
           mike deploy --push --allow-empty "${version}"
           mike set-default --push --allow-empty latest
-      - name: Publish robots.txt at the site root
+      - name: Publish root-level files
         run: |
           tmp="$(mktemp -d)"
           git fetch origin gh-pages
           git worktree add -B gh-pages "${tmp}" origin/gh-pages
           cp docs/robots.txt "${tmp}/robots.txt"
-          git -C "${tmp}" add robots.txt
+          cat > "${tmp}/404.html" <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Page not found · Vulcan</title>
+            <meta http-equiv="refresh" content="3; url=latest/">
+          </head>
+          <body>
+            <p>This page does not exist. <a href="latest/">Go to the Vulcan documentation</a>.</p>
+          </body>
+          </html>
+          HTML
+          git -C "${tmp}" add robots.txt 404.html
           if git -C "${tmp}" diff --cached --quiet; then
-            echo "robots.txt is unchanged"
+            echo "root files are unchanged"
           else
-            git -C "${tmp}" commit -m "docs: update robots.txt"
+            git -C "${tmp}" commit -m "docs: update root-level site files"
             git -C "${tmp}" push origin gh-pages
           fi
           git worktree remove "${tmp}"
