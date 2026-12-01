@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Check documentation links and anchors
+      - name: Check documentation links, anchors, and translations
         run: python scripts/check_docs.py
   build:
     if: github.event_name == 'pull_request'
