@@ -41,7 +41,7 @@ git tag -a v<version> -m "Vulcan <version>"
 
 ## 5. GitHub release (optional)
 
-Create the release as a **draft** first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules.
+Create the release as a **draft** first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules. Pushing the release tag also deploys that version's documentation to the docs site; the `latest` version tracks `main`.
 
 ## 6. Post-release
 

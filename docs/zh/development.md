@@ -73,7 +73,10 @@ Vulcan/
 │       ├── client-python-beta/   #     使用 exec() 的 PyQt5 客户端
 │       └── server-python-beta/   #     FastAPI + AsyncOpenAI 服务端
 ├── docs/
+│   ├── en/ zh/ fr/               #   各语言指南（MkDocs Material 站点）
 │   └── assets/                   #   三份 README 共用的配图、截图与 GIF
+├── overrides/                    # 主题覆盖：分享元数据
+├── mkdocs.yml                    # 文档站配置：语言、导航、mike 版本
 ├── scripts/                      # 维护脚本
 └── tools/                        # SolidWorksVerify 与演示媒体工具
 ```

@@ -73,7 +73,10 @@ Vulcan/
 │       ├── client-python-beta/   #     PyQt5 client with exec() execution
 │       └── server-python-beta/   #     FastAPI + AsyncOpenAI server
 ├── docs/
+│   ├── en/ zh/ fr/               # Guides per language (MkDocs Material site)
 │   └── assets/                   # Shared figures, screenshots, and GIFs for the three READMEs
+├── overrides/                    # Theme overrides for share metadata
+├── mkdocs.yml                    # Docs site: languages, navigation, mike versions
 ├── scripts/                      # Maintenance scripts
 └── tools/                        # SolidWorksVerify and demo-media tooling
 ```
