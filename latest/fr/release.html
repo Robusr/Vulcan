@@ -906,7 +906,7 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">git</span> <span class="n">tag</span> <span class="n">-a</span> <span class="n">v</span><span class="p">&lt;</span><span class="n">version</span><span class="p">&gt;</span> <span class="n">-m</span> <span class="s2">"Vulcan &lt;version&gt;"</span>
 </code></pre></div>
 <h2 id="5-github-release-optional">5. GitHub release (optional)<a class="headerlink" href="#5-github-release-optional" title="Permanent link">&para;</a></h2>
-<p>Create the release as a <strong>draft</strong> first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules.</p>
+<p>Create the release as a <strong>draft</strong> first, upload both assets, verify the downloaded checksums, then publish. Do not delete a published release just to fix an asset: deleting the release can make its tag unusable under immutable-release rules. Pushing the release tag also deploys that version's documentation to the docs site; the <code>latest</code> version tracks <code>main</code>.</p>
 <h2 id="6-post-release">6. Post-release<a class="headerlink" href="#6-post-release" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Confirm the README links point at the published assets.</li>

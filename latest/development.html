@@ -870,9 +870,12 @@
 <a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>│       ├── client-python-beta/   #     PyQt5 client with exec() execution
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>│       └── server-python-beta/   #     FastAPI + AsyncOpenAI server
 <a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>├── docs/
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>│   └── assets/                   # Shared figures, screenshots, and GIFs for the three READMEs
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>├── scripts/                      # Maintenance scripts
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>└── tools/                        # SolidWorksVerify and demo-media tooling
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>│   ├── en/ zh/ fr/               # Guides per language (MkDocs Material site)
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>│   └── assets/                   # Shared figures, screenshots, and GIFs for the three READMEs
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>├── overrides/                    # Theme overrides for share metadata
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>├── mkdocs.yml                    # Docs site: languages, navigation, mike versions
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>├── scripts/                      # Maintenance scripts
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>└── tools/                        # SolidWorksVerify and demo-media tooling
 </code></pre></div>
 <p><strong>Repository notes.</strong> The maintained client lives in <code>client/Vulcan.SolidWorksClient</code>; <code>Core/SwAddIn.cs</code> handles COM registration and command wiring. The beta track is archived under <code>archive/beta/</code> and is not maintained. Build artifacts, logs, <code>.env</code> files, and the installer payload are ignored by git.</p>
 <h2 id="compatibility-and-current-scope">Compatibility and current scope<a class="headerlink" href="#compatibility-and-current-scope" title="Permanent link">&para;</a></h2>

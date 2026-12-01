@@ -870,9 +870,12 @@
 <a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>│       ├── client-python-beta/   #     使用 exec() 的 PyQt5 客户端
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>│       └── server-python-beta/   #     FastAPI + AsyncOpenAI 服务端
 <a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>├── docs/
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>│   └── assets/                   #   三份 README 共用的配图、截图与 GIF
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>├── scripts/                      # 维护脚本
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>└── tools/                        # SolidWorksVerify 与演示媒体工具
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>│   ├── en/ zh/ fr/               #   各语言指南（MkDocs Material 站点）
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>│   └── assets/                   #   三份 README 共用的配图、截图与 GIF
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>├── overrides/                    # 主题覆盖：分享元数据
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>├── mkdocs.yml                    # 文档站配置：语言、导航、mike 版本
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>├── scripts/                      # 维护脚本
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>└── tools/                        # SolidWorksVerify 与演示媒体工具
 </code></pre></div>
 <p><strong>仓库说明。</strong> 当前客户端位于 <code>client/Vulcan.SolidWorksClient</code>，其中 <code>Core/SwAddIn.cs</code> 负责 COM 注册与命令绑定。beta 已归档到 <code>archive/beta/</code>，不再维护。构建产物、日志、<code>.env</code> 和安装包负载都不进入 Git。</p>
 <h2 id="_4">兼容性与当前范围<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
