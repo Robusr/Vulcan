@@ -1,0 +1,180 @@
+openapi: 3.1.0
+info:
+  title: Vulcan API
+  version: 1.4.0
+  description: >
+    Natural-language SolidWorks feature generation. The server assembles the
+    domain prompt, calls an OpenAI-compatible or Anthropic provider, validates
+    the returned JSON feature tree, and returns the tree to the add-in.
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local default
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Server is reachable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  model:
+                    type: string
+  /api/v1/generate:
+    post:
+      summary: Generate a complete JSON feature tree
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: A validated feature tree
+          headers:
+            X-Vulcan-Repair-Attempts:
+              description: Number of automatic repair attempts used
+              schema:
+                type: integer
+                minimum: 0
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureTree"
+        "400":
+          description: Invalid request or model response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Missing or invalid server bearer token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "413":
+          description: Request body or context too large
+        "429":
+          description: Per-IP rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server or provider failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/generate/stream:
+    post:
+      summary: Generate with server-sent events
+      description: >
+        Emits `delta`, `status`, `result`, and `error` events. If the provider
+        cannot stream, the client falls back to `/api/v1/generate`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: SSE stream of generation progress and the final tree
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                examples:
+                  - |
+                    data: {"type":"status","message":"正在生成..."}
+                    data: {"type":"result","data":{"features":[]},"meta":{"repair_attempts":0}}
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Optional shared VULCAN_API_TOKEN
+  schemas:
+    GenerateRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        language:
+          type: string
+          enum: [zh, en, fr]
+        current_tree:
+          type: object
+          description: Previous complete tree for revision requests
+          additionalProperties: true
+        context:
+          $ref: "#/components/schemas/DocumentContext"
+    DocumentContext:
+      type: object
+      description: Read-only snapshot of the active SolidWorks document
+      properties:
+        document_type:
+          type: string
+          enum: [part, assembly, drawing]
+        document_name:
+          type: string
+          maxLength: 260
+        units:
+          type: string
+        body_count:
+          type: integer
+        feature_count:
+          type: integer
+        bbox_mm:
+          type: array
+          items:
+            type: number
+          minItems: 6
+          maxItems: 6
+        features:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        selection:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    FeatureTree:
+      type: object
+      description: >
+        Either a single feature object with `feature_type` and `params`, or a
+        `features` array. The exact vocabulary lives in the JSON contract.
+      additionalProperties: true
+    ApiError:
+      type: object
+      required: [message, status]
+      properties:
+        message:
+          type: string
+        status:
+          type: string
+          const: error

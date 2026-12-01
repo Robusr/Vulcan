@@ -1,0 +1,1577 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Modélisation SolidWorks en langage naturel avec un contrat JSON typé.">
+      
+      
+      
+        <link rel="canonical" href="https://robusr.github.io/Vulcan/latest/fr/contract.html">
+      
+      
+        <link rel="prev" href="architecture.html">
+      
+      
+        <link rel="next" href="configuration.html">
+      
+      
+        
+          <link rel="alternate" href="../contract.html" hreflang="en">
+        
+          <link rel="alternate" href="../zh/contract.html" hreflang="zh">
+        
+          <link rel="alternate" href="contract.html" hreflang="fr">
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Contrat JSON - Vulcan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/portal.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vulcan">
+  <meta property="og:title" content="Contrat JSON · Vulcan">
+  <meta property="og:description" content="Modélisation SolidWorks en langage naturel avec un contrat JSON typé.">
+  <meta property="og:image" content="https://robusr.github.io/Vulcan/latestassets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#contrat-json" class="md-skip">
+          Aller au contenu
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="index.html" title="Vulcan" class="md-header__button md-logo" aria-label="Vulcan" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Vulcan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Contrat JSON
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Sélectionner la langue">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../contract.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../zh/contract.html" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="contract.html" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Rechercher" placeholder="Rechercher" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Recherche">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Effacer" aria-label="Effacer" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initialisation de la recherche
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Robusr/Vulcan" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Robusr/Vulcan
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Vulcan" class="md-nav__button md-logo" aria-label="Vulcan" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    Vulcan
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Robusr/Vulcan" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Robusr/Vulcan
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d’ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prise en main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contrat JSON
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="contract.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contrat JSON
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#enveloppe-et-arbre-de-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enveloppe et arbre de fonctions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Enveloppe et arbre de fonctions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#enveloppe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enveloppe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#types-de-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types de fonctions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configurations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-des-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schéma des fonctions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parametres-de-forme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paramètres de forme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fonctions-relationnelles-et-avancees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fonctions relationnelles et avancées
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coordonnees-et-unites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coordonnées et unités
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#note-dimplementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Note d’implémentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Développement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dépannage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="limitations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="media.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Démo et médias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mise à niveau
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="changelog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notes de version
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#enveloppe-et-arbre-de-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enveloppe et arbre de fonctions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Enveloppe et arbre de fonctions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#enveloppe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enveloppe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#types-de-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types de fonctions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configurations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-des-fonctions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schéma des fonctions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parametres-de-forme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paramètres de forme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fonctions-relationnelles-et-avancees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fonctions relationnelles et avancées
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coordonnees-et-unites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coordonnées et unités
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#note-dimplementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Note d’implémentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="contrat-json">Contrat JSON<a class="headerlink" href="#contrat-json" title="Permanent link">&para;</a></h1>
+<p>Schéma lisible par machine : <a href="https://github.com/Robusr/Vulcan/blob/main/docs/schema.json">schema.json</a>.</p>
+<h2 id="enveloppe-et-arbre-de-fonctions">Enveloppe et arbre de fonctions<a class="headerlink" href="#enveloppe-et-arbre-de-fonctions" title="Permanent link">&para;</a></h2>
+<p align="center">
+  <img loading="lazy" src="../assets/contract.svg" alt="Arbre de fonctions JSON annoté : enveloppe, ordre, formes, unités et placement, et bibliothèque de fonctions" width="100%">
+</p>
+
+<p align="center">
+  <sub>Contrat de données. Dix-neuf lignes suffisent à décrire un arbre de fonctions ordonné et paramétrique.</sub>
+</p>
+
+<h3 id="enveloppe">Enveloppe<a class="headerlink" href="#enveloppe" title="Permanent link">&para;</a></h3>
+<p>Une réponse est soit une fonction unique :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cylinder"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</code></pre></div>
+<p>soit un modèle multi-fonctions ordonné :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Mounting plate"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cut"</span><span class="p">,</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Hole 1"</span><span class="p">,</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">        </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">        </span><span class="nt">"through_all"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">        </span><span class="nt">"center_x"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">        </span><span class="nt">"center_y"</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="p">}</span>
+</code></pre></div>
+<p>Un seul des quatre trous est représenté. La réponse complète répète la fonction <code>cut</code> avec les autres coordonnées de coin.</p>
+<h3 id="types-de-fonctions">Types de fonctions<a class="headerlink" href="#types-de-fonctions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Rôle</th>
+<th>Paramètres clés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extrude</code></td>
+<td>Crée la base ou ajoute de la matière.</td>
+<td><code>plane</code>, <code>shape</code>, <code>depth</code> ; en option <code>end_condition</code> (<code>blind</code> ou <code>mid_plane</code>), <code>depth2</code>, <code>plane_offset</code>, <code>seed</code></td>
+</tr>
+<tr>
+<td><code>cut</code> / <code>hole</code></td>
+<td>Retire de la matière du solide courant.</td>
+<td><code>plane</code>, <code>shape</code>, <code>depth</code>, sauf pour <code>through_all</code> / <code>through_next</code> ; en option <code>end_condition</code>, <code>depth2</code>, <code>plane_offset</code>, <code>seed</code>, <code>thread</code>, <code>hole_style</code>, <code>fit</code></td>
+</tr>
+<tr>
+<td><code>revolve</code></td>
+<td>Fait tourner un profil décalé autour d’un axe.</td>
+<td><code>plane</code>, <code>shape</code>, dimensions du profil, et <code>center_x</code> ou <code>center_y</code> décalé de l’axe</td>
+</tr>
+<tr>
+<td><code>fillet</code></td>
+<td>Arrondit les arêtes sélectionnées du solide courant.</td>
+<td><code>radius</code> ; en option <code>edges</code></td>
+</tr>
+<tr>
+<td><code>chamfer</code></td>
+<td>Applique un chanfrein à distance égale aux arêtes sélectionnées.</td>
+<td><code>distance</code> ; en option <code>edges</code></td>
+</tr>
+<tr>
+<td><code>linear_pattern</code></td>
+<td>Répète le solide courant dans une direction.</td>
+<td><code>direction</code>, <code>count</code>, <code>spacing</code> ; en option <code>count2</code>, <code>spacing2</code>, <code>seed</code>, <code>flip</code></td>
+</tr>
+<tr>
+<td><code>circular_pattern</code></td>
+<td>Répète le solide courant autour d’un axe.</td>
+<td><code>axis</code>, <code>count</code>, <code>angle</code> ; en option <code>equal_spacing</code>, <code>seed</code>, <code>flip</code></td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>Met le solide courant en miroir par rapport à un plan.</td>
+<td><code>plane</code> ; en option <code>seed</code>, <code>merge</code></td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td>Évide le solide avec une épaisseur de paroi.</td>
+<td><code>thickness</code> ; en option <code>remove_faces</code>, <code>outward</code></td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td>Applique un angle de dépouille aux faces choisies.</td>
+<td><code>angle</code> ; en option <code>faces</code>, <code>neutral_plane</code>, <code>propagation</code></td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td>Balaye un profil circulaire le long d’un chemin.</td>
+<td><code>diameter</code>, <code>path_length</code> ; en option <code>path_plane</code>, <code>path_shape</code></td>
+</tr>
+<tr>
+<td><code>loft</code></td>
+<td>Crée un lissage entre deux profils.</td>
+<td><code>height</code>, <code>profile1</code>, <code>profile2</code> ; en option <code>plane</code></td>
+</tr>
+<tr>
+<td><code>rib</code></td>
+<td>Insère une nervure à partir d’une esquisse ouverte.</td>
+<td><code>thickness</code>, <code>length</code> ; en option <code>plane</code>, <code>center_x</code>, <code>center_y</code>, <code>draft_angle</code>, <code>two_sided</code></td>
+</tr>
+<tr>
+<td><code>counterbore</code></td>
+<td>Coupe un lamage.</td>
+<td><code>hole_diameter</code>, <code>counterbore_diameter</code> (plus grand), <code>counterbore_depth</code> ; <code>depth</code> ou <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>countersink</code></td>
+<td>Coupe une fraisure.</td>
+<td><code>hole_diameter</code>, <code>countersink_diameter</code> (plus grand), <code>countersink_angle</code> en option ; <code>depth</code> ou <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>hole_array</code></td>
+<td>Coupe une rangée de trous identiques.</td>
+<td><code>diameter</code> (ou <code>thread</code>), <code>count</code>, <code>spacing</code> ; <code>hole_style</code>, <code>fit</code>, <code>direction</code>, <code>angle</code> en option ; <code>depth</code> ou <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>sketch</code></td>
+<td>Dessine une esquisse libre pour une extrusion/coupe ultérieure.</td>
+<td><code>plane</code>, <code>segments</code> ; <code>plane_offset</code>, <code>closed</code> en option</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>Ajoute une annotation de mise en plan. Mise en plan uniquement.</td>
+<td><code>text</code> ; <code>x</code>, <code>y</code>, <code>height</code> en option</td>
+</tr>
+<tr>
+<td><code>insert_component</code></td>
+<td>Insère une pièce ou un sous-assemblage. Assemblage uniquement.</td>
+<td><code>path</code> (<code>.sldprt</code> ou <code>.sldasm</code>) ; <code>x</code>, <code>y</code>, <code>z</code>, <code>fixed</code> en option</td>
+</tr>
+<tr>
+<td><code>drawing_view</code></td>
+<td>Insère une vue de modèle sur une feuille. Mise en plan uniquement.</td>
+<td><code>model_path</code> (<code>.sldprt</code> ou <code>.sldasm</code>) ; <code>view</code>, <code>x</code>, <code>y</code>, <code>scale</code> en option</td>
+</tr>
+<tr>
+<td><code>base_flange</code></td>
+<td>Crée un fond de tôle. Pièces uniquement.</td>
+<td><code>plane</code>, <code>shape</code>, dimensions de forme, <code>thickness</code> ; <code>radius</code>, <code>plane_offset</code>, <code>center_x</code>, <code>center_y</code>, <code>reverse</code> en option</td>
+</tr>
+<tr>
+<td><code>edit_dimension</code></td>
+<td>Modifie une cote pilotante existante.</td>
+<td><code>dimension</code> (full_name exact du contexte), <code>value</code> (mm) ; <code>target</code> en option</td>
+</tr>
+</tbody>
+</table>
+<h3 id="configurations">Configurations<a class="headerlink" href="#configurations" title="Permanent link">&para;</a></h3>
+<p>Une demande de famille de pièces peut ajouter un tableau <code>configurations</code> racine à côté de <code>features</code> :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"front"</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nt">"configurations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"L80"</span><span class="p">,</span><span class="w"> </span><span class="nt">"overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Base.length"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"W40"</span><span class="p">,</span><span class="w"> </span><span class="nt">"overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Base.width"</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>name</code> est unique et limité à 128 caractères ; 20 configurations au maximum.</li>
+<li><code>overrides</code> associe <code>"NomFonction.paramètre"</code> à une valeur en millimètres ; la fonction doit avoir un <code>name</code>.</li>
+<li>Rôles pris en charge : <code>length</code>/<code>width</code> d’un rectangle <code>extrude</code>, <code>diameter</code> d’un cercle <code>extrude</code>, et <code>diameter</code> d’une coupe/trou circulaire.</li>
+<li>Le client crée chaque configuration après l’arbre de base, l’active, applique les remplacements dans cette configuration uniquement, reconstruit, puis revient à la configuration de base.</li>
+<li>Le retour arrière supprime les configurations créées avec les fonctions et les cotes modifiées.</li>
+</ul>
+<h3 id="schema-des-fonctions">Schéma des fonctions<a class="headerlink" href="#schema-des-fonctions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feature_type</code></td>
+<td>chaîne</td>
+<td>oui</td>
+<td>L’un des types du tableau des types de fonctions</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Libellé lisible et clé des remplacements de configuration</td>
+</tr>
+<tr>
+<td><code>configurations</code></td>
+<td>tableau</td>
+<td>non</td>
+<td>Champ racine à côté de <code>features</code> ; configurations pilotées par cotes</td>
+</tr>
+<tr>
+<td><code>configurations[].name</code></td>
+<td>chaîne</td>
+<td>oui</td>
+<td>Nom unique, 128 caractères maximum</td>
+</tr>
+<tr>
+<td><code>configurations[].overrides</code></td>
+<td>objet</td>
+<td>oui</td>
+<td><code>Feature.parameter</code> vers une valeur en millimètres ; non vide</td>
+</tr>
+<tr>
+<td><code>params.model_path</code></td>
+<td>chaîne</td>
+<td><code>drawing_view</code> uniquement</td>
+<td>Chemin complet d’un <code>.sldprt</code> ou <code>.sldasm</code></td>
+</tr>
+<tr>
+<td><code>params.view</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Orientation : <code>front</code> (défaut), <code>back</code>, <code>left</code>, <code>right</code>, <code>top</code>, <code>bottom</code>, <code>isometric</code>, <code>trimetric</code>, <code>dimetric</code> ou <code>current</code></td>
+</tr>
+<tr>
+<td><code>params.scale</code></td>
+<td>nombre</td>
+<td>non</td>
+<td>Échelle de la vue 0.01–100 ; omettre pour l’échelle de la feuille</td>
+</tr>
+<tr>
+<td><code>params.plane</code></td>
+<td>chaîne</td>
+<td>oui pour les fonctions d’esquisse</td>
+<td>Plan demandé ; les plans de face, dessus et droite sont pris en charge</td>
+</tr>
+<tr>
+<td><code>params.shape</code></td>
+<td>chaîne</td>
+<td>oui pour les fonctions d’esquisse</td>
+<td><code>circle</code>, <code>rectangle</code>, <code>polygon</code>, <code>ellipse</code> ou <code>slot</code></td>
+</tr>
+<tr>
+<td><code>params.depth</code></td>
+<td>nombre</td>
+<td>oui pour <code>blind</code> / <code>mid_plane</code> ; facultative pour <code>through_all</code> / <code>through_next</code></td>
+<td>Profondeur en millimètres</td>
+</tr>
+<tr>
+<td><code>params.through_all</code></td>
+<td>booléen</td>
+<td>non</td>
+<td>Raccourci historique pour <code>end_condition=through_all</code> ; coupe dans les deux sens si vrai</td>
+</tr>
+<tr>
+<td><code>params.end_condition</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td><code>blind</code> (défaut) ou <code>mid_plane</code> pour <code>extrude</code> ; <code>blind</code>, <code>mid_plane</code>, <code>through_all</code> ou <code>through_next</code> pour les coupes</td>
+</tr>
+<tr>
+<td><code>params.depth2</code></td>
+<td>nombre</td>
+<td>non</td>
+<td>Profondeur du second sens pour un blind double ; incompatible avec <code>mid_plane</code></td>
+</tr>
+<tr>
+<td><code>params.plane_offset</code></td>
+<td>nombre</td>
+<td>non</td>
+<td>Décalage normal au plan de référence en millimètres, positif ou négatif</td>
+</tr>
+<tr>
+<td><code>params.seed</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Nom d’une fonction <code>sketch</code> à extruder/couper ; omettre <code>plane</code> et <code>shape</code></td>
+</tr>
+<tr>
+<td><code>params.thread</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Filetage métrique : <code>M3</code> à <code>M24</code> ; remplace <code>diameter</code></td>
+</tr>
+<tr>
+<td><code>params.hole_style</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td><code>clearance</code> (défaut) ou <code>tapped</code> (foret de taraudage)</td>
+</tr>
+<tr>
+<td><code>params.fit</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Ajustement : <code>close</code>, <code>normal</code> (défaut), <code>loose</code></td>
+</tr>
+<tr>
+<td><code>params.segments</code></td>
+<td>tableau</td>
+<td><code>sketch</code> uniquement</td>
+<td>Segments ligne, arc, cercle ou polyligne, en millimètres</td>
+</tr>
+<tr>
+<td><code>params.closed</code></td>
+<td>booléen</td>
+<td>non</td>
+<td>Ferme automatiquement le contour libre</td>
+</tr>
+<tr>
+<td><code>params.edges</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Filtre d’arêtes pour congé/chanfrein : <code>all</code> (défaut), <code>axis_x</code>, <code>axis_y</code>, <code>axis_z</code> ou <code>circular</code></td>
+</tr>
+<tr>
+<td><code>params.center_x</code></td>
+<td>nombre</td>
+<td>coupes multi-trous ; profils de révolution</td>
+<td>Centre de l’esquisse sur le premier axe, en millimètres</td>
+</tr>
+<tr>
+<td><code>params.center_y</code></td>
+<td>nombre</td>
+<td>coupes multi-trous ; profils de révolution</td>
+<td>Centre de l’esquisse sur le second axe, en millimètres</td>
+</tr>
+<tr>
+<td><code>params.thickness</code></td>
+<td>nombre</td>
+<td><code>base_flange</code> uniquement</td>
+<td>Épaisseur de tôle en millimètres ; le coque utilise son propre <code>thickness</code></td>
+</tr>
+<tr>
+<td><code>params.radius</code></td>
+<td>nombre</td>
+<td>congé uniquement</td>
+<td>Rayon du congé ou de pliage de la tôle en millimètres</td>
+</tr>
+<tr>
+<td><code>params.reverse</code></td>
+<td>booléen</td>
+<td>non</td>
+<td>Épaissit le fond de tôle dans le sens opposé</td>
+</tr>
+<tr>
+<td><code>params.distance</code></td>
+<td>nombre</td>
+<td>chanfrein uniquement</td>
+<td>Chanfrein à distance égale en millimètres ; appliqué aux arêtes sélectionnées</td>
+</tr>
+<tr>
+<td><code>params.angle</code></td>
+<td>nombre</td>
+<td>non</td>
+<td>Angle de révolution en degrés ; 360 par défaut</td>
+</tr>
+<tr>
+<td><code>params.axis</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Axe de révolution, <code>x</code> ou <code>y</code> ; <code>y</code> par défaut</td>
+</tr>
+<tr>
+<td><code>params.draft_angle</code></td>
+<td>nombre</td>
+<td>non</td>
+<td>Angle de dépouille en degrés pour extrusion/coupe</td>
+</tr>
+<tr>
+<td><code>params.dimension</code></td>
+<td>chaîne</td>
+<td><code>edit_dimension</code> uniquement</td>
+<td><code>full_name</code> exact de <code>context.features[].dimensions</code></td>
+</tr>
+<tr>
+<td><code>params.value</code></td>
+<td>nombre</td>
+<td><code>edit_dimension</code> uniquement</td>
+<td>Nouvelle valeur en millimètres</td>
+</tr>
+<tr>
+<td><code>params.target</code></td>
+<td>chaîne</td>
+<td>non</td>
+<td>Nom de la fonction propriétaire, pour lisibilité</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parametres-de-forme">Paramètres de forme<a class="headerlink" href="#parametres-de-forme" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Forme</th>
+<th>Champs requis</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>circle</code></td>
+<td><code>diameter</code></td>
+<td>Millimètres</td>
+</tr>
+<tr>
+<td><code>rectangle</code></td>
+<td><code>length</code>, <code>width</code></td>
+<td>Centré sur <code>center_x</code>, <code>center_y</code></td>
+</tr>
+<tr>
+<td><code>polygon</code></td>
+<td><code>diameter</code>, <code>sides</code></td>
+<td><code>sides</code> limité à 3–100</td>
+</tr>
+<tr>
+<td><code>ellipse</code></td>
+<td><code>major_axis</code>, <code>minor_axis</code></td>
+<td>Millimètres</td>
+</tr>
+<tr>
+<td><code>slot</code></td>
+<td><code>length</code>, <code>width</code></td>
+<td>Rainure droite ; la largeur est le diamètre des extrémités</td>
+</tr>
+</tbody>
+</table>
+<p>Paramètres de fonctions supplémentaires :</p>
+<ul>
+<li><strong><code>revolve</code> :</strong> le profil doit être décalé de l’axe de révolution. Définissez <code>center_x</code> ou <code>center_y</code> à une valeur non nulle, et éventuellement <code>axis</code> à <code>x</code> ou <code>y</code> et <code>angle</code> entre 1 et 360 degrés.</li>
+<li><strong><code>end_condition</code> / <code>depth2</code> :</strong> <code>blind</code> utilise <code>depth</code> ; <code>mid_plane</code> est symétrique par rapport au plan d’esquisse ; les coupes acceptent aussi <code>through_all</code> et <code>through_next</code>, qui ignorent <code>depth</code> ; <code>depth2</code> transforme un blind en fonction double. Sur un seul corps, <code>through_next</code> retombe sur une coupe traversante si SolidWorks ne résout pas la face suivante.</li>
+<li><strong><code>plane_offset</code> :</strong> crée un plan parallèle décalé dans la normale du plan de référence et y esquisse ; accepté par <code>extrude</code> et <code>cut</code>/<code>hole</code>, décalage positif ou négatif.</li>
+<li><strong><code>fillet</code> :</strong> exige <code>radius</code> ; applique un congé à rayon constant aux arêtes sélectionnées. <code>edges</code> vaut <code>all</code> par défaut ; <code>axis_x</code>, <code>axis_y</code>, <code>axis_z</code> sélectionnent les arêtes selon l’axe, <code>circular</code> les arêtes circulaires.</li>
+<li><strong><code>chamfer</code> :</strong> exige <code>distance</code> ; applique un chanfrein à distance égale aux arêtes sélectionnées avec le même filtre <code>edges</code>.</li>
+<li><strong><code>draft_angle</code> :</strong> optionnel sur <code>extrude</code> et <code>cut</code>, en degrés de -89 à 89.</li>
+<li><strong><code>edit_dimension</code> :</strong> modifie une cote pilotante existante. <code>dimension</code> doit être le <code>full_name</code> exact de <code>context.features[].dimensions</code> ; le client la résout, reconstruit et mémorise l'ancienne valeur pour le retour arrière. Ne pas l'utiliser pour une nouvelle fonction.</li>
+<li><strong><code>sketch</code> :</strong> dessine un contour libre avec <code>segments</code> (<code>line</code>, <code>arc</code>, <code>circle</code> ou <code>polyline</code>). Donnez un <code>name</code> à l'esquisse ; <code>extrude</code>/<code>cut</code> la référencent avec <code>seed</code> et omettent <code>plane</code>/<code>shape</code>. <code>closed</code> ajoute le segment de fermeture.</li>
+<li><strong><code>thread</code> / <code>hole_style</code> / <code>fit</code> :</strong> trous métriques standard. Les trous de passage suivent ISO 273 (<code>fit</code> : close, normal, loose) ; <code>tapped</code> utilise le foret de taraudage courant. Les filets cosmétiques ne sont pas encore créés ; seule la géométrie du trou est coupée.</li>
+<li><strong><code>configurations</code> :</strong> familles pilotées par cotes. Chaque entrée nomme une configuration SolidWorks et remplace des profils via <code>"NomFonction.paramètre"</code> ; seuls <code>length</code>/<code>width</code> d’un rectangle <code>extrude</code>, <code>diameter</code> d’un cercle <code>extrude</code> et <code>diameter</code> d’une coupe/trou circulaire sont pris en charge. Les configurations sont créées après l’arbre de base et supprimées au retour arrière.</li>
+<li><strong><code>drawing_view</code> :</strong> insère une vue d’un modèle enregistré sur la mise en plan courante. <code>model_path</code> doit être un <code>.sldprt</code> ou <code>.sldasm</code> existant ; <code>view</code> choisit l’orientation standard. Le client ouvre le modèle pour lire ses noms de vues localisés, ce qui fonctionne sur les installations chinoises, anglaises et françaises. Les vues ne participent pas encore au retour arrière des fonctions.</li>
+<li><strong><code>base_flange</code> :</strong> crée un fond de tôle à partir des mêmes profils fermés que l’extrusion. <code>thickness</code> est requis ; <code>radius</code> vaut l’épaisseur par défaut. SolidWorks crée aussi les fonctions tôlerie et développé. Les plis de bord et constructions soudées ne sont pas encore implémentés.</li>
+<li><strong><code>linear_pattern</code> / <code>circular_pattern</code> / <code>mirror</code> / <code>shell</code> / <code>draft</code> :</strong> agissent sur le solide courant. <code>seed</code> peut référencer le <code>name</code> d’une fonction précédente de la même réponse ; le client le mappe au nom réel créé dans SolidWorks.</li>
+<li><strong><code>sweep</code> :</strong> le balayage utilise un profil circulaire de <code>diameter</code>. Le chemin est dessiné sur <code>path_plane</code>, avec <code>path_shape</code> égal à <code>line</code> ou <code>arc</code> ; <code>path_length</code> est en millimètres.</li>
+<li><strong><code>loft</code> :</strong> les deux profils sont des esquisses sur <code>plane</code> et sur un plan décalé de <code>height</code> millimètres. <code>profile1</code> et <code>profile2</code> utilisent les mêmes champs de forme que les fonctions d’esquisse.</li>
+<li><strong><code>rib</code> :</strong> <code>length</code> est la longueur du segment d’esquisse dans le plan choisi. <code>direction</code> vaut <code>x</code> ou <code>y</code> dans ce plan et <code>y</code> par défaut ; <code>two_sided</code> vaut <code>true</code> par défaut. Le segment doit traverser la cavité pour que ses deux extrémités touchent les parois existantes.</li>
+</ul>
+<h3 id="fonctions-relationnelles-et-avancees">Fonctions relationnelles et avancées<a class="headerlink" href="#fonctions-relationnelles-et-avancees" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Paramètres requis</th>
+<th>Paramètres optionnels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linear_pattern</code></td>
+<td><code>direction</code>, <code>count</code>, <code>spacing</code></td>
+<td><code>seed</code>, <code>count2</code>, <code>spacing2</code>, <code>flip</code></td>
+</tr>
+<tr>
+<td><code>circular_pattern</code></td>
+<td><code>axis</code>, <code>count</code>, <code>angle</code></td>
+<td><code>seed</code>, <code>equal_spacing</code>, <code>flip</code></td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td><code>plane</code></td>
+<td><code>seed</code>, <code>merge</code></td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td><code>thickness</code></td>
+<td><code>remove_faces</code>, <code>outward</code></td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td><code>angle</code></td>
+<td><code>faces</code>, <code>neutral_plane</code>, <code>propagation</code></td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td><code>diameter</code>, <code>path_length</code></td>
+<td><code>path_plane</code>, <code>path_shape</code>, <code>path_center_x</code>, <code>path_center_y</code></td>
+</tr>
+<tr>
+<td><code>loft</code></td>
+<td><code>height</code>, <code>profile1</code>, <code>profile2</code></td>
+<td><code>plane</code></td>
+</tr>
+<tr>
+<td><code>rib</code></td>
+<td><code>thickness</code>, <code>length</code></td>
+<td><code>plane</code>, <code>center_x</code>, <code>center_y</code>, <code>direction</code>, <code>draft_angle</code>, <code>two_sided</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>seed</code> référence le <code>name</code> d’une fonction précédente de la même réponse ; le client le mappe au nom réel créé dans SolidWorks. <code>sweep</code> utilise un profil circulaire ; <code>path_shape</code> vaut <code>line</code> ou <code>arc</code>. <code>loft</code> crée un plan décalé de <code>height</code> millimètres par rapport à <code>plane</code>. Pour <code>rib</code>, le segment d’esquisse doit traverser la cavité afin que ses deux extrémités touchent les parois existantes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span><span class="w"> </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span><span class="w"> </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="p">,</span><span class="w"> </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span><span class="w"> </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span><span class="w"> </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"center_x"</span><span class="p">:</span><span class="w"> </span><span class="mi">-30</span><span class="p">,</span><span class="w"> </span><span class="nt">"center_y"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mirror"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss mirror"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss"</span><span class="p">,</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"right"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="coordonnees-et-unites">Coordonnées et unités<a class="headerlink" href="#coordonnees-et-unites" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Plan de face :</strong> les axes de l’esquisse sont X et Y ; <code>center_x</code> correspond à X et <code>center_y</code> à Y.</li>
+<li><strong>Plan de dessus :</strong> les axes sont X et Z ; <code>center_y</code> correspond à Z et doit rester dans l’épaisseur de la base.</li>
+<li><strong>Plan de droite :</strong> les axes sont Y et Z ; <code>center_x</code> correspond à Y et <code>center_y</code> à Z.</li>
+<li><strong>Modèles multi-fonctions :</strong> lisez d’abord <code>length</code>, <code>width</code> et <code>depth</code> de la base, puis calculez les coordonnées suivantes. Ne placez jamais plusieurs fonctions identiques en <code>(0, 0)</code>.</li>
+<li><strong>Unités :</strong> toutes les dimensions du JSON sont en millimètres. Le modeleur convertit en mètres à la frontière COM.</li>
+</ul>
+<h3 id="note-dimplementation">Note d’implémentation<a class="headerlink" href="#note-dimplementation" title="Permanent link">&para;</a></h3>
+<p>Le modeleur de la version release dessine les esquisses sur le plan demandé et résout les plans de face, de dessus et de droite dans les interfaces chinoise, anglaise et française. Pour une demande aux quatre coins, le client applique aussi une heuristique qui place les coupes à <code>±(length / 2 − 10)</code> et <code>±(width / 2 − 10)</code> dans le plan de face X/Y lorsque la demande mentionne explicitement des trous de coin en chinois ou en anglais.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      GPLv3 · Built by Robusr
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

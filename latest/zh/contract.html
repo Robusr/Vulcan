@@ -1,0 +1,1577 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="用自然语言驱动 SolidWorks 建模，基于类型化的 JSON 契约。">
+      
+      
+      
+        <link rel="canonical" href="https://robusr.github.io/Vulcan/latest/zh/contract.html">
+      
+      
+        <link rel="prev" href="architecture.html">
+      
+      
+        <link rel="next" href="configuration.html">
+      
+      
+        
+          <link rel="alternate" href="../contract.html" hreflang="en">
+        
+          <link rel="alternate" href="contract.html" hreflang="zh">
+        
+          <link rel="alternate" href="../fr/contract.html" hreflang="fr">
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>JSON 契约 - Vulcan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/portal.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vulcan">
+  <meta property="og:title" content="JSON 契约 · Vulcan">
+  <meta property="og:description" content="用自然语言驱动 SolidWorks 建模，基于类型化的 JSON 契约。">
+  <meta property="og:image" content="https://robusr.github.io/Vulcan/latestassets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#json" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="index.html" title="Vulcan" class="md-header__button md-logo" aria-label="Vulcan" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Vulcan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              JSON 契约
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../contract.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="contract.html" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../fr/contract.html" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Robusr/Vulcan" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Robusr/Vulcan
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Vulcan" class="md-nav__button md-logo" aria-label="Vulcan" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    Vulcan
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Robusr/Vulcan" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Robusr/Vulcan
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    上手与安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构与设计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON 契约
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="contract.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON 契约
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信封与特征树
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="信封与特征树">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信封
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        特征类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配置（configurations）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        特征模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        草图形状参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关系型与高级特征
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        坐标与单位
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实现说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    配置
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="development.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发与测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故障排除
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="limitations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    已知限制
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="media.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    演示与媒体
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    升级指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布检查清单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="changelog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    版本说明
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信封与特征树
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="信封与特征树">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信封
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        特征类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配置（configurations）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        特征模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        草图形状参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关系型与高级特征
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        坐标与单位
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实现说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="json">JSON 契约<a class="headerlink" href="#json" title="Permanent link">&para;</a></h1>
+<p>机器可读 Schema：<a href="https://github.com/Robusr/Vulcan/blob/main/docs/schema.json">schema.json</a>。</p>
+<p align="center">
+  <img loading="lazy" src="../assets/contract.svg" alt="带注释的 JSON 特征树：信封、特征顺序、形状参数、单位与放置，以及特征库" width="100%">
+</p>
+
+<p align="center">
+  <sub>数据契约。十九行响应足以描述一棵有序、参数化的特征树。</sub>
+</p>
+
+<h2 id="_1">信封与特征树<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="_2">信封<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>响应可以是单个特征：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cylinder"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</code></pre></div>
+<p>也可以是有序的多特征模型：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Mounting plate"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cut"</span><span class="p">,</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Hole 1"</span><span class="p">,</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">        </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">        </span><span class="nt">"through_all"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">        </span><span class="nt">"center_x"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">        </span><span class="nt">"center_y"</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="p">}</span>
+</code></pre></div>
+<p>这里只展示四个孔中的一个；完整响应会重复 <code>cut</code> 特征，填入其余三个角的坐标。</p>
+<h3 id="_3">特征类型<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extrude</code></td>
+<td>创建基体或添加材料。</td>
+<td><code>plane</code>、<code>shape</code>、<code>depth</code>；可选 <code>end_condition</code>（<code>blind</code> 或 <code>mid_plane</code>）、<code>depth2</code>、<code>plane_offset</code>、<code>seed</code></td>
+</tr>
+<tr>
+<td><code>cut</code> / <code>hole</code></td>
+<td>从当前实体移除材料。</td>
+<td><code>plane</code>、<code>shape</code>、<code>depth</code>，除非 <code>through_all</code> / <code>through_next</code>；可选 <code>end_condition</code>、<code>depth2</code>、<code>plane_offset</code>、<code>seed</code>、<code>thread</code>、<code>hole_style</code>、<code>fit</code></td>
+</tr>
+<tr>
+<td><code>revolve</code></td>
+<td>让偏离旋转轴的轮廓绕轴旋转。</td>
+<td><code>plane</code>、<code>shape</code>、轮廓尺寸，以及偏离轴的 <code>center_x</code> 或 <code>center_y</code></td>
+</tr>
+<tr>
+<td><code>fillet</code></td>
+<td>对选中的边倒圆。</td>
+<td><code>radius</code>；可选 <code>edges</code></td>
+</tr>
+<tr>
+<td><code>chamfer</code></td>
+<td>对选中的边等距倒角。</td>
+<td><code>distance</code>；可选 <code>edges</code></td>
+</tr>
+<tr>
+<td><code>linear_pattern</code></td>
+<td>沿指定方向重复当前实体。</td>
+<td><code>direction</code>、<code>count</code>、<code>spacing</code>；可选 <code>count2</code>、<code>spacing2</code>、<code>seed</code>、<code>flip</code></td>
+</tr>
+<tr>
+<td><code>circular_pattern</code></td>
+<td>绕指定轴重复当前实体。</td>
+<td><code>axis</code>、<code>count</code>、<code>angle</code>；可选 <code>equal_spacing</code>、<code>seed</code>、<code>flip</code></td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>按基准面镜像当前实体。</td>
+<td><code>plane</code>；可选 <code>seed</code>、<code>merge</code></td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td>按壁厚抽壳。</td>
+<td><code>thickness</code>；可选 <code>remove_faces</code>、<code>outward</code></td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td>对选定面施加拔模角。</td>
+<td><code>angle</code>；可选 <code>faces</code>、<code>neutral_plane</code>、<code>propagation</code></td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td>沿路径扫掠圆形轮廓。</td>
+<td><code>diameter</code>、<code>path_length</code>；可选 <code>path_plane</code>、<code>path_shape</code></td>
+</tr>
+<tr>
+<td><code>loft</code></td>
+<td>在两个截面之间放样。</td>
+<td><code>height</code>、<code>profile1</code>、<code>profile2</code>；可选 <code>plane</code></td>
+</tr>
+<tr>
+<td><code>rib</code></td>
+<td>由开放草图生成筋。</td>
+<td><code>thickness</code>、<code>length</code>；可选 <code>plane</code>、<code>center_x</code>、<code>center_y</code>、<code>draft_angle</code>、<code>two_sided</code></td>
+</tr>
+<tr>
+<td><code>counterbore</code></td>
+<td>生成沉孔。</td>
+<td><code>hole_diameter</code>、<code>counterbore_diameter</code>（更大）、<code>counterbore_depth</code>；通孔 <code>depth</code> 或 <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>countersink</code></td>
+<td>生成埋头孔。</td>
+<td><code>hole_diameter</code>、<code>countersink_diameter</code>（更大）、可选 <code>countersink_angle</code>；通孔 <code>depth</code> 或 <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>hole_array</code></td>
+<td>生成一排相同的孔。</td>
+<td><code>diameter</code>（或 <code>thread</code>）、<code>count</code>、<code>spacing</code>；可选 <code>hole_style</code>、<code>fit</code>、<code>direction</code>、<code>angle</code>；通孔 <code>depth</code> 或 <code>through_all</code></td>
+</tr>
+<tr>
+<td><code>sketch</code></td>
+<td>绘制自由草图，供后续拉伸/切除引用。</td>
+<td><code>plane</code>、<code>segments</code>；可选 <code>plane_offset</code>、<code>closed</code></td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>添加工程图注释，仅工程图。</td>
+<td><code>text</code>；可选 <code>x</code>、<code>y</code>、<code>height</code></td>
+</tr>
+<tr>
+<td><code>insert_component</code></td>
+<td>插入零件或子装配，仅装配体。</td>
+<td><code>path</code>（<code>.sldprt</code> 或 <code>.sldasm</code>）；可选 <code>x</code>、<code>y</code>、<code>z</code>、<code>fixed</code></td>
+</tr>
+<tr>
+<td><code>drawing_view</code></td>
+<td>在工程图插入模型视图，仅工程图。</td>
+<td><code>model_path</code>（<code>.sldprt</code> 或 <code>.sldasm</code>）；可选 <code>view</code>、<code>x</code>、<code>y</code>、<code>scale</code></td>
+</tr>
+<tr>
+<td><code>base_flange</code></td>
+<td>创建钣金基体法兰，仅零件。</td>
+<td><code>plane</code>、<code>shape</code>、形状尺寸、<code>thickness</code>；可选 <code>radius</code>、<code>plane_offset</code>、<code>center_x</code>、<code>center_y</code>、<code>reverse</code></td>
+</tr>
+<tr>
+<td><code>edit_dimension</code></td>
+<td>修改已存在的驱动尺寸。</td>
+<td><code>dimension</code>（上下文中的精确 <code>full_name</code>）、<code>value</code>（毫米）；可选 <code>target</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configurations">配置（configurations）<a class="headerlink" href="#configurations" title="Permanent link">&para;</a></h3>
+<p>零件族请求可以在 <code>features</code> 旁增加顶层 <code>configurations</code> 数组：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nt">"configurations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"L80"</span><span class="p">,</span><span class="w"> </span><span class="nt">"overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Base.length"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"W40"</span><span class="p">,</span><span class="w"> </span><span class="nt">"overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Base.width"</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>name</code> 唯一，最多 128 个字符；一次最多 20 个配置。</li>
+<li><code>overrides</code> 将 <code>"特征名.参数"</code> 映射到毫米值；被引用特征必须有 <code>name</code>。</li>
+<li>支持的角色：<code>extrude</code> 矩形 <code>length</code>/<code>width</code>、<code>extrude</code> 圆 <code>diameter</code>、<code>cut</code>/<code>hole</code> 圆 <code>diameter</code>。</li>
+<li>客户端在基础特征树建好后逐个创建配置、激活、只在该配置内改尺寸、重建，最后切回基础配置。</li>
+<li>回滚会删除本次创建的配置，以及特征和尺寸修改。</li>
+</ul>
+<h3 id="_4">特征模式<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feature_type</code></td>
+<td>string</td>
+<td>是</td>
+<td>特征类型表中的任一类型</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>否</td>
+<td>用于日志和配置覆盖键的可读名称</td>
+</tr>
+<tr>
+<td><code>configurations</code></td>
+<td>array</td>
+<td>否</td>
+<td><code>features</code> 的顶层同级字段；尺寸驱动配置</td>
+</tr>
+<tr>
+<td><code>configurations[].name</code></td>
+<td>string</td>
+<td>是</td>
+<td>唯一配置名，最多 128 个字符</td>
+</tr>
+<tr>
+<td><code>configurations[].overrides</code></td>
+<td>object</td>
+<td>是</td>
+<td><code>Feature.parameter</code> 到毫米值，不能为空</td>
+</tr>
+<tr>
+<td><code>params.model_path</code></td>
+<td>string</td>
+<td>仅 <code>drawing_view</code></td>
+<td><code>.sldprt</code> 或 <code>.sldasm</code> 的完整路径</td>
+</tr>
+<tr>
+<td><code>params.view</code></td>
+<td>string</td>
+<td>否</td>
+<td>视图方向：<code>front</code>（默认）、<code>back</code>、<code>left</code>、<code>right</code>、<code>top</code>、<code>bottom</code>、<code>isometric</code>、<code>trimetric</code>、<code>dimetric</code>、<code>current</code></td>
+</tr>
+<tr>
+<td><code>params.scale</code></td>
+<td>number</td>
+<td>否</td>
+<td>工程图视图比例 0.01–100；省略时使用图纸比例</td>
+</tr>
+<tr>
+<td><code>params.plane</code></td>
+<td>string</td>
+<td>草图特征必填</td>
+<td>请求的基准面；支持前视、上视、右视</td>
+</tr>
+<tr>
+<td><code>params.shape</code></td>
+<td>string</td>
+<td>草图特征必填</td>
+<td><code>circle</code>、<code>rectangle</code>、<code>polygon</code>、<code>ellipse</code> 或 <code>slot</code></td>
+</tr>
+<tr>
+<td><code>params.depth</code></td>
+<td>number</td>
+<td><code>blind</code> / <code>mid_plane</code> 必填；<code>through_all</code> / <code>through_next</code> 可省略</td>
+<td>深度，毫米</td>
+</tr>
+<tr>
+<td><code>params.through_all</code></td>
+<td>boolean</td>
+<td>否</td>
+<td><code>end_condition=through_all</code> 的旧版快捷字段；为 true 时双向切除</td>
+</tr>
+<tr>
+<td><code>params.end_condition</code></td>
+<td>string</td>
+<td>否</td>
+<td><code>extrude</code> 支持 <code>blind</code>（默认）或 <code>mid_plane</code>；切除还支持 <code>through_all</code> 或 <code>through_next</code></td>
+</tr>
+<tr>
+<td><code>params.depth2</code></td>
+<td>number</td>
+<td>否</td>
+<td>双向盲特征的第二方向深度；不能与 <code>mid_plane</code> 同时使用</td>
+</tr>
+<tr>
+<td><code>params.plane_offset</code></td>
+<td>number</td>
+<td>否</td>
+<td>沿基准面法向的偏移，毫米，可正可负</td>
+</tr>
+<tr>
+<td><code>params.seed</code></td>
+<td>string</td>
+<td>否</td>
+<td>引用 <code>sketch</code> 特征的名称；使用时省略 <code>plane</code> 与 <code>shape</code></td>
+</tr>
+<tr>
+<td><code>params.thread</code></td>
+<td>string</td>
+<td>否</td>
+<td>标准米制螺纹：<code>M3</code>–<code>M24</code>；替代 <code>diameter</code></td>
+</tr>
+<tr>
+<td><code>params.hole_style</code></td>
+<td>string</td>
+<td>否</td>
+<td><code>clearance</code>（默认）或 <code>tapped</code>（底孔）</td>
+</tr>
+<tr>
+<td><code>params.fit</code></td>
+<td>string</td>
+<td>否</td>
+<td>间隙孔配合：<code>close</code>、<code>normal</code>（默认）、<code>loose</code></td>
+</tr>
+<tr>
+<td><code>params.segments</code></td>
+<td>array</td>
+<td>仅 <code>sketch</code></td>
+<td>线段、圆弧、圆或折线，毫米</td>
+</tr>
+<tr>
+<td><code>params.closed</code></td>
+<td>boolean</td>
+<td>否</td>
+<td>自动闭合自由草图轮廓</td>
+</tr>
+<tr>
+<td><code>params.edges</code></td>
+<td>string</td>
+<td>否</td>
+<td>圆角/倒角边筛选：<code>all</code>（默认）、<code>axis_x</code>、<code>axis_y</code>、<code>axis_z</code> 或 <code>circular</code></td>
+</tr>
+<tr>
+<td><code>params.center_x</code></td>
+<td>number</td>
+<td>多孔切除、旋转轮廓</td>
+<td>草图中心在第一个草图轴上的坐标，毫米</td>
+</tr>
+<tr>
+<td><code>params.center_y</code></td>
+<td>number</td>
+<td>多孔切除、旋转轮廓</td>
+<td>草图中心在第二个草图轴上的坐标，毫米</td>
+</tr>
+<tr>
+<td><code>params.thickness</code></td>
+<td>number</td>
+<td>仅 <code>base_flange</code></td>
+<td>钣金厚度，毫米；抽壳使用自己的 <code>thickness</code></td>
+</tr>
+<tr>
+<td><code>params.radius</code></td>
+<td>number</td>
+<td>仅圆角</td>
+<td>圆角半径或钣金折弯半径，毫米</td>
+</tr>
+<tr>
+<td><code>params.reverse</code></td>
+<td>boolean</td>
+<td>否</td>
+<td>钣金基体法兰反向加厚</td>
+</tr>
+<tr>
+<td><code>params.distance</code></td>
+<td>number</td>
+<td>仅倒角</td>
+<td>等距倒角距离，毫米；作用于选中的边</td>
+</tr>
+<tr>
+<td><code>params.angle</code></td>
+<td>number</td>
+<td>否</td>
+<td>旋转角度，度；默认 360</td>
+</tr>
+<tr>
+<td><code>params.axis</code></td>
+<td>string</td>
+<td>否</td>
+<td>旋转轴，<code>x</code> 或 <code>y</code>；默认 <code>y</code></td>
+</tr>
+<tr>
+<td><code>params.draft_angle</code></td>
+<td>number</td>
+<td>否</td>
+<td>拉伸/切除的拔模角度，度</td>
+</tr>
+<tr>
+<td><code>params.dimension</code></td>
+<td>string</td>
+<td>仅 <code>edit_dimension</code></td>
+<td><code>context.features[].dimensions</code> 中的精确 <code>full_name</code></td>
+</tr>
+<tr>
+<td><code>params.value</code></td>
+<td>number</td>
+<td>仅 <code>edit_dimension</code></td>
+<td>新尺寸值，毫米</td>
+</tr>
+<tr>
+<td><code>params.target</code></td>
+<td>string</td>
+<td>否</td>
+<td>所属特征名，仅用于说明</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">草图形状参数<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>形状</th>
+<th>必填字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>circle</code></td>
+<td><code>diameter</code></td>
+<td>毫米</td>
+</tr>
+<tr>
+<td><code>rectangle</code></td>
+<td><code>length</code>、<code>width</code></td>
+<td>以 <code>center_x</code>、<code>center_y</code> 为中心</td>
+</tr>
+<tr>
+<td><code>polygon</code></td>
+<td><code>diameter</code>、<code>sides</code></td>
+<td><code>sides</code> 限制在 3–100</td>
+</tr>
+<tr>
+<td><code>ellipse</code></td>
+<td><code>major_axis</code>、<code>minor_axis</code></td>
+<td>毫米</td>
+</tr>
+<tr>
+<td><code>slot</code></td>
+<td><code>length</code>、<code>width</code></td>
+<td>直槽口；宽度即两端圆弧直径</td>
+</tr>
+</tbody>
+</table>
+<p>补充特征参数：</p>
+<ul>
+<li><strong><code>revolve</code>：</strong> 轮廓必须偏离旋转轴。把 <code>center_x</code> 或 <code>center_y</code> 设为非零值，可选 <code>axis</code> 为 <code>x</code> 或 <code>y</code>，<code>angle</code> 为 1 到 360 度。</li>
+<li><strong><code>end_condition</code> / <code>depth2</code>：</strong> <code>blind</code> 使用 <code>depth</code>；<code>mid_plane</code> 关于草图面对称；切除还支持 <code>through_all</code> 和 <code>through_next</code>，两者忽略 <code>depth</code>；提供 <code>depth2</code> 时盲特征变为双向特征。单实体上 <code>through_next</code> 无法解析下一面时，会退化为完全贯穿切除。</li>
+<li><strong><code>plane_offset</code>：</strong> 在基准面法向创建平行偏移面并在其上草图；<code>extrude</code> 与 <code>cut</code>/<code>hole</code> 均支持，正负偏移沿基准面法向。</li>
+<li><strong><code>fillet</code>：</strong> 必填 <code>radius</code>；对选中的边应用等半径圆角。<code>edges</code> 默认 <code>all</code>；<code>axis_x</code>、<code>axis_y</code>、<code>axis_z</code> 按模型轴向选边，<code>circular</code> 选择圆形边。</li>
+<li><strong><code>chamfer</code>：</strong> 必填 <code>distance</code>；使用同样的 <code>edges</code> 筛选对选中的边应用等距倒角。</li>
+<li><strong><code>draft_angle</code>：</strong> <code>extrude</code> 和 <code>cut</code> 可选，单位为度，范围 -89 到 89。</li>
+<li><strong><code>edit_dimension</code>：</strong> 修改已存在的驱动尺寸。<code>dimension</code> 必须是 <code>context.features[].dimensions</code> 中的精确 <code>full_name</code>；客户端负责解析、重建并记录旧值，以便回滚恢复。不要用它表示新特征。</li>
+<li><strong><code>sketch</code>：</strong> 用 <code>segments</code>（<code>line</code>、<code>arc</code>、<code>circle</code> 或 <code>polyline</code>）绘制自由轮廓。给草图设置 <code>name</code>；<code>extrude</code>/<code>cut</code> 用 <code>seed</code> 引用它并省略 <code>plane</code>/<code>shape</code>。<code>closed</code> 会自动补上闭合线段。</li>
+<li><strong><code>thread</code> / <code>hole_style</code> / <code>fit</code>：</strong> 标准米制孔。间隙孔按 ISO 273（<code>fit</code> 选择 close/normal/loose）；<code>tapped</code> 使用常用粗牙底孔直径。暂不生成装饰螺纹，只切出正确的孔几何。</li>
+<li><strong><code>configurations</code>：</strong> 尺寸驱动零件族。每项命名一个 SolidWorks 配置，并按 <code>"特征名.参数"</code> 覆盖轮廓尺寸；仅支持 <code>extrude</code> 矩形 <code>length</code>/<code>width</code>、<code>extrude</code> 圆 <code>diameter</code>、<code>cut</code>/<code>hole</code> 圆 <code>diameter</code>。配置在基础树之后创建，回滚会删除。</li>
+<li><strong><code>drawing_view</code>：</strong> 在当前工程图插入已保存模型的视图。<code>model_path</code> 必须是存在的 <code>.sldprt</code> 或 <code>.sldasm</code>；<code>view</code> 选择标准方向。客户端会打开模型读取其本地化标准视图名，因此兼容中文、英文和法文 SolidWorks。工程图视图暂不参与模型特征回滚。</li>
+<li><strong><code>base_flange</code>：</strong> 用与拉伸相同的闭合轮廓创建钣金基体法兰。<code>thickness</code> 必填；<code>radius</code> 默认等于厚度。SolidWorks 同时生成钣金与平板型式特征。边线法兰与焊件尚未实现。</li>
+<li><strong><code>linear_pattern</code> / <code>circular_pattern</code> / <code>mirror</code> / <code>shell</code> / <code>draft</code>：</strong> 作用于当前实体。<code>seed</code> 可引用同一响应中前面特征的 <code>name</code>，客户端会映射到 SolidWorks 实际生成的特征名。</li>
+<li><strong><code>sweep</code>：</strong> 使用 <code>diameter</code> 指定的圆形轮廓，路径画在 <code>path_plane</code> 上；<code>path_shape</code> 为 <code>line</code> 或 <code>arc</code>，<code>path_length</code> 单位为毫米。</li>
+<li><strong><code>loft</code>：</strong> 两个截面分别位于 <code>plane</code> 与相距 <code>height</code> 毫米的偏移面上；<code>profile1</code>、<code>profile2</code> 使用与草图特征相同的形状字段。</li>
+<li><strong><code>rib</code>：</strong> <code>length</code> 是所选基准面上草图线段的长度；<code>direction</code> 为该平面内的 <code>x</code> 或 <code>y</code>，默认 <code>y</code>；<code>two_sided</code> 默认 <code>true</code>。线段必须横跨型腔，两端接触已有壁面。</li>
+</ul>
+<h3 id="_6">关系型与高级特征<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>必填参数</th>
+<th>可选参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linear_pattern</code></td>
+<td><code>direction</code>、<code>count</code>、<code>spacing</code></td>
+<td><code>seed</code>、<code>count2</code>、<code>spacing2</code>、<code>flip</code></td>
+</tr>
+<tr>
+<td><code>circular_pattern</code></td>
+<td><code>axis</code>、<code>count</code>、<code>angle</code></td>
+<td><code>seed</code>、<code>equal_spacing</code>、<code>flip</code></td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td><code>plane</code></td>
+<td><code>seed</code>、<code>merge</code></td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td><code>thickness</code></td>
+<td><code>remove_faces</code>、<code>outward</code></td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td><code>angle</code></td>
+<td><code>faces</code>、<code>neutral_plane</code>、<code>propagation</code></td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td><code>diameter</code>、<code>path_length</code></td>
+<td><code>path_plane</code>、<code>path_shape</code>、<code>path_center_x</code>、<code>path_center_y</code></td>
+</tr>
+<tr>
+<td><code>loft</code></td>
+<td><code>height</code>、<code>profile1</code>、<code>profile2</code></td>
+<td><code>plane</code></td>
+</tr>
+<tr>
+<td><code>rib</code></td>
+<td><code>thickness</code>、<code>length</code></td>
+<td><code>plane</code>、<code>center_x</code>、<code>center_y</code>、<code>direction</code>、<code>draft_angle</code>、<code>two_sided</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>seed</code> 匹配同一响应中前面特征的 <code>name</code>，客户端会映射到 SolidWorks 实际生成的特征名。<code>sweep</code> 使用圆形轮廓，<code>path_shape</code> 为 <code>line</code> 或 <code>arc</code>。<code>loft</code> 会在 <code>plane</code> 的 <code>height</code> 毫米偏移处自动创建基准面。<code>rib</code> 的草图线段必须横跨型腔，两端接触已有壁面。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Base"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span><span class="w"> </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rectangle"</span><span class="p">,</span><span class="w"> </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="p">,</span><span class="w"> </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extrude"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"前视基准面"</span><span class="p">,</span><span class="w"> </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="s2">"circle"</span><span class="p">,</span><span class="w"> </span><span class="nt">"diameter"</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"center_x"</span><span class="p">:</span><span class="w"> </span><span class="mi">-30</span><span class="p">,</span><span class="w"> </span><span class="nt">"center_y"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"feature_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mirror"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss mirror"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Boss"</span><span class="p">,</span><span class="w"> </span><span class="nt">"plane"</span><span class="p">:</span><span class="w"> </span><span class="s2">"right"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="_7">坐标与单位<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>前视基准面：</strong> 草图轴为 X、Y；<code>center_x</code> 对应 X，<code>center_y</code> 对应 Y。</li>
+<li><strong>上视基准面：</strong> 草图轴为 X、Z；<code>center_y</code> 对应 Z，且必须落在基体厚度内。</li>
+<li><strong>右视基准面：</strong> 草图轴为 Y、Z；<code>center_x</code> 对应 Y，<code>center_y</code> 对应 Z。</li>
+<li><strong>多特征模型：</strong> 先读取基体的 <code>length</code>、<code>width</code>、<code>depth</code>，再计算后续坐标。不要把多个相同特征堆在 <code>(0, 0)</code>。</li>
+<li><strong>单位：</strong> JSON 中所有尺寸均为毫米；建模器在 COM 边界转换为米。</li>
+</ul>
+<h3 id="_8">实现说明<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>当前 release 建模器会把草图绘制到请求的基准面，并能在中文、英文、法文界面中解析前视、上视、右视。对于四角孔，当用户用中文或英文明确要求“四角”“4个”“四个”“4通孔”或“four corners”时，客户端还会在前视 X/Y 坐标中按 <code>±(length / 2 − 10)</code> 与 <code>±(width / 2 − 10)</code> 自动分配孔位。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      GPLv3 · Built by Robusr
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

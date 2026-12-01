@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">Vulcan</title>
+  <desc id="logo-desc">A minimal white V monogram on a black tile with a red signal dot.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0A0A0A" stroke="#262626" stroke-width="2"/>
+  <path d="M34 34 L64 94 L94 34" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="94" cy="34" r="8" fill="#E11D2E"/>
+</svg>
