@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robusr.github.io/Vulcan/schema.json",
+  "$id": "https://robusr.github.io/Vulcan/latest/schema.json",
   "title": "Vulcan feature tree",
   "description": "Machine-readable envelope for the Vulcan JSON contract. The server and client validators remain the source of truth for feature-specific parameter rules.",
   "oneOf": [
