@@ -41,7 +41,7 @@ git tag -a v<version> -m "Vulcan <version>"
 
 ## 5. Publication GitHub (facultative)
 
-Créez d’abord la release en **brouillon**, téléversez les deux artefacts, vérifiez les empreintes des fichiers téléchargés, puis publiez. Ne supprimez pas une release publiée pour corriger un artefact : sous les règles de publication immuable, supprimer la release peut rendre son tag inutilisable. Pousser le tag de publication déploie aussi la documentation de cette version sur le site ; la version `latest` suit `main`.
+Créez d’abord la release en **brouillon**, téléversez les deux artefacts, vérifiez les empreintes des fichiers téléchargés, puis publiez. Ne supprimez pas une release publiée pour corriger un artefact : sous les règles de publication immuables, supprimer la release peut rendre son tag inutilisable. Pousser le tag de publication déploie aussi la documentation de cette version sur le site ; la version `latest` suit `main`.
 
 ## 6. Après la publication
 

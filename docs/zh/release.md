@@ -4,8 +4,8 @@
 
 ## 1. 准备版本
 
-- 提升客户端中的 `AssemblyVersion`/`AssemblyFileVersion`。
-- 提升 `Vulcan setup.iss` 中的 `AppVersion`、`OutputBaseFilename` 与 `VersionInfo*`。
+- 递增客户端中的 `AssemblyVersion`/`AssemblyFileVersion`。
+- 递增 `Vulcan setup.iss` 中的 `AppVersion`、`OutputBaseFilename` 与 `VersionInfo*`。
 - 更新主窗口的版本标签。
 - 更新三份 README 中的安装包名称，以及 `CHANGELOG.md` 中的版本号。
 - 确认提示词版本以及客户端/服务端的测试用例数量。

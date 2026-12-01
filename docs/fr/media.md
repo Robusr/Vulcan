@@ -4,7 +4,7 @@ Les médias du README sont reproductibles sans clé de fournisseur.
 
 ## LLM de démonstration déterministe
 
-`tools/demo_llm.py` est un faux serveur compatible OpenAI qui renvoie un arbre de fonctions fixe, choisi selon les mots-clés du prompt. Il prend en charge les réponses normales et le flux SSE.
+`tools/demo_llm.py` est un serveur simulé compatible OpenAI qui renvoie un arbre de fonctions fixe, choisi selon les mots-clés du prompt. Il prend en charge les réponses normales et le flux SSE.
 
 ```bat
 python tools\demo_llm.py --port 5055
