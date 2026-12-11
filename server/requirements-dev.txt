@@ -4,5 +4,5 @@ requests-mock==1.12.1
 pywin32>=312; sys_platform == "win32"
 pip-audit>=2.10.1
 ruff>=0.17.6
-black>=26.10.1
+black>=26.12.0
 mypy>=2.4.1
