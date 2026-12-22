@@ -1,7 +1,7 @@
 # Security Policy
 
 > [!IMPORTANT]
-> **Vulcan is archived (2026-12-22).** The project is no longer maintained and will not receive security fixes or dependency updates; with the December 2026 releases of OpenAI's GPT-Ada and Anthropic's Claude Opus 5.6, Robusr decided to let the project rest rather than keep pace with new frontier models. The guidance below is kept for operators of existing deployments and for forks; run the code at your own risk.
+> **Vulcan is archived (2026-12-22).** The project is no longer maintained and will not receive security fixes or dependency updates; with the December 2026 releases of OpenAI's GPT-Ada and Anthropic's Claude Opus 5.6, Robusr Guo (GitHub: [@Robusr](https://github.com/Robusr)) decided to let the project rest rather than keep pace with new frontier models. The guidance below is kept for operators of existing deployments and for forks; run the code at your own risk.
 
 ## Reporting a vulnerability
 

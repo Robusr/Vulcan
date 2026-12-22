@@ -1,6 +1,6 @@
 # Vulcan — archived repository
 
-> **Status:** archived (read-only) on **2026-12-22** · **Final version:** 1.4.0 (`v1.4.0`) · **License:** GPLv3
+> **Author:** Robusr Guo ([@Robusr](https://github.com/Robusr)) · **Status:** archived (read-only) on **2026-12-22** · **Final version:** 1.4.0 (`v1.4.0`) · **License:** GPLv3
 
 This page explains what archiving means for Vulcan, what remains available, and how to keep using or forking the project.
 

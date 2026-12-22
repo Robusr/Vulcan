@@ -4,7 +4,7 @@ Historique des versions. Voir la [liste de publication](release.md) pour le pack
 
 ## Archivage
 
-- 22 décembre 2026 : le dépôt a été archivé et passé en lecture seule. À la suite de la sortie, en décembre 2026, de GPT-Ada d’OpenAI et de Claude Opus 5.6 d’Anthropic, Robusr a décidé de laisser le projet à sa dernière version complète plutôt que de suivre le rythme des nouveaux modèles de pointe. La version 1.4.0 est la version finale ; aucune nouvelle fonctionnalité, correction, mise à jour des dépendances ou correctif de sécurité ne sera publié. Le code et les guides restent disponibles pour consultation et pour fork sous GPLv3 ; voir `ARCHIVE.md` à la racine du dépôt.
+- 22 décembre 2026 : le dépôt a été archivé et passé en lecture seule. À la suite de la sortie, en décembre 2026, de GPT-Ada d’OpenAI et de Claude Opus 5.6 d’Anthropic, Robusr Guo a décidé de laisser le projet à sa dernière version complète plutôt que de suivre le rythme des nouveaux modèles de pointe. La version 1.4.0 est la version finale ; aucune nouvelle fonctionnalité, correction, mise à jour des dépendances ou correctif de sécurité ne sera publié. Le code et les guides restent disponibles pour consultation et pour fork sous GPLv3 ; voir `ARCHIVE.md` à la racine du dépôt.
 
 ## Versions
 

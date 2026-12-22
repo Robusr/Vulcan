@@ -1,13 +1,14 @@
 site_name: Vulcan
 site_description: Natural-language SolidWorks modeling with a typed JSON contract.
 site_url: https://robusr.github.io/Vulcan/
+site_author: Robusr Guo
 repo_url: https://github.com/Robusr/Vulcan
 repo_name: Robusr/Vulcan
 edit_uri: edit/main/docs/
 docs_dir: docs
 use_directory_urls: false
 site_dir: site
-copyright: GPLv3 · Built by Robusr
+copyright: GPLv3 · Built by Robusr Guo
 
 theme:
   name: material

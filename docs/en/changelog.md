@@ -4,7 +4,7 @@ Release history. See the [release checklist](release.md) for packaging and taggi
 
 ## Archive
 
-- 2026-12-22: The repository was archived and made read-only. With the December 2026 releases of OpenAI's GPT-Ada and Anthropic's Claude Opus 5.6, Robusr decided to let the project rest at its last complete release rather than keep pace with new frontier models. Version 1.4.0 is the final release; no further features, fixes, dependency updates, or security patches will be published. The code and guides remain available for reference and for forking under the GPLv3; see `ARCHIVE.md` in the repository root.
+- 2026-12-22: The repository was archived and made read-only. With the December 2026 releases of OpenAI's GPT-Ada and Anthropic's Claude Opus 5.6, Robusr Guo decided to let the project rest at its last complete release rather than keep pace with new frontier models. Version 1.4.0 is the final release; no further features, fixes, dependency updates, or security patches will be published. The code and guides remain available for reference and for forking under the GPLv3; see `ARCHIVE.md` in the repository root.
 
 ## Versions
 
