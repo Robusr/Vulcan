@@ -4,7 +4,7 @@ Historique des versions. Voir la [liste de publication](release.md) pour le pack
 
 ## Archivage
 
-- 22 décembre 2026 : le dépôt a été archivé et passé en lecture seule. La version 1.4.0 est la version finale ; aucune nouvelle fonctionnalité, correction, mise à jour des dépendances ou correctif de sécurité ne sera publié. Le code et les guides restent disponibles pour consultation et pour fork sous GPLv3 ; voir `ARCHIVE.md` à la racine du dépôt.
+- 22 décembre 2026 : le dépôt a été archivé et passé en lecture seule. Les nouvelles générations de modèles publiées par Anthropic (Claude) et OpenAI ont remodelé le domaine pour lequel Vulcan avait été conçu et dépassé son approche fondée sur un contrat de prompt ; le mainteneur a donc figé le projet à sa dernière version complète. La version 1.4.0 est la version finale ; aucune nouvelle fonctionnalité, correction, mise à jour des dépendances ou correctif de sécurité ne sera publié. Le code et les guides restent disponibles pour consultation et pour fork sous GPLv3 ; voir `ARCHIVE.md` à la racine du dépôt.
 
 ## Versions
 

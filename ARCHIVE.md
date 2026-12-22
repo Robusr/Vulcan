@@ -19,6 +19,12 @@ This page explains what archiving means for Vulcan, what remains available, and 
 - Everything already published stays available: the full git history and tags, the source in `client/` and `server/`, the [documentation site](https://robusr.github.io/Vulcan/), the guides under [`docs/en/`](docs/en/index.md), [`docs/zh/`](docs/zh/index.md), and [`docs/fr/`](docs/fr/index.md), [CHANGELOG.md](CHANGELOG.md), and any GitHub Releases.
 - The archived [`archive/beta/`](archive/beta) track stays as unmaintained design history, as before.
 
+### Why it is archived
+
+Vulcan was built as a bridge between a language model and SolidWorks: a hand-written prompt contract, a strict validator, and a native COM modeler that turn a plain engineering request into parametric features. That design rested on the assumption that a model needs a bespoke, versioned JSON contract and a large deterministic feature mapper before it can reach CAD.
+
+In late 2026, new model releases from Anthropic (Claude) and OpenAI reshaped that landscape quickly, and the bridge Vulcan offered was surpassed. Rather than keep chasing a moving target, the maintainer froze the project at its last complete release, 1.4.0.
+
 ### The final state
 
 - [CHANGELOG.md](CHANGELOG.md) records what shipped in 1.4.0, the final release.
@@ -62,6 +68,12 @@ The guides remain valid for 1.4.0:
 - 已发布的内容继续可用：完整的 git 历史与 tag、`client/` 与 `server/` 源码、[文档站](https://robusr.github.io/Vulcan/)、[`docs/zh/`](docs/zh/index.md) 等三语指南、[CHANGELOG.md](CHANGELOG.md)，以及已有的 GitHub Releases。
 - [`archive/beta/`](archive/beta) 仍作为不维护的设计历史保留。
 
+### 归档原因
+
+Vulcan 的定位是语言模型与 SolidWorks 之间的一座桥：手写的提示词契约、严格的校验器，以及一套原生 COM 建模器，把一句自然的工程需求转换成参数化特征。这套设计的前提是：模型需要一份专门定制、带版本号的 JSON 契约，再加上一个体量可观的确定性特征映射器，才能真正触及 CAD。
+
+2026 年末，Anthropic（Claude）与 OpenAI 相继发布的新一代大模型迅速改变了这一格局，Vulcan 这座桥所能提供的价值已被超越。与其继续追赶一个不断变化的目标，维护者选择在最后一个完整版本 1.4.0 处冻结项目。
+
 ### 最终状态
 
 - 1.4.0 的发布内容记录在 [CHANGELOG.md](CHANGELOG.md)。
@@ -104,6 +116,12 @@ The guides remain valid for 1.4.0:
 - Il n’y aura **aucune correction de bogue, mise à jour des dépendances ni correctif de sécurité**. La version 1.4.0 est la version finale.
 - Tout ce qui a été publié reste disponible : l’historique git complet et les tags, les sources dans `client/` et `server/`, le [site de documentation](https://robusr.github.io/Vulcan/), les guides sous [`docs/fr/`](docs/fr/index.md) (et en anglais et en chinois), [CHANGELOG.md](CHANGELOG.md) et les GitHub Releases existantes.
 - La piste archivée [`archive/beta/`](archive/beta) reste une trace de conception non maintenue, comme auparavant.
+
+### Pourquoi le projet est archivé
+
+Vulcan a été conçu comme un pont entre un modèle de langage et SolidWorks : un contrat de prompt écrit à la main, un validateur strict et un modeleur COM natif qui transforment une demande d’ingénierie en fonctions paramétriques. Ce design reposait sur l’idée qu’un modèle a besoin d’un contrat JSON sur mesure et versionné, ainsi que d’un vaste mappeur déterministe de fonctions, pour atteindre la CAO.
+
+Fin 2026, les nouvelles générations de modèles publiées par Anthropic (Claude) et OpenAI ont rapidement changé ce paysage, et le pont proposé par Vulcan a été dépassé. Plutôt que de courir après une cible mouvante, le mainteneur a figé le projet à sa dernière version complète, la 1.4.0.
 
 ### L’état final
 

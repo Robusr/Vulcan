@@ -1,7 +1,7 @@
 # Security Policy
 
 > [!IMPORTANT]
-> **Vulcan is archived (2026-12-22).** The project is no longer maintained and will not receive security fixes or dependency updates. The guidance below is kept for operators of existing deployments and for forks; run the code at your own risk.
+> **Vulcan is archived (2026-12-22).** The project is no longer maintained and will not receive security fixes or dependency updates; it was archived after new model releases from Anthropic (Claude) and OpenAI reshaped the space it was built for. The guidance below is kept for operators of existing deployments and for forks; run the code at your own risk.
 
 ## Reporting a vulnerability
 

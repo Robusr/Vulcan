@@ -4,7 +4,7 @@ Release history. See the [release checklist](release.md) for packaging and taggi
 
 ## Archive
 
-- 2026-12-22: The repository was archived and made read-only. Version 1.4.0 is the final release; no further features, fixes, dependency updates, or security patches will be published. The code and guides remain available for reference and for forking under the GPLv3; see `ARCHIVE.md` in the repository root.
+- 2026-12-22: The repository was archived and made read-only. New model releases from Anthropic (Claude) and OpenAI reshaped the space Vulcan was built for and surpassed its prompt-contract approach, so the maintainer froze the project at its last complete release. Version 1.4.0 is the final release; no further features, fixes, dependency updates, or security patches will be published. The code and guides remain available for reference and for forking under the GPLv3; see `ARCHIVE.md` in the repository root.
 
 ## Versions
 

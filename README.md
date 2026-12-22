@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **Vulcan is archived.** As of 2026-12-22 this repository is read-only and no longer maintained: there will be no further releases, bug fixes, dependency updates, or security patches. Version 1.4.0 is the final release. The code, documentation, and release history remain available for reference and for forking under the GPLv3. See [ARCHIVE.md](ARCHIVE.md) for the archived state, how to run or fork the project, and what is no longer supported.
+> **Vulcan is archived.** As of 2026-12-22 this repository is read-only and no longer maintained: there will be no further releases, bug fixes, dependency updates, or security patches, and 1.4.0 is the final release. Vulcan was a prompt-contract bridge between language models and SolidWorks; new model releases from Anthropic (Claude) and OpenAI reshaped the field it was built for and surpassed that approach. The code, documentation, and release history remain available for reference and for forking under the GPLv3. See [ARCHIVE.md](ARCHIVE.md) for the archive rationale, how to run or fork the project, and what is no longer supported.
 
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Vulcan logo" width="96" height="96">
