@@ -14,7 +14,7 @@ This page explains what archiving means for Vulcan, what remains available, and 
 
 ### What archiving means
 
-- The repository is **read-only**. No new commits, issues, pull requests, or releases will be accepted, and the maintainer no longer provides support.
+- The repository is **read-only**. No new commits, issues, pull requests, or releases will be accepted, and Robusr no longer provides support.
 - There will be **no further bug fixes, dependency updates, or security patches**. Version 1.4.0 is the final release.
 - Everything already published stays available: the full git history and tags, the source in `client/` and `server/`, the [documentation site](https://robusr.github.io/Vulcan/), the guides under [`docs/en/`](docs/en/index.md), [`docs/zh/`](docs/zh/index.md), and [`docs/fr/`](docs/fr/index.md), [CHANGELOG.md](CHANGELOG.md), and any GitHub Releases.
 - The archived [`archive/beta/`](archive/beta) track stays as unmaintained design history, as before.
@@ -23,7 +23,7 @@ This page explains what archiving means for Vulcan, what remains available, and 
 
 Vulcan was built as a bridge between a language model and SolidWorks: a hand-written prompt contract, a strict validator, and a native COM modeler that turn a plain engineering request into parametric features. It was a product of its time, designed around the expectation that a model needs a bespoke, versioned JSON contract and a large deterministic feature mapper before it can reach CAD.
 
-In December 2026, OpenAI released GPT-Ada and Anthropic released Claude Opus 5.6. With these models, the frontier moved into a new phase, and maintaining this hand-built bridge no longer felt like the best use of effort. Rather than compete with that momentum, the maintainer chose to let the project rest at its last complete release, 1.4.0, and to archive it with thanks to everyone who used, tested, and followed Vulcan.
+In December 2026, OpenAI released GPT-Ada and Anthropic released Claude Opus 5.6. With these models, the frontier moved into a new phase, and maintaining this hand-built bridge no longer felt like the best use of effort. Rather than compete with that momentum, Robusr chose to let the project rest at its last complete release, 1.4.0, and to archive it with thanks to everyone who used, tested, and followed Vulcan.
 
 ### The final state
 
@@ -63,7 +63,7 @@ The guides remain valid for 1.4.0:
 
 ### 归档意味着什么
 
-- 本仓库处于**只读状态**：不再接受新的提交、Issue、Pull Request 或 Release，维护者也不再提供支持。
+- 本仓库处于**只读状态**：不再接受新的提交、Issue、Pull Request 或 Release，Robusr 也不再提供支持。
 - 不再提供**任何缺陷修复、依赖更新或安全补丁**。1.4.0 是最终版本。
 - 已发布的内容继续可用：完整的 git 历史与 tag、`client/` 与 `server/` 源码、[文档站](https://robusr.github.io/Vulcan/)、[`docs/zh/`](docs/zh/index.md) 等三语指南、[CHANGELOG.md](CHANGELOG.md)，以及已有的 GitHub Releases。
 - [`archive/beta/`](archive/beta) 仍作为不维护的设计历史保留。
@@ -72,7 +72,7 @@ The guides remain valid for 1.4.0:
 
 Vulcan 的定位是语言模型与 SolidWorks 之间的一座桥：手写的提示词契约、严格的校验器，以及一套原生 COM 建模器，把一句自然的工程需求转换成参数化特征。它是那个阶段的产物——设计时默认的前提是：模型需要一份专门定制、带版本号的 JSON 契约，再加上一个体量可观的确定性特征映射器，才能真正触及 CAD。
 
-2026 年 12 月，OpenAI 发布 GPT-Ada，Anthropic 发布 Claude Opus 5.6。随着这些模型的到来，前沿的水平进入了新的阶段，继续维护这座手工搭建的桥，已不再是最好的投入方式。与其去追逐这样的势头，维护者选择让项目停留在最后一个完整版本 1.4.0，并就此归档，同时向每一位使用、测试和关注过 Vulcan 的人致谢。
+2026 年 12 月，OpenAI 发布 GPT-Ada，Anthropic 发布 Claude Opus 5.6。随着这些模型的到来，前沿的水平进入了新的阶段，继续维护这座手工搭建的桥，已不再是最好的投入方式。与其去追逐这样的势头，Robusr 选择让项目停留在最后一个完整版本 1.4.0，并就此归档，同时向每一位使用、测试和关注过 Vulcan 的人致谢。
 
 ### 最终状态
 
@@ -112,7 +112,7 @@ Vulcan 的定位是语言模型与 SolidWorks 之间的一座桥：手写的提�
 
 ### Ce que signifie l’archivage
 
-- Le dépôt est **en lecture seule** : aucun nouveau commit, aucune issue, aucune pull request et aucune release ne sera accepté, et le mainteneur ne fournit plus de support.
+- Le dépôt est **en lecture seule** : aucun nouveau commit, aucune issue, aucune pull request et aucune release ne sera accepté, et Robusr ne fournit plus de support.
 - Il n’y aura **aucune correction de bogue, mise à jour des dépendances ni correctif de sécurité**. La version 1.4.0 est la version finale.
 - Tout ce qui a été publié reste disponible : l’historique git complet et les tags, les sources dans `client/` et `server/`, le [site de documentation](https://robusr.github.io/Vulcan/), les guides sous [`docs/fr/`](docs/fr/index.md) (et en anglais et en chinois), [CHANGELOG.md](CHANGELOG.md) et les GitHub Releases existantes.
 - La piste archivée [`archive/beta/`](archive/beta) reste une trace de conception non maintenue, comme auparavant.
@@ -121,7 +121,7 @@ Vulcan 的定位是语言模型与 SolidWorks 之间的一座桥：手写的提�
 
 Vulcan a été conçu comme un pont entre un modèle de langage et SolidWorks : un contrat de prompt écrit à la main, un validateur strict et un modeleur COM natif qui transforment une demande d’ingénierie en fonctions paramétriques. C’était un projet de son époque, pensé à un moment où l’on s’attendait à ce qu’un modèle ait besoin d’un contrat JSON sur mesure et versionné, ainsi que d’un vaste mappeur déterministe de fonctions, pour atteindre la CAO.
 
-En décembre 2026, OpenAI a publié GPT-Ada et Anthropic a publié Claude Opus 5.6. Avec ces modèles, l’état de l’art a franchi une nouvelle étape, et entretenir ce pont construit à la main n’a plus paru le meilleur usage de l’effort. Plutôt que de rivaliser avec cette dynamique, le mainteneur a choisi de laisser le projet reposer à sa dernière version complète, la 1.4.0, et de l’archiver avec ses remerciements à toutes celles et ceux qui ont utilisé, testé et suivi Vulcan.
+En décembre 2026, OpenAI a publié GPT-Ada et Anthropic a publié Claude Opus 5.6. Avec ces modèles, l’état de l’art a franchi une nouvelle étape, et entretenir ce pont construit à la main n’a plus paru le meilleur usage de l’effort. Plutôt que de rivaliser avec cette dynamique, Robusr a choisi de laisser le projet reposer à sa dernière version complète, la 1.4.0, et de l’archiver avec ses remerciements à toutes celles et ceux qui ont utilisé, testé et suivi Vulcan.
 
 ### L’état final
 

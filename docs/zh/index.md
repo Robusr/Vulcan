@@ -1,6 +1,6 @@
 # Vulcan 文档
 
-> **Vulcan 已归档。** 自 2026-12-22 起，仓库为只读状态，不再维护。1.4.0 是最终版本，不再提供修复、依赖更新或安全补丁。随着 2026 年 12 月 OpenAI 的 GPT-Ada 与 Anthropic 的 Claude Opus 5.6 发布，维护者决定让项目就此歇息，而不再追赶前沿模型更替的步伐。本指南保持最终版本发布时的内容，供参考及在 GPLv3 下 Fork 使用。项目的冻结状态见[已知限制](limitations.md)、[发布检查清单](release.md)与[版本说明](changelog.md)，归档原因见仓库根目录的 `ARCHIVE.md`。
+> **Vulcan 已归档。** 自 2026-12-22 起，仓库为只读状态，不再维护。1.4.0 是最终版本，不再提供修复、依赖更新或安全补丁。随着 2026 年 12 月 OpenAI 的 GPT-Ada 与 Anthropic 的 Claude Opus 5.6 发布，Robusr 决定让项目就此歇息，而不再追赶前沿模型更替的步伐。本指南保持最终版本发布时的内容，供参考及在 GPLv3 下 Fork 使用。项目的冻结状态见[已知限制](limitations.md)、[发布检查清单](release.md)与[版本说明](changelog.md)，归档原因见仓库根目录的 `ARCHIVE.md`。
 
 README 是落地页，详细指南按主题放在这里。
 
