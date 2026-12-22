@@ -1,6 +1,6 @@
 # Limites et périmètre actuel
 
-Vulcan n’exécute que les fonctions couvertes par le contrat typé. Les limites suivantes sont assumées pour 1.4.0 :
+Vulcan n’exécute que les fonctions couvertes par le contrat typé. Les limites suivantes sont assumées pour 1.4.0, la version finale. Le projet étant archivé, ce périmètre est définitif :
 
 - **Les trous standard sont une géométrie, pas un filet cosmétique.** Les trous de passage suivent ISO 273 ; les trous taraudés utilisent le foret de taraudage courant. Les filets cosmétiques ne sont pas créés.
 - **Les vues de mise en plan sont des vues standard uniquement.** Face/arrière/gauche/droite/dessus/dessous/isométrique/trimétrique/dimétrique/actuelle. Les vues projetées, coupes, détails, BOM et annotations de cotes ne sont pas pris en charge. Les vues ne participent pas au retour arrière des fonctions.

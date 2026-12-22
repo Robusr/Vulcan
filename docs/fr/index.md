@@ -1,5 +1,7 @@
 # Documentation Vulcan
 
+> **Vulcan est archivé.** Depuis le 22 décembre 2026, le dépôt est en lecture seule et n’est plus maintenu. La version 1.4.0 est la version finale ; aucune correction, mise à jour des dépendances ni correctif de sécurité ne sera publié. Ces guides sont conservés tels que publiés pour la version finale, pour consultation et pour fork sous GPLv3. Voir les [limites](limitations.md), la [liste de publication](release.md) et les [notes de version](changelog.md).
+
 Le README est la page d’accueil ; les guides détaillés sont ici.
 
 | Guide | Contenu |

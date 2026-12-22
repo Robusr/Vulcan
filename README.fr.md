@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Vulcan est archivé.** Depuis le 22 décembre 2026, ce dépôt est en lecture seule et n’est plus maintenu : il n’y aura plus de nouvelle version, de correction de bogue, de mise à jour des dépendances ni de correctif de sécurité. La version 1.4.0 est la version finale. Le code, la documentation et l’historique des versions restent disponibles pour consultation et pour fork sous GPLv3. Voir [ARCHIVE.md](ARCHIVE.md) pour l’état archivé, comment exécuter ou forker le projet et ce qui n’est plus pris en charge.
+
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Logo Vulcan" width="96" height="96">
 </p>
@@ -17,6 +20,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&amp;logo=flask&amp;logoColor=white" alt="Flask 3.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue?style=flat-square" alt="GPLv3"></a>
+  <img src="https://img.shields.io/badge/status-archived-lightgrey?style=flat-square" alt="Archivé">
 </p>
 
 <p align="center">
@@ -65,7 +69,7 @@ Vulcan compresse cette séquence en une phrase. Le nom vient de Vulcain, dieu ro
 Le dépôt contient deux générations de l’idée :
 
 - **`archive/beta/`** — la preuve de concept d’origine. Le LLM générait du code Python, que le client exécutait avec `exec()`.
-- **`client/` et `server/`** — l’architecture maintenue. Le LLM renvoie un arbre de fonctions JSON typé, exécuté de manière déterministe par un add-in C#.
+- **`client/` et `server/`** — l’architecture finale (version 1.4.0). Le LLM renvoie un arbre de fonctions JSON typé, exécuté de manière déterministe par un add-in C#.
 
 Ce README se concentre sur `client/` et `server/` à la racine. La piste beta est archivée sous `archive/beta/` comme référence et récit de conception.
 
@@ -338,24 +342,12 @@ Historique : [docs/fr/changelog.md](docs/fr/changelog.md).
 - [x] Fond de tôle.
 - [ ] Contraintes d’assemblage, plis de bord et constructions soudées.
 
-Tous les éléments prévus de la feuille de route sont terminés. Les nouveaux travaux sont suivis dans les issues GitHub.
+La feuille de route est figée depuis l’archivage. Tous les éléments ont été implémentés sauf le dernier — contraintes d’assemblage, plis de bord et constructions soudées — qui ne l’a jamais été et n’est plus prévu.
 
 
 ## Contribuer
 
-Les pull requests sont les bienvenues. Pour les changements importants, ouvrez d’abord une issue afin de discuter de l’approche.
-
-Domaines où l’aide est précieuse :
-
-- **Fonctions :** ajouter de nouveaux types et gestionnaires de formes dans `SwModeler`.
-- **Fournisseurs :** abstraire davantage le client LLM et ajouter des adaptateurs.
-- **Tests :** étendre les tests Python et construire une abstraction COM exécutable en CI.
-- **Documentation :** améliorez les pages d’accueil ou ajoutez un guide sous `docs/<langue>/`, puis lancez `python scripts/check_docs.py`.
-
-Avant d’ouvrir une pull request, lancez `pytest`, `pip-audit` et le lanceur de tests client, exécutez au moins un prompt de bout en bout et gardez `.env`, journaux et artefacts de build hors du commit. Le projet est sous GPLv3 ; les contributions sont acceptées sous la même licence.
-
-
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour l’installation, les tests, la documentation et les conventions de publication.
+Le projet est archivé et n’accepte plus d’issues ni de pull requests. Pour poursuivre le travail, forkez le dépôt selon les termes de la GPLv3. [CONTRIBUTING.md](CONTRIBUTING.md) conserve les conventions de développement, de test, de documentation et de publication comme référence pour les forks.
 
 ## Licence
 

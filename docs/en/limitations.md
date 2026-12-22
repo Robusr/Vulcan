@@ -1,6 +1,6 @@
 # Limitations and current scope
 
-Vulcan executes only features covered by the typed contract. The following limits are intentional for 1.4.0:
+Vulcan executes only features covered by the typed contract. The following limits are intentional for 1.4.0, the final release. The project is archived, so this scope is final:
 
 - **Standard holes are geometry, not cosmetic threads.** Clearance holes use ISO 273 sizes; tapped holes use the coarse tap-drill diameter. Cosmetic thread annotations are not created.
 - **Drawing views are standard views only.** Front/back/left/right/top/bottom/isometric/trimetric/dimetric/current are supported. Projected, section, detail, BOM, and dimension annotations are not. Drawing views are not part of model-feature rollback.

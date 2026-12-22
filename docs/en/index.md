@@ -1,5 +1,7 @@
 # Vulcan documentation
 
+> **Vulcan is archived.** Since 2026-12-22 the repository is read-only and no longer maintained. Version 1.4.0 is the final release; there will be no further fixes, dependency updates, or security patches. These guides are kept exactly as published for the final release, for reference and for forking under the GPLv3. See the [limitations](limitations.md), the [release checklist](release.md), and the [changelog](changelog.md) for the frozen state of the project.
+
 The README is the landing page; the detailed guides live here.
 
 | Guide | Contents |

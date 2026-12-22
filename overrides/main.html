@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 
+{% block announce %}
+  {% set archive_url = config.repo_url ~ "/blob/main/ARCHIVE.md" %}
+  {% if i18n_page_locale == "zh" %}
+    Vulcan 已归档，不再维护。1.4.0 是最终版本。<a href="{{ archive_url }}">查看归档说明</a>。
+  {% elif i18n_page_locale == "fr" %}
+    Vulcan est archivé et n’est plus maintenu. La version 1.4.0 est la version finale. <a href="{{ archive_url }}">Lire l’avis d’archivage</a>.
+  {% else %}
+    Vulcan is archived and no longer maintained. Version 1.4.0 is the final release. <a href="{{ archive_url }}">Read the archive notice</a>.
+  {% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
   <meta property="og:type" content="website">

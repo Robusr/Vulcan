@@ -17,6 +17,7 @@ theme:
   logo: assets/logo.svg
   favicon: assets/logo.svg
   features:
+    - announcement.bar
     - navigation.sections
     - navigation.indexes
     - navigation.top

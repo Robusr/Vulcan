@@ -1,6 +1,7 @@
 # Contributing to Vulcan
 
-Pull requests are welcome. For significant changes, open an issue first so the approach can be discussed.
+> [!IMPORTANT]
+> **Vulcan is archived (2026-12-22).** This repository is read-only: issues and pull requests are no longer accepted, and the project receives no bug fixes, dependency updates, or security patches. You are welcome to fork the project under the GPLv3; the sections below are kept as a reference for forks. See [ARCHIVE.md](ARCHIVE.md).
 
 ## Development setup
 
@@ -32,6 +33,8 @@ python -m pytest server\tests -q
 
 ## Pull requests
 
+The archived repository does not accept pull requests. In a fork:
+
 - Keep changes focused and include tests for behavior changes.
 - Do not commit `.env`, API keys, logs, build artifacts, or local snapshots.
-- Contributions are accepted under GPLv3.
+- Derived works must remain open source under GPLv3.

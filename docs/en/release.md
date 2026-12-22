@@ -2,6 +2,8 @@
 
 Use this checklist for every local or GitHub release.
 
+> **Archived.** Version 1.4.0 is the final release and no further release will be published. This checklist is kept as a reference for forks.
+
 ## 1. Prepare the version
 
 - Bump `AssemblyVersion`/`AssemblyFileVersion` in the client.

@@ -2,6 +2,10 @@
 
 Historique des versions. Voir la [liste de publication](release.md) pour le packaging et le tag.
 
+## Archivage
+
+- 22 décembre 2026 : le dépôt a été archivé et passé en lecture seule. La version 1.4.0 est la version finale ; aucune nouvelle fonctionnalité, correction, mise à jour des dépendances ou correctif de sécurité ne sera publié. Le code et les guides restent disponibles pour consultation et pour fork sous GPLv3 ; voir `ARCHIVE.md` à la racine du dépôt.
+
 ## Versions
 
 ### 1.4.0

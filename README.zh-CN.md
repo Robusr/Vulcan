@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Vulcan 已归档。** 自 2026-12-22 起，本仓库为只读状态，不再维护：不会再有新版本、缺陷修复、依赖更新或安全补丁。1.4.0 是最终版本。代码、文档与版本历史继续保留，可在 GPLv3 下参考和 Fork。已归档状态、自行运行或 Fork 的方式以及不再支持的内容见 [ARCHIVE.md](ARCHIVE.md)。
+
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Vulcan 标志" width="96" height="96">
 </p>
@@ -17,6 +20,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&amp;logo=flask&amp;logoColor=white" alt="Flask 3.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue?style=flat-square" alt="GPLv3"></a>
+  <img src="https://img.shields.io/badge/status-archived-lightgrey?style=flat-square" alt="已归档">
 </p>
 
 <p align="center">
@@ -65,7 +69,7 @@ Vulcan 把这一串操作压缩成一句话。名字来自罗马神话中的火�
 仓库保留了两代实现：
 
 - **`archive/beta/`**——最初的概念验证。大模型生成 Python 代码，客户端用 `exec()` 执行。
-- **`client/` 与 `server/`**——当前维护的架构。大模型返回类型化的 JSON 特征树，由 C# 插件确定性执行。
+- **`client/` 与 `server/`**——最终版本的架构（1.4.0）。大模型返回类型化的 JSON 特征树，由 C# 插件确定性执行。
 
 本 README 以根目录的 `client/` 与 `server/` 为主；beta 已归档到 `archive/beta/`，作为参考与设计演进的记录保留。
 
@@ -338,24 +342,12 @@ Créez une base de 200 x 100 x 20 mm sur le plan de face, avec un trou traversan
 - [x] 钣金基体法兰。
 - [ ] 装配配合、钣金边线法兰与焊件。
 
-路线图中的计划项已全部完成；后续工作通过 GitHub Issues 跟踪。
+路线图随归档冻结。除最后一项——装配配合、钣金边线法兰与焊件——之外均已实现；该项从未实现，也不再计划。
 
 
 ## 参与贡献
 
-欢迎提交 Pull Request。重大改动请先开 Issue 讨论方案。
-
-适合切入的方向：
-
-- **特征：** 在 `SwModeler` 中增加新的特征类型和形状处理器。
-- **提供商：** 进一步抽象 LLM 客户端，增加提供商适配器。
-- **测试：** 扩展 Python 测试，并构建可在 CI 中运行的 COM 抽象。
-- **文档：** 改进落地页，或在 `docs/<语言>/` 下补充指南，并运行 `python scripts/check_docs.py`。
-
-提交 PR 前，请运行 `pytest`、`pip-audit` 和客户端测试程序，至少完整跑通一条提示词，并确保 `.env`、日志和构建产物没有进入提交。项目采用 GPLv3，贡献按同一许可证接受。
-
-
-开发环境、测试、文档与发布约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+项目已归档，不再接受 Issue 或 Pull Request。如需继续开发，可在 GPLv3 条款下 Fork 本仓库。[CONTRIBUTING.md](CONTRIBUTING.md) 保留了开发、测试、文档与发布约定，供 Fork 后参考。
 
 ## 许可证
 

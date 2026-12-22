@@ -2,6 +2,8 @@
 
 本地或 GitHub 发布都按此清单执行。
 
+> **已归档。** 1.4.0 是最终版本，不再发布新版本。本清单作为 Fork 后的参考保留。
+
 ## 1. 准备版本
 
 - 递增客户端中的 `AssemblyVersion`/`AssemblyFileVersion`。

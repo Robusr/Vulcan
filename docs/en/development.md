@@ -1,5 +1,7 @@
 # Development and testing
 
+> **Archived.** Vulcan no longer accepts changes. This page is kept as a reference for forks; the tests, workflows, and conventions below apply to the final release, 1.4.0.
+
 ## Testing
 
 The server suite uses Flask's test client and a mocked LLM client, including revision, document-context, and auto-repair cases. The client has a dependency-free runner that checks the validator, request serialization (revision tree, context), the shared workflow, history counting, and modeling sequencing; the GitHub Actions workflows cover the build and both test suites; the installer is built locally with `build_installer.ps1`.

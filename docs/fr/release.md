@@ -2,6 +2,8 @@
 
 Utilisez cette liste pour chaque publication locale ou GitHub.
 
+> **Archivé.** La version 1.4.0 est la version finale et aucune nouvelle version ne sera publiée. Cette liste est conservée comme référence pour les forks.
+
 ## 1. Préparer la version
 
 - Incrémentez `AssemblyVersion`/`AssemblyFileVersion` du client.

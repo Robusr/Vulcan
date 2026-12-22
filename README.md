@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Vulcan is archived.** As of 2026-12-22 this repository is read-only and no longer maintained: there will be no further releases, bug fixes, dependency updates, or security patches. Version 1.4.0 is the final release. The code, documentation, and release history remain available for reference and for forking under the GPLv3. See [ARCHIVE.md](ARCHIVE.md) for the archived state, how to run or fork the project, and what is no longer supported.
+
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Vulcan logo" width="96" height="96">
 </p>
@@ -17,6 +20,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&amp;logo=flask&amp;logoColor=white" alt="Flask 3.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue?style=flat-square" alt="GPLv3"></a>
+  <img src="https://img.shields.io/badge/status-archived-lightgrey?style=flat-square" alt="Archived">
 </p>
 
 <p align="center">
@@ -65,7 +69,7 @@ Vulcan compresses that sequence into one sentence. The name comes from the Roman
 The repository contains two generations of the idea:
 
 - **`archive/beta/`** — the original proof of concept. The LLM generated Python code and the client executed it with `exec()`.
-- **`client/` and `server/`** — the maintained architecture. The LLM returns a typed JSON feature tree and a C# add-in executes it deterministically.
+- **`client/` and `server/`** — the final architecture (release 1.4.0). The LLM returns a typed JSON feature tree and a C# add-in executes it deterministically.
 
 This README focuses on `client/` and `server/`. The beta track is archived under `archive/beta/` for reference and design history.
 
@@ -338,24 +342,12 @@ Release history: [CHANGELOG.md](CHANGELOG.md).
 - [x] Sheet metal base flange.
 - [ ] Assembly mates, sheet metal edge flanges, and weldments.
 
-All planned roadmap items are complete. New work is tracked in GitHub issues.
+This roadmap is frozen as of the archive. Every item was implemented except the last one — assembly mates, sheet metal edge flanges, and weldments — which was never implemented and is not planned.
 
 
 ## Contributing
 
-Pull requests are welcome. For significant changes, open an issue first so the approach can be discussed.
-
-Good places to help:
-
-- **Features:** add new feature types and shape handlers in `SwModeler`.
-- **Providers:** abstract the LLM client further and add provider-specific adapters.
-- **Testing:** extend the Python tests and build a COM abstraction that can run in CI.
-- **Documentation:** improve the landing pages or add a guide under `docs/<language>/`, then run `python scripts/check_docs.py`.
-
-Before opening a pull request, run `pytest`, `pip-audit`, and the client test runner, exercise at least one prompt end to end, and keep `.env`, logs, and build artifacts out of the commit. The project is GPLv3; contributions are accepted under the same license.
-
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, docs, and release conventions.
+The project is archived and no longer accepts issues or pull requests. To continue the work, fork the repository under the terms of the GPLv3. [CONTRIBUTING.md](CONTRIBUTING.md) keeps the development, test, documentation, and release conventions as a reference for forks.
 
 ## License
 

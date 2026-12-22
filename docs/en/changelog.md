@@ -2,6 +2,10 @@
 
 Release history. See the [release checklist](release.md) for packaging and tagging.
 
+## Archive
+
+- 2026-12-22: The repository was archived and made read-only. Version 1.4.0 is the final release; no further features, fixes, dependency updates, or security patches will be published. The code and guides remain available for reference and for forking under the GPLv3; see `ARCHIVE.md` in the repository root.
+
 ## Versions
 
 ### 1.4.0
