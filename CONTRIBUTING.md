@@ -1,7 +1,7 @@
 # Contributing to Vulcan
 
 > [!IMPORTANT]
-> **Vulcan is archived (2026-12-22).** This repository is read-only: issues and pull requests are no longer accepted, and the project receives no bug fixes, dependency updates, or security patches. The maintainer archived it after new model releases from Anthropic (Claude) and OpenAI reshaped the space it was built for. You are welcome to fork the project under the GPLv3; the sections below are kept as a reference for forks. See [ARCHIVE.md](ARCHIVE.md).
+> **Vulcan is archived (2026-12-22).** This repository is read-only: issues and pull requests are no longer accepted, and the project receives no bug fixes, dependency updates, or security patches. With the December 2026 releases of OpenAI's GPT-Ada and Anthropic's Claude Opus 5.6, the maintainer decided to let the project rest rather than keep pace with new frontier models. You are welcome to fork the project under the GPLv3; the sections below are kept as a reference for forks. See [ARCHIVE.md](ARCHIVE.md).
 
 ## Development setup
 

@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **Vulcan 已归档。** 自 2026-12-22 起，本仓库为只读状态，不再维护：不会再有新版本、缺陷修复、依赖更新或安全补丁，1.4.0 是最终版本。Vulcan 曾是语言模型与 SolidWorks 之间的提示词契约桥梁；随着 Anthropic（Claude）与 OpenAI 新发布大模型的冲击，这一领域已被重塑，原有方案已被超越。代码、文档与版本历史继续保留，可在 GPLv3 下参考和 Fork。归档原因、自行运行或 Fork 的方式以及不再支持的内容见 [ARCHIVE.md](ARCHIVE.md)。
+> **Vulcan 已归档。** 自 2026-12-22 起，本仓库为只读状态，不再维护：不会再有新版本、缺陷修复、依赖更新或安全补丁，1.4.0 是最终版本。随着 2026 年 12 月 OpenAI 的 GPT-Ada 与 Anthropic 的 Claude Opus 5.6 发布，维护者认为，是时候让这座连接语言模型与 SolidWorks 的提示词契约之桥歇一歇了。代码、文档与版本历史继续保留，可在 GPLv3 下参考和 Fork。归档原因、自行运行或 Fork 的方式以及不再支持的内容见 [ARCHIVE.md](ARCHIVE.md)。
 
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Vulcan 标志" width="96" height="96">
